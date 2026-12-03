@@ -14,6 +14,8 @@ class Workspace:
     def __init__(self,runtime):
         self.runtime=runtime;self.control=runtime.control;self.store=runtime.store
         self.files=Files(self.control);self.knowledge=Knowledge(runtime,self.files);self.jobs=JobEngine(runtime)
+        from hub.builder import Builder
+        self.builder=Builder(runtime)
     def sources_for_history(self,db,cid,through):
         contexts=table("run_contexts");refs=set()
         for row in db.execute(select(contexts.c.manifest).join(jobs,jobs.c.id==contexts.c.job_id).where(jobs.c.conversation_id==cid,jobs.c.user_seq<through)).mappings():
@@ -23,6 +25,18 @@ class Workspace:
         cmd=Command.model_validate(body);op=cmd.op;data=cmd.data
         need(p,"chat")
         with self.store.engine.begin() as db:self.control.ensure(db,p)
+        if op.startswith("builder."):
+            b=self.builder
+            if op=="builder.list":return b.listing(p)
+            if op=="builder.analyze":need(p,"builder.write");return b.analyze(data)
+            if op=="builder.create":return b.create(p,data)
+            if op=="builder.get":return await b.get(p,cmd.id)
+            if op=="builder.edit":return b.edit(p,cmd.id,cmd.expected_revision,data)
+            if op=="builder.simulate":return b.simulation(p,cmd.id,cmd.expected_revision)
+            if op=="builder.approve":return await b.approve(p,cmd.id,cmd.expected_revision)
+            if op=="builder.execute":return await b.execute(p,cmd.id,cmd.expected_revision)
+            if op=="builder.compensate":return await b.execute(p,cmd.id,cmd.expected_revision,True)
+            if op=="builder.cancel":return b.cancel(p,cmd.id)
         if op=="status":
             return {"capabilities":list(p.caps),"profile":"g2-local-synthetic-1","external_enabled":False,"paid_enabled":False,"retention":"until_deletion_request"}
         if op=="settings.get":

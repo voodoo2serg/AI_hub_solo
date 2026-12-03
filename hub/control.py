@@ -156,7 +156,7 @@ class Control:
             agent_id=row["id"];spec=None;draft_hash=None
         parent=options.get("parent_job")
         if parent:
-            owner=db.execute(select(jobs.c.state,conversations.c.workspace,conversations.c.actor).join(conversations).where(jobs.c.id==parent,jobs.c.kind=="workflow")).mappings().first()
+            owner=db.execute(select(jobs.c.state,conversations.c.workspace,conversations.c.actor).join(conversations).where(jobs.c.id==parent,jobs.c.kind.in_(["workflow","builder"]))).mappings().first()
             if not owner or owner["state"]!="RUNNING" or owner["workspace"]!=p.workspace or owner["actor"]!=p.actor:raise HTTPException(409,"parent_not_running")
         page=options.get("page") or {}
         if set(page)-{"service","page","locale","app_version"} or page.get("service",p.host)!=p.host or any(not isinstance(v,str) or len(v)>100 for v in page.values()):raise HTTPException(422,"invalid_page_context")

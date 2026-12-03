@@ -49,10 +49,10 @@ class MemoryProposal(Strict):
     synthetic_confirmed: Literal[True]
 
 class Command(Strict):
-    op: Literal["status","settings.get","settings.save","models.list","agents.list","agents.save","agents.test","agents.publish","memory.list","memory.propose","memory.review","memory.approve","memory.reject","memory.supersede","memory.revoke","knowledge.list","knowledge.publish","knowledge.revoke","knowledge.search","files.list","files.revoke","files.reconcile","trace.get","history.export","history.search","summary.create","jobs.list","jobs.create","jobs.advance","jobs.cancel","connections.status","connections.save","connections.test"]
+    op: Literal["builder.list","builder.analyze","builder.create","builder.get","builder.edit","builder.simulate","builder.approve","builder.execute","builder.compensate","builder.cancel","status","settings.get","settings.save","models.list","agents.list","agents.save","agents.test","agents.publish","memory.list","memory.propose","memory.review","memory.approve","memory.reject","memory.supersede","memory.revoke","knowledge.list","knowledge.publish","knowledge.revoke","knowledge.search","files.list","files.revoke","files.reconcile","trace.get","history.export","history.search","summary.create","jobs.list","jobs.create","jobs.advance","jobs.cancel","connections.status","connections.save","connections.test"]
     id: str | None=None
     expected_revision: int | None=Field(default=None,ge=0,strict=True)
     data: dict=Field(default_factory=dict)
 
-CAPS=frozenset({"chat","history.export","memory.write","memory.review","knowledge.manage","hub.manage","inspect"})
+CAPS=frozenset({"builder.write","chat","history.export","memory.write","memory.review","knowledge.manage","hub.manage","inspect"})
 DEFAULT_AGENT={"name":"Помощник","kind":"ASSISTANT","instructions":"Answer briefly in Russian.","model":"llama3.2:1b","autonomy":1,"tools":[],"knowledge":False,"memory":True}
