@@ -1,0 +1,326 @@
+{
+  "repository": "voodoo2serg/AI_hub_solo",
+  "branch": "codex/ai-hub-foundation-v1.1",
+  "issues": {
+    "AIH-001": {
+      "number": 1,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/1"
+    },
+    "AIH-002": {
+      "number": 2,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/2"
+    },
+    "AIH-003": {
+      "number": 3,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/3"
+    },
+    "AIH-004": {
+      "number": 4,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/4"
+    },
+    "AIH-005": {
+      "number": 5,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/5"
+    },
+    "AIH-006": {
+      "number": 6,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/6"
+    },
+    "AIH-007": {
+      "number": 7,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/7"
+    },
+    "AIH-008": {
+      "number": 8,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/8"
+    },
+    "AIH-030": {
+      "number": 9,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/9"
+    },
+    "AIH-009": {
+      "number": 10,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/10"
+    },
+    "AIH-011": {
+      "number": 11,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/11"
+    },
+    "AIH-014": {
+      "number": 12,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/12"
+    },
+    "AIH-023": {
+      "number": 13,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/13"
+    },
+    "AIH-063": {
+      "number": 14,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/14"
+    },
+    "AIH-010": {
+      "number": 15,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/15"
+    },
+    "AIH-012": {
+      "number": 16,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/16"
+    },
+    "AIH-013": {
+      "number": 17,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/17"
+    },
+    "AIH-015": {
+      "number": 18,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/18"
+    },
+    "AIH-016": {
+      "number": 19,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/19"
+    },
+    "AIH-024": {
+      "number": 20,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/20"
+    },
+    "AIH-017": {
+      "number": 21,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/21"
+    },
+    "AIH-025": {
+      "number": 22,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/22"
+    },
+    "AIH-026": {
+      "number": 23,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/23"
+    },
+    "AIH-027": {
+      "number": 24,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/24"
+    },
+    "AIH-045": {
+      "number": 25,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/25"
+    },
+    "AIH-018": {
+      "number": 26,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/26"
+    },
+    "AIH-028": {
+      "number": 27,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/27"
+    },
+    "AIH-031": {
+      "number": 28,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/28"
+    },
+    "AIH-046": {
+      "number": 29,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/29"
+    },
+    "AIH-019": {
+      "number": 30,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/30"
+    },
+    "AIH-029": {
+      "number": 31,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/31"
+    },
+    "AIH-032": {
+      "number": 32,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/32"
+    },
+    "AIH-033": {
+      "number": 33,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/33"
+    },
+    "AIH-034": {
+      "number": 34,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/34"
+    },
+    "AIH-038": {
+      "number": 35,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/35"
+    },
+    "AIH-048": {
+      "number": 36,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/36"
+    },
+    "AIH-055": {
+      "number": 37,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/37"
+    },
+    "AIH-064": {
+      "number": 38,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/38"
+    },
+    "AIH-066": {
+      "number": 39,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/39"
+    },
+    "AIH-020": {
+      "number": 40,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/40"
+    },
+    "AIH-021": {
+      "number": 41,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/41"
+    },
+    "AIH-035": {
+      "number": 42,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/42"
+    },
+    "AIH-037": {
+      "number": 43,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/43"
+    },
+    "AIH-049": {
+      "number": 44,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/44"
+    },
+    "AIH-056": {
+      "number": 45,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/45"
+    },
+    "AIH-058": {
+      "number": 46,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/46"
+    },
+    "AIH-022": {
+      "number": 47,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/47"
+    },
+    "AIH-036": {
+      "number": 48,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/48"
+    },
+    "AIH-054": {
+      "number": 49,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/49"
+    },
+    "AIH-067": {
+      "number": 50,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/50"
+    },
+    "AIH-060": {
+      "number": 51,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/51"
+    },
+    "AIH-065": {
+      "number": 52,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/52"
+    },
+    "AIH-068": {
+      "number": 53,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/53"
+    },
+    "AIH-039": {
+      "number": 54,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/54"
+    },
+    "AIH-040": {
+      "number": 55,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/55"
+    },
+    "AIH-041": {
+      "number": 56,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/56"
+    },
+    "AIH-042": {
+      "number": 57,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/57"
+    },
+    "AIH-043": {
+      "number": 58,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/58"
+    },
+    "AIH-044": {
+      "number": 59,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/59"
+    },
+    "AIH-047": {
+      "number": 60,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/60"
+    },
+    "AIH-050": {
+      "number": 61,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/61"
+    },
+    "AIH-069": {
+      "number": 62,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/62"
+    },
+    "AIH-051": {
+      "number": 63,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/63"
+    },
+    "AIH-052": {
+      "number": 64,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/64"
+    },
+    "AIH-053": {
+      "number": 65,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/65"
+    },
+    "AIH-072": {
+      "number": 66,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/66"
+    },
+    "AIH-057": {
+      "number": 67,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/67"
+    },
+    "AIH-070": {
+      "number": 68,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/68"
+    },
+    "AIH-059": {
+      "number": 69,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/69"
+    },
+    "AIH-061": {
+      "number": 70,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/70"
+    },
+    "AIH-071": {
+      "number": 71,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/71"
+    },
+    "AIH-062": {
+      "number": 72,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/issues/72"
+    }
+  },
+  "milestones": {
+    "G0": {
+      "number": 1,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/milestone/1",
+      "title": "G0 — Архитектура и тестовый контур"
+    },
+    "G1": {
+      "number": 2,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/milestone/2",
+      "title": "G1 — Первый живой Copilot"
+    },
+    "G2": {
+      "number": 3,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/milestone/3",
+      "title": "G2 — Интеллектуальное ядро и контроль"
+    },
+    "G3": {
+      "number": 4,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/milestone/4",
+      "title": "G3 — Первый работающий Builder"
+    },
+    "G4": {
+      "number": 5,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/milestone/5",
+      "title": "G4 — Закрытый пилот"
+    },
+    "G5": {
+      "number": 6,
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/milestone/6",
+      "title": "G5 — Полный промышленный выпуск"
+    }
+  }
+}
