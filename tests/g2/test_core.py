@@ -209,3 +209,28 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(db.scalar(select(table("files").c.state)),"STAGED")
 if __name__=="__main__":unittest.main()
 
+
+    def test_draft_test_stops_when_elevated_rights_revoked(self):
+        draft=self.op("agents.save",DEFAULT_AGENT).json()
+        test=self.op("agents.test",id=draft["id"]).json()
+        downgraded={**self.p,"caps":["chat","memory.write"]}
+        response=self.req("GET","/v1/conversations/"+test["conversation_id"],p=downgraded)
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertEqual(response.json()["jobs"][0]["state"],"CANCELLED")
+        asyncio.run(self.app.state.runtime.once())
+        self.assertEqual(self.provider.calls,[])
+
+    def test_staged_file_reconciles_using_workspace_credentials(self):
+        from hub.auth import Principal
+        from hub.files import Files
+        from hub.storage import Keyring
+        objects=MemoryObjects();p=Principal("owner","workspace","signal:brand","signal",tuple(CAPS),("signal:brand",))
+        files=Files(self.app.state.runtime.control,objects,Keyring(),Scanner())
+        with patch.object(files.scanner,"scan",side_effect=HTTPException(503,"scanner_unavailable")):
+            with self.assertRaises(HTTPException):asyncio.run(files.upload(p,b"Training material","notes.txt",True))
+        listed=self.op("files.list").json()["items"];fid=listed[0]["id"]
+        result=asyncio.run(files.reconcile(p,fid))
+        self.assertEqual(result["state"],"READY")
+        row=self.op("files.list").json()["items"][0]
+        self.assertIsNone(row["reason"])
+        self.assertEqual(asyncio.run(files.read(p,fid))[0],b"Training material")

@@ -49,12 +49,12 @@ class Files:
             text=self.extract(data,name);state="READY"
         except HTTPException as error:
             with self.store.engine.begin() as db:
-                db.execute(update(table("files")).where(table("files").c.id==fid).values(state="QUARANTINED" if error.status_code==422 else "STAGED",reason=str(error.detail)[:80]))
+                db.execute(update(table("files")).where(table("files").c.id==fid,table("files").c.state=="STAGED").values(state="QUARANTINED" if error.status_code==422 else "STAGED",reason=str(error.detail)[:80]))
                 self.control.emit(db,p,"file.quarantined" if error.status_code==422 else "file.storage_pending",fid)
             if error.status_code==422:return {"id":fid,"state":"QUARANTINED"}
             raise
         with self.store.engine.begin() as db:
-            db.execute(update(table("files")).where(table("files").c.id==fid).values(state=state))
+            db.execute(update(table("files")).where(table("files").c.id==fid,table("files").c.state=="STAGED").values(state=state,reason=None if state=="READY" else "quarantined_file"))
             self.control.emit(db,p,"file.ready",fid)
         return {"id":fid,"state":state,"hash":sha,"size":len(data)}
     def owned(self,db,p,fid,ready=True):
@@ -73,7 +73,7 @@ class Files:
         need(p,"knowledge.manage")
         with self.store.engine.connect() as db:row=dict(self.owned(db,p,fid,False))
         if row["state"]!="STAGED":return {"id":fid,"state":row["state"]}
-        cipher=await self.objects().get(row["object_key"])
+        cipher=await self.objects(p).get(row["object_key"])
         data=self.crypto().open(row["key_id"],cipher,"hub-file:"+p.workspace+":"+fid+":"+row["hash"])
         if len(data)!=row["size"] or hashlib.sha256(data).hexdigest()!=row["hash"]:raise HTTPException(503,"object_integrity_failed")
         try:

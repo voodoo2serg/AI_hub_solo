@@ -39,7 +39,7 @@ class PrivateS3:
             self.access=value["access_key"];self.secret=value["secret_key"];self.bucket=value["bucket"]
             self.url=os.environ.get("HUB_MINIO_URL","http://minio:9000").rstrip("/")
             u=urlsplit(self.url)
-            if u.scheme!="http" or u.hostname not in {"minio","raga-minio","127.0.0.1","localhost"} or u.port!=9000 or u.username or u.password or u.path or u.query or u.fragment:raise ValueError()
+            if u.scheme!="http" or u.hostname not in {"minio","raga-minio","media-minio","signal-media-minio-1","127.0.0.1","localhost"} or u.port!=9000 or u.username or u.password or u.path or u.query or u.fragment:raise ValueError()
             if not self.access or len(self.secret)<16 or not self.bucket or any(x not in "abcdefghijklmnopqrstuvwxyz0123456789-." for x in self.bucket):raise ValueError()
         except (OSError,ValueError,KeyError,TypeError):raise HTTPException(503,"storage_not_configured") from None
     def headers(self,method,path,body):

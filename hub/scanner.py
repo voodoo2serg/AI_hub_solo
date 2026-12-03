@@ -7,7 +7,7 @@ from fastapi import HTTPException
 class ClamdScanner:
     async def scan(self,data):
         host=os.getenv("HUB_CLAMD_HOST","")
-        if host not in {"clamav","mailu-antivirus","127.0.0.1","localhost"}:raise HTTPException(503,"scanner_not_configured")
+        if host not in {"clamav","mailu-antivirus","antivirus","mailu-antivirus-1","127.0.0.1","localhost"}:raise HTTPException(503,"scanner_not_configured")
         writer=None
         try:
             reader,writer=await asyncio.wait_for(asyncio.open_connection(host,3310),3)

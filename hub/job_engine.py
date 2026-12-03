@@ -94,7 +94,7 @@ class JobEngine:
             lock(db);row=self.owned(db,p,jid)
             if row["state"] not in {"COMPLETED","ROLLED_BACK","CANCELLED"}:
                 self.transition(db,p,row,"CANCELLED")
-                children=list(db.scalars(select(table("job_steps").c.child_job_id).where(table("job_steps").c.job_id==jid,table("job_steps").c.child_job_id.is_not(None))))
+                children=list(db.scalars(select(table("run_requests").c.job_id).where(table("run_requests").c.parent_job==jid)))
                 db.execute(update(jobs).where(jobs.c.id.in_(children),jobs.c.state.in_(["CREATED","RUNNING"])).values(state="CANCELLED",error="parent_cancelled"))
                 db.execute(update(table("job_steps")).where(table("job_steps").c.job_id==jid,table("job_steps").c.state!="COMPLETED").values(state="CANCELLED"))
         return {"state":"CANCELLED"}

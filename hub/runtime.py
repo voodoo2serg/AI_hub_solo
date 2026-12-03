@@ -29,6 +29,14 @@ class Runtime:
     def history(self,cid,p,after=0):
         with self.store.engine.begin() as db:
             c=self.owned(db,cid,p)
+            # Recheck elevated draft-test rights before renewing the native generation grant.
+            if "hub.manage" not in p.caps:
+                from hub.control import table
+                drafts=select(table("run_requests").c.job_id).where(table("run_requests").c.purpose=="agent_test")
+                for jid in db.scalars(select(jobs.c.id).where(jobs.c.conversation_id==cid,jobs.c.id.in_(drafts),jobs.c.state.in_(PENDING))):
+                    db.execute(update(jobs).where(jobs.c.id==jid).values(state='CANCELLED',error='capability_revoked'))
+                    db.execute(insert(events).values(id=uid(),job_id=jid,state='CANCELLED',created=time.time()))
+                    self.control.emit(db,p,'generation.cancelled',jid)
             # A freshly reauthorized native BFF read renews the short generation grant.
             db.execute(update(jobs).where(jobs.c.conversation_id==cid,jobs.c.state.in_(PENDING)).values(grant_until=time.time()+self.settings.lease_seconds))
             query=select(messages.c.id,messages.c.seq,messages.c.role,messages.c.content).where(messages.c.conversation_id==cid,messages.c.seq>after)
