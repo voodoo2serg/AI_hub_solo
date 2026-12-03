@@ -234,4 +234,17 @@ class CoreTests(unittest.TestCase):
         self.assertIsNone(row["reason"])
         self.assertEqual(asyncio.run(files.read(p,fid))[0],b"Training material")
 
+
+    def test_signed_multipart_auth_precedes_form_consumption(self):
+        service=self.app.state.workspace.files
+        service.backend=MemoryObjects();service.scanner=Scanner()
+        request=self.client.build_request("POST","/v1/files",files={"file":("test.txt",b"Training material","text/plain")},data={"synthetic_confirmed":"true"})
+        raw=request.read();request.headers.update(sign_headers(KEY,"signal",self.p,"POST","/v1/files",raw))
+        response=self.client.send(request)
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertEqual(response.json()["state"],"READY")
+        path="/v1/files/"+response.json()["id"]
+        self.assertEqual(self.req("GET",path).content,b"Training material")
+        self.assertEqual(self.req("GET",path,p={**self.p,"actor":"other","caps":["chat"]}).status_code,404)
+
 if __name__=="__main__":unittest.main()

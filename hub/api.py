@@ -90,8 +90,17 @@ def create_app(settings=None,provider=None):
         except ValueError:raise HTTPException(422,'invalid_request') from None
         return await app.state.workspace.execute(p,body)
     @app.post('/v1/files')
-    async def upload(file:UploadFile=File(...),synthetic_confirmed:bool=Form(...),p=Depends(authenticate)):
-        return await app.state.workspace.files.upload(p,await file.read(2*1024*1024+1),file.filename,synthetic_confirmed)
+    async def upload(request:Request,p=Depends(authenticate)):
+        # Authenticate exact bytes BEFORE multipart parsing consumes the request stream.
+        from starlette.datastructures import UploadFile as FormUploadFile
+        try:form=await request.form(max_files=1,max_fields=1)
+        except Exception:raise HTTPException(422,'invalid_upload') from None
+        try:
+            if len(form.multi_items())!=2 or set(form)!={'file','synthetic_confirmed'} or not isinstance(form.get('file'),FormUploadFile) or form.get('synthetic_confirmed') not in {'true','false'}:
+                raise HTTPException(422,'invalid_upload')
+            file=form['file']
+            return await app.state.workspace.files.upload(p,await file.read(2*1024*1024+1),file.filename,form['synthetic_confirmed']=='true')
+        finally:await form.close()
     @app.get('/v1/files/{fid}')
     async def download(fid:uuid.UUID,p=Depends(authenticate)):
         data,name=await app.state.workspace.files.read(p,str(fid))

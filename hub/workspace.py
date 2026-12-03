@@ -67,6 +67,16 @@ class Workspace:
         if op=="files.revoke":return self.files.revoke(p,cmd.id)
         if op=="connections.status":return Vault(self.control).status(p)
         if op=="connections.save":return Vault(self.control).save(p,data)
+        if op=="connections.test":
+            need(p,"hub.manage")
+            if set(data)!={"kind"} or data["kind"] not in {"storage","raga"}:raise HTTPException(422,"invalid_connection")
+            if data["kind"]=="storage":
+                await self.files.objects(p).probe(p.workspace)
+            else:
+                result=await self.runtime.gateway.call(p.workspace,"search",{"workspace":p.workspace,"actor":p.actor,"query":"fixture","allowed_versions":[],"limit":1})
+                if result.get("items")!=[]:raise HTTPException(503,"knowledge_probe_failed")
+            with self.store.engine.begin() as db:self.control.emit(db,p,"connection.tested",data["kind"],{"status":"ready","business_effects":False})
+            return {"kind":data["kind"],"status":"ready","business_effects":False}
         if op=="trace.get":
             need(p,"inspect")
             with self.store.engine.begin() as db:

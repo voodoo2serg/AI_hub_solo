@@ -6,7 +6,7 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlsplit, urlencode
 import httpx
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import HTTPException
@@ -42,11 +42,11 @@ class PrivateS3:
             if u.scheme!="http" or u.hostname not in {"minio","raga-minio","media-minio","signal-media-minio-1","127.0.0.1","localhost"} or u.port!=9000 or u.username or u.password or u.path or u.query or u.fragment:raise ValueError()
             if not self.access or len(self.secret)<16 or not self.bucket or any(x not in "abcdefghijklmnopqrstuvwxyz0123456789-." for x in self.bucket):raise ValueError()
         except (OSError,ValueError,KeyError,TypeError):raise HTTPException(503,"storage_not_configured") from None
-    def headers(self,method,path,body):
+    def headers(self,method,path,body,query=''):
         now=datetime.now(timezone.utc);date=now.strftime("%Y%m%d");stamp=now.strftime("%Y%m%dT%H%M%SZ")
         host=urlsplit(self.url).netloc;sha=hashlib.sha256(body).hexdigest()
         names="host;x-amz-content-sha256;x-amz-date"
-        canonical=method+"\n"+path+"\n\n"+f"host:{host}\nx-amz-content-sha256:{sha}\nx-amz-date:{stamp}\n"+"\n"+names+"\n"+sha
+        canonical=method+"\n"+path+"\n"+query+"\n"+f"host:{host}\nx-amz-content-sha256:{sha}\nx-amz-date:{stamp}\n"+"\n"+names+"\n"+sha
         scope=date+"/us-east-1/s3/aws4_request"
         text="AWS4-HMAC-SHA256\n"+stamp+"\n"+scope+"\n"+hashlib.sha256(canonical.encode()).hexdigest()
         key=("AWS4"+self.secret).encode()
@@ -67,3 +67,18 @@ class PrivateS3:
         except httpx.HTTPError:raise HTTPException(503,"storage_unavailable") from None
     async def put(self,key,data):await self.request("PUT",key,data)
     async def get(self,key):return await self.request("GET",key)
+
+    async def probe(self,workspace):
+        prefix="hub/"+hashlib.sha256(workspace.encode()).hexdigest()+"/"
+        query=urlencode(sorted({"list-type":"2","max-keys":"0","prefix":prefix}.items()),quote_via=quote)
+        path="/"+quote(self.bucket,safe="")
+        try:
+            async with httpx.AsyncClient(trust_env=False,follow_redirects=False,timeout=5) as client:
+                async with client.stream("GET",self.url+path+"?"+query,headers=self.headers("GET",path,b"",query)) as response:
+                    response.raise_for_status();body=bytearray()
+                    async for part in response.aiter_bytes():
+                        body.extend(part)
+                        if len(body)>8192:raise HTTPException(503,"storage_probe_failed")
+                    if b"ListBucketResult" not in body:raise HTTPException(503,"storage_probe_failed")
+        except httpx.HTTPError:raise HTTPException(503,"storage_probe_failed") from None
+        return True
