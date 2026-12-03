@@ -42,8 +42,13 @@ class Workspace:
         if op=="agents.publish":return self.control.agent_publish(p,cmd.id,cmd.expected_revision)
         if op=="agents.test":
             need(p,"hub.manage")
+            if set(data)-{"text"} or not isinstance(data.get("text",""),str):raise HTTPException(422,"invalid_test_prompt")
+            prompt=data.get("text","Напиши краткое приветствие")
+            if not 1<=len(prompt)<=200:raise HTTPException(422,"invalid_test_prompt")
+            from hub.policy import clean
+            clean(prompt)
             cid=self.runtime.create(p)["id"]
-            result=self.runtime.enqueue(cid,p,"Напиши краткое приветствие","agent-test-"+uid(),0,{"draft_id":cmd.id})
+            result=self.runtime.enqueue(cid,p,prompt,"agent-test-"+uid(),0,{"draft_id":cmd.id})
             return {**result,"conversation_id":cid}
         if op=="memory.list":
             with self.store.engine.connect() as db:return {"items":self.control.memory_list(db,p)}

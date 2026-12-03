@@ -111,6 +111,8 @@ def main():
                     row=db.execute(select(table("files")).where(table("files").c.id==fid)).mappings().one()
                 cipher=asyncio.run(s3.get(row["object_key"]));assert body not in cipher
                 doc=op("knowledge.publish",{"file_id":fid,"title":"Учебный курс"})
+                assert op("connections.test",{"kind":"storage"})["status"]=="ready"
+                assert op("connections.test",{"kind":"raga"})["status"]=="ready"
                 # Worker can process outbox even while no model is started.
                 worker=subprocess.Popen([sys.executable,"-m","hub.worker"],env=env,stdout=log,stderr=log)
                 for _ in range(80):
@@ -129,7 +131,7 @@ def main():
                     if pathlib.Path("/tmp/model-ready").exists():break
                     time.sleep(.5)
                 else:raise RuntimeError("Model staging timed out")
-                test=op("agents.test",id=draft["id"]);wait_job(request,test["conversation_id"],test["job_id"])
+                test=op("agents.test",{"text":"Что такое учебный курс?"},id=draft["id"]);wait_job(request,test["conversation_id"],test["job_id"])
                 published=op("agents.publish",id=draft["id"],revision=draft["revision"])
                 config=op("settings.get");op("settings.save",{**config["spec"],"default_agent_id":published["id"]},revision=config["revision"])
                 cid=request("POST","/v1/conversations",{})["id"]

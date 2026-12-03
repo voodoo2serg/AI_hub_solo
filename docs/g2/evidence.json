@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-03",
+  "profile": "g2-local-synthetic-1",
+  "full_g1_gate": "IN_PROGRESS",
+  "full_g2_gate": "IN_PROGRESS",
+  "native_browser": {
+    "signal": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47136603033",
+      "model": "synthetic fixture",
+      "widths": [
+        1440,
+        390
+      ]
+    },
+    "voronka": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47136654545",
+      "model": "synthetic fixture",
+      "widths": [
+        1440,
+        390
+      ]
+    }
+  },
+  "raga": {
+    "status": "PASS",
+    "run": "https://github.com/voodoo2serg/RAG_for_AI/actions/runs/47134952346",
+    "database": "isolated PostgreSQL 16"
+  },
+  "hub_regressions": {
+    "status": "PENDING_CURRENT_HEAD"
+  },
+  "offline_infrastructure": {
+    "status": "PENDING_CURRENT_HEAD"
+  },
+  "external_l2_l3": "NOT_RUN_NOT_AUTHORIZED",
+  "interactive_keycloak": "NOT_RUN",
+  "production_deployment": "NOT_RUN",
+  "business_effects": false
+}

@@ -1,6 +1,6 @@
 # Backlog v1.1
 
-72 уникальных AIH-ID. Статусы задач: DONE: 5, IN_PROGRESS: 14, IN_REVIEW: 1, TODO: 52. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
+72 уникальных AIH-ID. Статусы задач: DONE: 5, IN_PROGRESS: 29, IN_REVIEW: 1, TODO: 37. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
 
 [План выпуска](../RELEASE_PLAN.md) · [Результат G0](../g0/README.md) · [Интерактивный индекс](index.html) · [JSON](tickets.json) · [Матрица AC](../ACCEPTANCE.md)
 
@@ -29,7 +29,7 @@
 | [AIH-006](issues/AIH-006.md) | Создать модульный сервис AI Hub API и worker | P0 | IN_PROGRESS | [AIH-001](issues/AIH-001.md), [AIH-003](issues/AIH-003.md), [AIH-004](issues/AIH-004.md) |
 | [AIH-007](issues/AIH-007.md) | Реализовать вход и делегирование прав ассистента | P0 | IN_PROGRESS | [AIH-004](issues/AIH-004.md), [AIH-006](issues/AIH-006.md) |
 | [AIH-008](issues/AIH-008.md) | Создать версионируемую модель данных Hub | P0 | IN_PROGRESS | [AIH-004](issues/AIH-004.md), [AIH-006](issues/AIH-006.md) |
-| [AIH-009](issues/AIH-009.md) | Подключить изолированное хранение вложений | P0 | TODO | [AIH-008](issues/AIH-008.md) |
+| [AIH-009](issues/AIH-009.md) | Подключить изолированное хранение вложений | P0 | IN_PROGRESS | [AIH-008](issues/AIH-008.md) |
 | [AIH-010](issues/AIH-010.md) | Сохранять переписку и выдавать поток статусов | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-009](issues/AIH-009.md) |
 | [AIH-011](issues/AIH-011.md) | Создать устойчивые задания и транзакционный outbox | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md) |
 | [AIH-013](issues/AIH-013.md) | Сделать независимое отключение и безопасный отказ | P0 | IN_PROGRESS | [AIH-006](issues/AIH-006.md), [AIH-011](issues/AIH-011.md) |
@@ -47,25 +47,25 @@
 
 Память, RAGA, маршрутизация и контроль. Реальные/внешние данные и расходы только по решениям владельца.
 
-Статус gate: NOT_RUN.
+Статус gate: IN_PROGRESS.
 
 | Тикет | Задача | Приоритет | Статус | Зависимости |
 |---|---|---|---|---|
-| [AIH-012](issues/AIH-012.md) | Ввести общий аудит, события и наблюдаемость | P0 | TODO | [AIH-008](issues/AIH-008.md), [AIH-011](issues/AIH-011.md) |
-| [AIH-018](issues/AIH-018.md) | Собирать контекст C1–C7 с доказуемыми источниками | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-010](issues/AIH-010.md), [AIH-016](issues/AIH-016.md), [AIH-024](issues/AIH-024.md), [AIH-026](issues/AIH-026.md), [AIH-027](issues/AIH-027.md) |
-| [AIH-019](issues/AIH-019.md) | Контролировать окно и переполнение контекста | P0 | TODO | [AIH-015](issues/AIH-015.md), [AIH-018](issues/AIH-018.md) |
-| [AIH-020](issues/AIH-020.md) | Маршрутизировать модели и продолжать задачу после смены | P0 | TODO | [AIH-013](issues/AIH-013.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-016](issues/AIH-016.md), [AIH-017](issues/AIH-017.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md) |
-| [AIH-021](issues/AIH-021.md) | Создавать проверяемые резюме переписки | P0 | TODO | [AIH-010](issues/AIH-010.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md) |
-| [AIH-022](issues/AIH-022.md) | Реализовать серверную память и управляемые проекции | P0 | TODO | [AIH-004](issues/AIH-004.md), [AIH-008](issues/AIH-008.md), [AIH-021](issues/AIH-021.md), [AIH-027](issues/AIH-027.md) |
-| [AIH-023](issues/AIH-023.md) | Сопоставить Knowledge Gateway с действующей RAGA | P0 | TODO | [AIH-002](issues/AIH-002.md), [AIH-004](issues/AIH-004.md), [AIH-007](issues/AIH-007.md) |
-| [AIH-024](issues/AIH-024.md) | Реализовать индексирование, поиск и версионные источники | P0 | TODO | [AIH-009](issues/AIH-009.md), [AIH-023](issues/AIH-023.md) |
-| [AIH-025](issues/AIH-025.md) | Сделать управление знаниями и импорт документации | P0 | TODO | [AIH-023](issues/AIH-023.md), [AIH-024](issues/AIH-024.md), [AIH-030](issues/AIH-030.md) |
-| [AIH-026](issues/AIH-026.md) | Реализовать реестр и неизменяемые версии агентов | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-016](issues/AIH-016.md) |
+| [AIH-012](issues/AIH-012.md) | Ввести общий аудит, события и наблюдаемость | P0 | IN_PROGRESS | [AIH-008](issues/AIH-008.md), [AIH-011](issues/AIH-011.md) |
+| [AIH-018](issues/AIH-018.md) | Собирать контекст C1–C7 с доказуемыми источниками | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-010](issues/AIH-010.md), [AIH-016](issues/AIH-016.md), [AIH-024](issues/AIH-024.md), [AIH-026](issues/AIH-026.md), [AIH-027](issues/AIH-027.md) |
+| [AIH-019](issues/AIH-019.md) | Контролировать окно и переполнение контекста | P0 | IN_PROGRESS | [AIH-015](issues/AIH-015.md), [AIH-018](issues/AIH-018.md) |
+| [AIH-020](issues/AIH-020.md) | Маршрутизировать модели и продолжать задачу после смены | P0 | IN_PROGRESS | [AIH-013](issues/AIH-013.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-016](issues/AIH-016.md), [AIH-017](issues/AIH-017.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md) |
+| [AIH-021](issues/AIH-021.md) | Создавать проверяемые резюме переписки | P0 | IN_PROGRESS | [AIH-010](issues/AIH-010.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md) |
+| [AIH-022](issues/AIH-022.md) | Реализовать серверную память и управляемые проекции | P0 | IN_PROGRESS | [AIH-004](issues/AIH-004.md), [AIH-008](issues/AIH-008.md), [AIH-021](issues/AIH-021.md), [AIH-027](issues/AIH-027.md) |
+| [AIH-023](issues/AIH-023.md) | Сопоставить Knowledge Gateway с действующей RAGA | P0 | IN_PROGRESS | [AIH-002](issues/AIH-002.md), [AIH-004](issues/AIH-004.md), [AIH-007](issues/AIH-007.md) |
+| [AIH-024](issues/AIH-024.md) | Реализовать индексирование, поиск и версионные источники | P0 | IN_PROGRESS | [AIH-009](issues/AIH-009.md), [AIH-023](issues/AIH-023.md) |
+| [AIH-025](issues/AIH-025.md) | Сделать управление знаниями и импорт документации | P0 | IN_PROGRESS | [AIH-023](issues/AIH-023.md), [AIH-024](issues/AIH-024.md), [AIH-030](issues/AIH-030.md) |
+| [AIH-026](issues/AIH-026.md) | Реализовать реестр и неизменяемые версии агентов | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-016](issues/AIH-016.md) |
 | [AIH-028](issues/AIH-028.md) | Проверять ответ и план до исполнения | P0 | TODO | [AIH-015](issues/AIH-015.md), [AIH-027](issues/AIH-027.md), [AIH-030](issues/AIH-030.md) |
-| [AIH-065](issues/AIH-065.md) | Соединить память, контекст, модели и исполнение общим runtime | P0 | TODO | [AIH-010](issues/AIH-010.md), [AIH-011](issues/AIH-011.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md), [AIH-020](issues/AIH-020.md), [AIH-021](issues/AIH-021.md), [AIH-022](issues/AIH-022.md), [AIH-024](issues/AIH-024.md), [AIH-026](issues/AIH-026.md), [AIH-027](issues/AIH-027.md), [AIH-028](issues/AIH-028.md), [AIH-064](issues/AIH-064.md) |
-| [AIH-066](issues/AIH-066.md) | Сделать отдельные настройки Hub | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-017](issues/AIH-017.md), [AIH-026](issues/AIH-026.md), [AIH-027](issues/AIH-027.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
-| [AIH-067](issues/AIH-067.md) | Выделить Inspector и технический аудит | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-012](issues/AIH-012.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md), [AIH-020](issues/AIH-020.md), [AIH-028](issues/AIH-028.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
-| [AIH-068](issues/AIH-068.md) | Сделать утверждение и отзыв памяти в интерфейсе | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-022](issues/AIH-022.md), [AIH-024](issues/AIH-024.md), [AIH-025](issues/AIH-025.md), [AIH-027](issues/AIH-027.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
+| [AIH-065](issues/AIH-065.md) | Соединить память, контекст, модели и исполнение общим runtime | P0 | IN_PROGRESS | [AIH-010](issues/AIH-010.md), [AIH-011](issues/AIH-011.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md), [AIH-020](issues/AIH-020.md), [AIH-021](issues/AIH-021.md), [AIH-022](issues/AIH-022.md), [AIH-024](issues/AIH-024.md), [AIH-026](issues/AIH-026.md), [AIH-027](issues/AIH-027.md), [AIH-028](issues/AIH-028.md), [AIH-064](issues/AIH-064.md) |
+| [AIH-066](issues/AIH-066.md) | Сделать отдельные настройки Hub | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-017](issues/AIH-017.md), [AIH-026](issues/AIH-026.md), [AIH-027](issues/AIH-027.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
+| [AIH-067](issues/AIH-067.md) | Выделить Inspector и технический аудит | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-012](issues/AIH-012.md), [AIH-018](issues/AIH-018.md), [AIH-019](issues/AIH-019.md), [AIH-020](issues/AIH-020.md), [AIH-028](issues/AIH-028.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
+| [AIH-068](issues/AIH-068.md) | Сделать утверждение и отзыв памяти в интерфейсе | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-022](issues/AIH-022.md), [AIH-024](issues/AIH-024.md), [AIH-025](issues/AIH-025.md), [AIH-027](issues/AIH-027.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
 
 ## G3 — Первый работающий Builder
 
