@@ -121,7 +121,7 @@ class Pilot:
             if digest(self.builder.native.binding(p)) != binding_hash:
                 raise HTTPException(409, "plan_or_policy_changed")
             result = await asyncio.wait_for(self.builder.native.call(
-                p, service, "capabilities", "preflight-" + uid(), "0" * 64, {}), timeout=11)
+                p, service, "capabilities", "preflight-" + uid(), "0" * 64, {}), timeout=4)
             valid = (isinstance(result, dict) and result.get("contract") == CONTRACT
                      and result.get("activate") is False and result.get("send") is False)
             return check(service, "Signal" if service == "signal" else "CRM",
@@ -235,7 +235,7 @@ class Pilot:
                 if effect and binding_hash:
                     try:
                         receipt = await asyncio.wait_for(self.builder.native.call(p, service, "lookup",
-                            effect["operation_key"], version["hash"], {}), timeout=11)
+                            effect["operation_key"], version["hash"], {}), timeout=4)
                         expected_state = "compensated" if item["state"] == "COMPENSATED" else "draft"
                         valid = (isinstance(receipt, dict) and
                                  receipt.get("operation_key") == effect["operation_key"] and
