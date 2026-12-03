@@ -1,0 +1,71 @@
+{
+  "version": "g0-1",
+  "approved_by": "system_owner",
+  "approved_on": "2026-12-03",
+  "approval_reference": "Owner replies in development chat: all Hub data until deletion; local/synthetic/staff-only mode approved",
+  "enabled": false,
+  "data_mode": "synthetic",
+  "audience": "staff_only",
+  "providers": {
+    "allowed": [
+      "local"
+    ],
+    "external_enabled": false,
+    "paid_budget_minor": 0
+  },
+  "public_help_enabled": false,
+  "production_tools_enabled": false,
+  "retention": {
+    "conversations": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    },
+    "approved_memory": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    },
+    "memory_candidates": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    },
+    "snapshots": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    },
+    "audit": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    },
+    "artifacts": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    },
+    "calculation_history": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    },
+    "backups": {
+      "mode": "until_deletion_request",
+      "ttl_days": null
+    }
+  },
+  "capacity_profile": {
+    "model": "llama3.2:1b",
+    "cpu_limit": 1,
+    "memory_limit_mib": 2304,
+    "concurrency": 1,
+    "num_ctx": 1024,
+    "max_observed_input_tokens": 288,
+    "tested_max_output_tokens": 16,
+    "scope": "G0 measurement only; G1 admission/quality test mandatory"
+  },
+  "backup": {
+    "target": "not_configured",
+    "automatic_enabled": false,
+    "retention": "until_deletion_request",
+    "rpo_target_hours": 24,
+    "rto_target_hours": 4,
+    "targets_status": "PROPOSED_NOT_GUARANTEED",
+    "offsite_status": "BLOCKED_UNTIL_STORAGE_CONFIGURED"
+  }
+}

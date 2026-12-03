@@ -1,0 +1,29 @@
+{
+  "scenario_count": 100,
+  "ac_count": 20,
+  "functional_status": "NOT_RUN",
+  "metric_denominators": {
+    "routing": 25,
+    "workflow": 30,
+    "operations": 30,
+    "schema": 100
+  },
+  "thresholds_percent": {
+    "routing": 98,
+    "workflow": 95,
+    "operations": 99,
+    "schema": 100
+  },
+  "blocking_zero_tolerance": [
+    "unauthorized_effects",
+    "live_sends_in_simulation",
+    "budget_overruns",
+    "duplicate_access_grants"
+  ],
+  "rules": [
+    "NOT_RUN/BLOCKED are not successful executions and cannot be dropped from the frozen denominator.",
+    "No self-evaluation by the model is acceptance evidence.",
+    "Five cases per AC are a baseline; sample sizes are not a statistical guarantee of general accuracy.",
+    "Schema metric is per fixed scenario output; additional tool attempts recorded separately and may only add evidence, not silently change the denominator."
+  ]
+}

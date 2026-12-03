@@ -1,0 +1,182 @@
+{
+  "observed_at": "2026-12-03T07:44:54.835712+00:00",
+  "baseline_sha": "d28bd0ecfed04ece345964aeff8e50990e254805",
+  "services": [
+    {
+      "repository": "AI_hub_solo",
+      "main_sha": "d28bd0ecfed04ece345964aeff8e50990e254805",
+      "deployed_head": null,
+      "tracked_tree_clean": null,
+      "address": "not-deployed",
+      "address_class": "entrypoint_from_configuration_not_end_user_browser_test",
+      "owns": "Будущие история, версии, память, задания и бюджеты Hub",
+      "ci": [
+        {
+          "id": 47059744408,
+          "event": "push",
+          "head_sha": "d28bd0ecfed04ece345964aeff8e50990e254805",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47059744408"
+        }
+      ],
+      "source_archive_sha256": "199506d35fcf6320828047b046bc0a7750148fd77c53f5faea4bb92e5eeeb72c",
+      "source_entrypoint_verification": null
+    },
+    {
+      "repository": "voronka",
+      "main_sha": "98e65d8152e0e8da52689d810bee70254e22ed64",
+      "deployed_head": "98e65d8152e0e8da52689d810bee70254e22ed64",
+      "tracked_tree_clean": true,
+      "address": "https://crm.solo-pr.ru",
+      "address_class": "entrypoint_from_configuration_not_end_user_browser_test",
+      "owns": "Контакты, согласия, каталог, заказы, оплата, воронки, inbox",
+      "ci": [
+        {
+          "id": 46982133915,
+          "event": "push",
+          "head_sha": "98e65d8152e0e8da52689d810bee70254e22ed64",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/voodoo2serg/voronka/actions/runs/46982133915"
+        }
+      ],
+      "source_archive_sha256": "84ffed5da959eb999abd145ee926ed81698ff0775f8c8ad765b0ad368046d623",
+      "source_entrypoint_verification": {
+        "file": "app/main.py",
+        "sha256": "f74c5fb70cb84494fa74bfec8e5c390fd4e9d76cba1bad4e525b212a69b278aa",
+        "container_matches_source": true
+      }
+    },
+    {
+      "repository": "signal",
+      "main_sha": "96992c959c0c42e298bce4a9eb8262598d95470b",
+      "deployed_head": "96992c959c0c42e298bce4a9eb8262598d95470b",
+      "tracked_tree_clean": true,
+      "address": "https://signal.vodopetov.ru",
+      "address_class": "entrypoint_from_configuration_not_end_user_browser_test",
+      "owns": "Шаблоны, доставка и коммуникации",
+      "ci": [
+        {
+          "id": 46982256595,
+          "event": "push",
+          "head_sha": "96992c959c0c42e298bce4a9eb8262598d95470b",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/voodoo2serg/signal/actions/runs/46982256595"
+        },
+        {
+          "id": 46982256561,
+          "event": "push",
+          "head_sha": "96992c959c0c42e298bce4a9eb8262598d95470b",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/voodoo2serg/signal/actions/runs/46982256561"
+        }
+      ],
+      "source_archive_sha256": "c269e64baf7b887b0ee0888f26dff8eb2164259383bdc2e91d9a9e50c803feda",
+      "source_entrypoint_verification": {
+        "file": "apps/api/app/main.py",
+        "sha256": "ec0b264fc0589d7ec78f6f27b60892abd86fa2df5a7e32d9222e7227199cfafb",
+        "container_matches_source": true
+      }
+    },
+    {
+      "repository": "solo_pr",
+      "main_sha": "934c0f0c717c2d53348eddc20f50e4feee73dd70",
+      "deployed_head": "934c0f0c717c2d53348eddc20f50e4feee73dd70",
+      "tracked_tree_clean": true,
+      "address": "https://solo-pr.ru",
+      "address_class": "entrypoint_from_configuration_not_end_user_browser_test",
+      "owns": "Сайт, CMS, формы; локальная CMS-учётная модель",
+      "ci": [
+        {
+          "id": 46982383829,
+          "event": "push",
+          "head_sha": "934c0f0c717c2d53348eddc20f50e4feee73dd70",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/voodoo2serg/solo_pr/actions/runs/46982383829"
+        }
+      ],
+      "source_archive_sha256": "c6752b1e20bbb29237d9dafb488527204142f6ea6b648ed17f1d676913495df2",
+      "source_entrypoint_verification": null
+    },
+    {
+      "repository": "lms_end",
+      "main_sha": "682151b6984a6898ef1d12ff6bfd497c510e15d5",
+      "deployed_head": "682151b6984a6898ef1d12ff6bfd497c510e15d5",
+      "tracked_tree_clean": true,
+      "address": "https://lms.solo-pr.ru",
+      "address_class": "entrypoint_from_configuration_not_end_user_browser_test",
+      "owns": "Учебный adapter, зачисления и прогресс",
+      "ci": [
+        {
+          "id": 46982331762,
+          "event": "push",
+          "head_sha": "682151b6984a6898ef1d12ff6bfd497c510e15d5",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/voodoo2serg/lms_end/actions/runs/46982331762"
+        }
+      ],
+      "source_archive_sha256": "d508b46e10f983fdf1989f682016123fb9539a2a8f754577094e415f5da1438a",
+      "source_entrypoint_verification": {
+        "file": "app/main.py",
+        "sha256": "908e608ab2515c6cf9ccdc1750a1da98cef0c218f3dddf15629992f7ca662e7c",
+        "container_matches_source": true
+      }
+    },
+    {
+      "repository": "openolat-solo-pr",
+      "main_sha": "247c96cd57ac716e28f9efb318c04bd134287fb3",
+      "deployed_head": "247c96cd57ac716e28f9efb318c04bd134287fb3",
+      "tracked_tree_clean": true,
+      "address": "https://learn.solo-pr.ru",
+      "address_class": "entrypoint_from_configuration_not_end_user_browser_test",
+      "owns": "Учебный overlay; не владелец финансов",
+      "ci": [
+        {
+          "id": 46633691279,
+          "event": "push",
+          "head_sha": "247c96cd57ac716e28f9efb318c04bd134287fb3",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/voodoo2serg/openolat-solo-pr/actions/runs/46633691279"
+        }
+      ],
+      "source_archive_sha256": "58a4f9b848bff2417ecd184a6e648d53d282e912fb31a8ee22555888f91b69ff",
+      "source_entrypoint_verification": null
+    },
+    {
+      "repository": "RAG_for_AI",
+      "main_sha": "b31feb646d291eaee08e413ce9129c1008d62cba",
+      "deployed_head": "b31feb646d291eaee08e413ce9129c1008d62cba",
+      "tracked_tree_clean": true,
+      "address": "internal://raga-backend",
+      "address_class": "entrypoint_from_configuration_not_end_user_browser_test",
+      "owns": "Retrieval, документы, поисковые проекции, существующий MCP gateway",
+      "ci": [
+        {
+          "id": 44839204477,
+          "event": "push",
+          "head_sha": "b31feb646d291eaee08e413ce9129c1008d62cba",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/voodoo2serg/RAG_for_AI/actions/runs/44839204477"
+        }
+      ],
+      "source_archive_sha256": "b55c5d1aba2baf94b55dad25939a6cd24e9cb7765b203ab3a2f6f70ec64949bf",
+      "source_entrypoint_verification": {
+        "file": "backend/app/main.py",
+        "sha256": "323f11d84bdbbeabe3e3eceb0eb408074cf08005753d8c431f90c2fa03915e3f",
+        "container_matches_source": true
+      }
+    }
+  ],
+  "limitations": [
+    "Сверка HEAD/чистоты не является полной аттестацией образа; дополнительно проверены четыре entrypoint hash.",
+    "URL обозначает точку входа, не подтверждение пользовательского входа в браузере.",
+    "Секреты, реальные ID клиентов, адреса получателей и raw production responses не публикуются."
+  ]
+}

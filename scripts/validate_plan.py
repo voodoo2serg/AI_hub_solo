@@ -1,9 +1,11 @@
 """Validate the plan, never mark application functionality as tested."""
-import collections, json, pathlib, re
+import collections, hashlib, json, pathlib, re
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def validate():
  d=json.loads((ROOT/'docs/backlog/tickets.json').read_text(encoding='utf-8'))
  ts=d['tickets'];by={t['id']:t for t in ts}
+ for field,hash_field in [('source','source_sha256'),('audit','audit_sha256')]:
+  assert hashlib.sha256((ROOT/d['metadata'][field]).read_bytes()).hexdigest()==d['metadata'][hash_field],field+' checksum mismatch'
  assert len(ts)==len(by)==72
  assert set(by)=={f'AIH-{i:03}' for i in range(1,73)}
  pending=set(by);done=set();waves=[]

@@ -1,0 +1,404 @@
+{
+  "baseline": {
+    "meminfo": {
+      "MemTotal": "16383892 kB",
+      "MemAvailable": "5603184 kB",
+      "SwapTotal": "0 kB",
+      "SwapFree": "0 kB"
+    },
+    "cpu_count": 4,
+    "loadavg": "0.72 1.05 1.18 1/1743 994655",
+    "disk_root": {
+      "total": 105467994112,
+      "used": 85488521216,
+      "free": 19910352896
+    },
+    "accelerator_nodes": [],
+    "lspci": {
+      "code": 0,
+      "out": "00:00.0 Host bridge: Intel Corporation 440FX - 82441FX PMC [Natoma] (rev 02)\n00:01.0 ISA bridge: Intel Corporation 82371SB PIIX3 ISA [Natoma/Triton II]\n00:01.1 IDE interface: Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II]\n00:01.2 USB controller: Intel Corporation 82371SB PIIX3 USB [Natoma/Triton II] (rev 01)\n00:01.3 Bridge: Intel Corporation 82371AB/EB/MB PIIX4 ACPI (rev 03)\n00:02.0 VGA compatible controller: Device 1234:1111 (rev 02)\n00:03.0 Ethernet controller: Red Hat, Inc. Virtio network device\n00:04.0 SCSI storage controller: Red Hat, Inc. Virtio SCSI\n00:05.0 Communication controller: Red Hat, Inc. Virtio console\n00:06.0 Unclassified device [00ff]: Red Hat, Inc. Virtio memory balloon\n00:07.0 SCSI storage controller: Red Hat, Inc. Virtio block device",
+      "error": ""
+    }
+  },
+  "successful_short_profile": {
+    "profile": {
+      "cpu": 1,
+      "memory_mib": 2304,
+      "parallelism": 1,
+      "num_ctx": 1024,
+      "num_predict": 16,
+      "network": "none",
+      "data": "synthetic",
+      "model": "llama3.2:1b"
+    },
+    "observed_at": "2026-12-03T07:52:16.825799+00:00",
+    "samples": [
+      {
+        "repeated_word_groups": 16,
+        "repeat": 0,
+        "wall_ms": 5110.7,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:52:33.026806965Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 5003667460,
+          "load_duration": 519605976,
+          "prompt_eval_count": 96,
+          "prompt_eval_duration": 2923965000,
+          "eval_count": 9,
+          "eval_duration": 1555819000
+        }
+      },
+      {
+        "repeated_word_groups": 16,
+        "repeat": 1,
+        "wall_ms": 2407.38,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:52:35.431684932Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 2306984174,
+          "load_duration": 513198470,
+          "prompt_eval_count": 96,
+          "prompt_eval_duration": 234749000,
+          "eval_count": 9,
+          "eval_duration": 1555581000
+        }
+      },
+      {
+        "repeated_word_groups": 16,
+        "repeat": 2,
+        "wall_ms": 2396.02,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:52:37.827181504Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 2279883542,
+          "load_duration": 478023506,
+          "prompt_eval_count": 96,
+          "prompt_eval_duration": 234321000,
+          "eval_count": 9,
+          "eval_duration": 1564490000
+        }
+      },
+      {
+        "repeated_word_groups": 32,
+        "repeat": 0,
+        "wall_ms": 5115.29,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:52:42.94153121Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 5004696416,
+          "load_duration": 500339229,
+          "prompt_eval_count": 160,
+          "prompt_eval_duration": 3158670000,
+          "eval_count": 8,
+          "eval_duration": 1342318000
+        }
+      },
+      {
+        "repeated_word_groups": 32,
+        "repeat": 1,
+        "wall_ms": 2150.32,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:52:45.093353087Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 2053345092,
+          "load_duration": 497031443,
+          "prompt_eval_count": 160,
+          "prompt_eval_duration": 215217000,
+          "eval_count": 8,
+          "eval_duration": 1337540000
+        }
+      },
+      {
+        "repeated_word_groups": 32,
+        "repeat": 2,
+        "wall_ms": 2251.07,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:52:47.339831327Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 2141057100,
+          "load_duration": 530058676,
+          "prompt_eval_count": 160,
+          "prompt_eval_duration": 210921000,
+          "eval_count": 8,
+          "eval_duration": 1393781000
+        }
+      },
+      {
+        "repeated_word_groups": 64,
+        "repeat": 0,
+        "wall_ms": 9599.91,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:52:56.946712615Z",
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 9474397482,
+          "load_duration": 511928052,
+          "prompt_eval_count": 288,
+          "prompt_eval_duration": 6097470000,
+          "eval_count": 16,
+          "eval_duration": 2860178000
+        }
+      },
+      {
+        "repeated_word_groups": 64,
+        "repeat": 1,
+        "wall_ms": 3662.38,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:53:00.607226947Z",
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 3561231977,
+          "load_duration": 432810796,
+          "prompt_eval_count": 288,
+          "prompt_eval_duration": 210627000,
+          "eval_count": 16,
+          "eval_duration": 2913218000
+        }
+      },
+      {
+        "repeated_word_groups": 64,
+        "repeat": 2,
+        "wall_ms": 3837.03,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:53:04.44882371Z",
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 3740786793,
+          "load_duration": 530195291,
+          "prompt_eval_count": 288,
+          "prompt_eval_duration": 214223000,
+          "eval_count": 16,
+          "eval_duration": 2991087000
+        }
+      }
+    ],
+    "cold_process": {
+      "wall_ms": 8626.92,
+      "metrics": {
+        "model": "llama3.2:1b",
+        "created_at": "2026-12-03T07:52:27.899556016Z",
+        "done": true,
+        "done_reason": "length",
+        "total_duration": 8503774403,
+        "load_duration": 3958585359,
+        "prompt_eval_count": 34,
+        "prompt_eval_duration": 1336893000,
+        "eval_count": 16,
+        "eval_duration": 3202409000
+      }
+    },
+    "embedding_samples": [
+      {
+        "wall_ms": 1010.89,
+        "metrics": {
+          "model": "nomic-embed-text:latest",
+          "total_duration": 921920638,
+          "load_duration": 816939660,
+          "prompt_eval_count": 10,
+          "dimensions": [
+            768
+          ]
+        }
+      },
+      {
+        "wall_ms": 734.74,
+        "metrics": {
+          "model": "nomic-embed-text:latest",
+          "total_duration": 631777411,
+          "load_duration": 544751126,
+          "prompt_eval_count": 10,
+          "dimensions": [
+            768
+          ]
+        }
+      },
+      {
+        "wall_ms": 732.84,
+        "metrics": {
+          "model": "nomic-embed-text:latest",
+          "total_duration": 638020625,
+          "load_duration": 556429012,
+          "prompt_eval_count": 10,
+          "dimensions": [
+            768
+          ]
+        }
+      }
+    ],
+    "p95_observed_ms": 9599.91,
+    "status": "PASS",
+    "probe_oom_killed": false,
+    "host_min_available_bytes": 4140830720,
+    "host_available_before_bytes": 5691879424,
+    "host_available_after_bytes": 5645971456,
+    "host_oom_delta": 0,
+    "elapsed_seconds": 50.48,
+    "temporary_container_removed": true,
+    "errors": []
+  },
+  "long_profile_observation": {
+    "profile": {
+      "cpu": 1,
+      "memory_mib": 2304,
+      "parallelism": 1,
+      "num_ctx": 2048,
+      "num_predict": 16,
+      "network": "none",
+      "data": "synthetic",
+      "model": "llama3.2:1b"
+    },
+    "observed_at": "2026-12-03T07:49:03.920226+00:00",
+    "samples": [
+      {
+        "repeated_word_groups": 32,
+        "repeat": 0,
+        "wall_ms": 7313.78,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:49:23.951559386Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 7213548932,
+          "load_duration": 567693265,
+          "prompt_eval_count": 160,
+          "prompt_eval_duration": 5302606000,
+          "eval_count": 8,
+          "eval_duration": 1338358000
+        }
+      },
+      {
+        "repeated_word_groups": 32,
+        "repeat": 1,
+        "wall_ms": 2064.99,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:49:26.019050286Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 1959879923,
+          "load_duration": 472190426,
+          "prompt_eval_count": 160,
+          "prompt_eval_duration": 204859000,
+          "eval_count": 8,
+          "eval_duration": 1279144000
+        }
+      },
+      {
+        "repeated_word_groups": 32,
+        "repeat": 2,
+        "wall_ms": 2200.71,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:49:28.216769756Z",
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 2104637398,
+          "load_duration": 499714212,
+          "prompt_eval_count": 160,
+          "prompt_eval_duration": 242207000,
+          "eval_count": 8,
+          "eval_duration": 1358306000
+        }
+      },
+      {
+        "repeated_word_groups": 128,
+        "repeat": 0,
+        "wall_ms": 20375.77,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:49:48.587836027Z",
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 20271118157,
+          "load_duration": 542204368,
+          "prompt_eval_count": 544,
+          "prompt_eval_duration": 16501236000,
+          "eval_count": 16,
+          "eval_duration": 3222187000
+        }
+      },
+      {
+        "repeated_word_groups": 128,
+        "repeat": 1,
+        "wall_ms": 4086.49,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:49:52.673877381Z",
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 3972358849,
+          "load_duration": 486189294,
+          "prompt_eval_count": 544,
+          "prompt_eval_duration": 224415000,
+          "eval_count": 16,
+          "eval_duration": 3256323000
+        }
+      },
+      {
+        "repeated_word_groups": 128,
+        "repeat": 2,
+        "wall_ms": 3956.8,
+        "metrics": {
+          "model": "llama3.2:1b",
+          "created_at": "2026-12-03T07:49:56.629601025Z",
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 3832893872,
+          "load_duration": 454917907,
+          "prompt_eval_count": 544,
+          "prompt_eval_duration": 233253000,
+          "eval_count": 16,
+          "eval_duration": 3136791000
+        }
+      }
+    ],
+    "cold_process": {
+      "wall_ms": 10018.65,
+      "metrics": {
+        "model": "llama3.2:1b",
+        "created_at": "2026-12-03T07:49:16.632395059Z",
+        "done": true,
+        "done_reason": "length",
+        "total_duration": 9901187187,
+        "load_duration": 5021187565,
+        "prompt_eval_count": 34,
+        "prompt_eval_duration": 1576668000,
+        "eval_count": 16,
+        "eval_duration": 3293660000
+      }
+    },
+    "status": "BLOCKED",
+    "probe_oom_killed": false,
+    "host_min_available_bytes": 4154535936,
+    "host_available_before_bytes": 5785829376,
+    "host_available_after_bytes": 5693849600,
+    "host_oom_delta": 0,
+    "elapsed_seconds": 95.42,
+    "temporary_container_removed": true,
+    "errors": [
+      "request_timeout_42s"
+    ]
+  },
+  "interpretation": [
+    "Process-cold, not cold disk cache. CPU-only constrained probe; no installed model was downloaded or modified.",
+    "Nine short-profile samples: nearest-rank empirical p95, not SLA or a quality evaluation.",
+    "Configured num_ctx=1024, actually observed input up to 288 tokens plus up to 16 output; full-window 1024-token quality/performance not validated.",
+    "Long-profile timeout is a finding, not a passed case. No 5-second guarantee or 80/15/5 provider-mix guarantee.",
+    "No OOM in bounded probes; no claim that unbounded concurrent production generation is safe."
+  ]
+}
