@@ -41,8 +41,8 @@
       "status": "PASS"
     },
     "voronka": {
-      "source": "fa4e1b6873abe302d02d5b4cfad6f71933b6aa4c",
-      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47229585497",
+      "source": "d239bcf1e3f0b42b3dc7a1207a418145f72f9e48",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47230631525",
       "status": "PASS"
     }
   },
