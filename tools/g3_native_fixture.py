@@ -3,7 +3,7 @@ import asyncio,json,os,pathlib,sys
 def main():
     if os.getenv("G3_ISOLATED_ACCEPTANCE")!="1":raise SystemExit("Explicit isolated fixture required")
     assert [x.split(":",1)[0].strip() for x in pathlib.Path("/proc/net/dev").read_text().splitlines()[2:]]==["lo"]
-    service=os.environ["G3_SERVICE"];database="sqlite:////tmp/native.sqlite"
+    service=os.environ["G3_SERVICE"];database=os.environ["G3_NATIVE_DB_URL"]
     if service=="signal":
         os.environ.update(DATABASE_URL=database,SIGNAL_ENV="test",STAFF_SESSION_SECRET="fixture-never-use-in-production-session-key",SIGNAL_READY_REQUIRE_DB="false",SIGNAL_READY_REQUIRE_REDIS="false")
     else:os.environ.update(DATABASE_URL=database,REDIS_URL="redis://127.0.0.1:6379/15")
@@ -12,7 +12,7 @@ def main():
     from sqlalchemy.orm import sessionmaker
     from fastapi import FastAPI,Request
     from app.db import Base
-    engine=create_engine(database,connect_args={"check_same_thread":False});Session=sessionmaker(engine,expire_on_commit=False)
+    engine=create_engine(database);Session=sessionmaker(engine,expire_on_commit=False)
     if service=="signal":
         from app.routers import hub_builder
         from app.db import get_db
