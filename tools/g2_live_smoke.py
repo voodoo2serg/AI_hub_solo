@@ -94,6 +94,14 @@ def main():
                 if response.status_code!=200:
                     detail=(root/"services.log").read_text()[-6000:]
                     for value in [key,token,os.environ["G2_MINIO_SECRET"],os.environ["G2_MIGRATOR_URL"],os.environ["G2_RUNTIME_URL"],os.environ["G2_RAGA_DB_URL"]]:detail=detail.replace(value,"[redacted]")
+                    from unittest.mock import patch
+                    from hub.config import Settings
+                    from hub.control import Control
+                    from hub.files import Files
+                    with patch.dict(os.environ,env):
+                        service=Files(Control(runtime,Settings.environment()))
+                        p=Principal("fixture-actor",workspace,"signal:fixture-brand","signal",tuple(principal["caps"]),("signal:fixture-brand",))
+                        asyncio.run(service.upload(p,"Учебный курс".encode(),"debug.txt",True))
                     raise AssertionError(response.text+" "+detail)
                 fid=response.json()["id"]
                 assert response.json()["state"]=="READY"
