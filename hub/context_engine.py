@@ -7,7 +7,7 @@ from sqlalchemy import select, insert
 from hub.auth import Principal
 from hub.control import Control, table, canonical, digest, lock
 from hub.accounting import Ledger
-from hub.db import conversations, uid
+from hub.db import conversations, jobs, uid
 from hub.policy import SYSTEM, clean
 from hub.provider import payload_bytes
 
@@ -21,10 +21,13 @@ class ContextEngine:
     async def build(self,job,history):
         with self.store.engine.begin() as db:
             p=self.principal(db,job)
+            live=db.execute(select(jobs).where(jobs.c.id==job["id"])).mappings().one()
+            if live["state"]!="RUNNING" or live["grant_until"]<time.time():raise HTTPException(409,"authorization_expired")
             request=db.execute(select(table("run_requests")).where(table("run_requests").c.job_id==job["id"])).mappings().first()
             if not request:
                 self.control.on_enqueue(db,p,job["id"],{})
                 request=db.execute(select(table("run_requests")).where(table("run_requests").c.job_id==job["id"])).mappings().one()
+            if request["parent_job"] and db.scalar(select(jobs.c.state).where(jobs.c.id==request["parent_job"]))!="RUNNING":raise HTTPException(409,"parent_not_running")
             config,epoch=self.control.config(db,p)
             if not config["spec"]["enabled"]:raise HTTPException(503,"workspace_disabled")
             if request["draft_spec"]:spec=request["draft_spec"];agent_hash=request["draft_hash"]
@@ -43,7 +46,7 @@ class ContextEngine:
         layers={f"C{i}":[] for i in range(1,8)}
         layers["C1"]=[{"source":"server:g2-hard-policy-1","hash":hashlib.sha256(SYSTEM.encode()).hexdigest(),"required":True}]
         layers["C2"]=[{"source":request["agent_id"] or "tested-draft","hash":agent_hash,"required":True}]
-        layers["C3"]=[{"source":"message:"+str(job["user_seq"]),"required":True,"hash":hashlib.sha256(history[-1]["content"].encode()).hexdigest()}]
+        layers["C3"]=[{"source":"message:"+str(job["user_seq"]),"job_state":live["state"],"parent_job":request["parent_job"],"required":True,"hash":hashlib.sha256(history[-1]["content"].encode()).hexdigest()}]
         layers["C4"]=[{"source":m["head_id"],"item":m["id"],"hash":hashlib.sha256(m["text"].encode()).hexdigest(),"state":"approved","required":m["kind"]=="decision"} for m in memories]
         layers["C5"]=[{"source":"canonical-history","hash":digest(history),"required":False}]
         layers["C6"]=[{"source":h["source_version"],"chunk":h["chunk_id"],"hash":h["chunk_hash"],"required":i==0} for i,h in enumerate(hits)]
@@ -69,7 +72,6 @@ class ContextEngine:
         for i in range(len(history)-3,-1,-2):
             pair=history[i:i+2]
             if [x["role"] for x in pair]!=["user","assistant"]:continue
-            from hub.db import jobs
             with self.store.engine.connect() as db:
                 previous=db.scalar(select(jobs.c.id).where(jobs.c.conversation_id==job["conversation_id"],jobs.c.user_seq==pair[0].get("seq",-1),jobs.c.kind=="chat"))
                 trace=db.execute(select(table("run_contexts")).where(table("run_contexts").c.job_id==previous).order_by(table("run_contexts").c.created.desc()).limit(1)).mappings().first() if previous else None
@@ -99,6 +101,7 @@ class ContextEngine:
             if not row:return False
             request=db.execute(select(table("run_requests")).where(table("run_requests").c.job_id==job["id"])).mappings().one()
             head=db.execute(select(table("workspace_heads")).where(table("workspace_heads").c.workspace==request["workspace"])).mappings().one()
+            if request["parent_job"] and db.scalar(select(jobs.c.state).where(jobs.c.id==request["parent_job"]))!="RUNNING":return False
             try:
                 p=self.principal(db,job)
                 host,source=p.scope.split(":",1)

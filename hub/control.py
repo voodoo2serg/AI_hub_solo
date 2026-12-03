@@ -22,7 +22,7 @@ class Control:
         self.store=store;self.settings=settings
     def emit(self,db,p,kind,subject,data=None):
         eid=uid();now=time.time()
-        envelope={"event_id":eid,"type":kind,"version":1,"time":now,"source":"solo-ai-hub","actor":p.actor,"workspace":p.workspace,"subject":subject,"correlation_id":eid,"data":data or {}}
+        envelope={"event_id":eid,"type":kind,"version":1,"time":now,"source":"solo-ai-hub","actor":p.actor,"workspace":p.workspace,"subject":subject,"correlation_id":(data or {}).get("job_id",subject),"job_id":(data or {}).get("job_id",subject if kind.startswith(("generation.","job.")) else None),"data":data or {}}
         db.execute(insert(table("outbox")).values(id=eid,workspace=p.workspace,type=kind,subject=subject,envelope=envelope,created=now))
         self.store.log(db,kind,p,subject)
         return eid
@@ -81,8 +81,9 @@ class Control:
         with self.store.engine.begin() as db:
             lock(db);self.ensure(db,p);self.source_valid(db,p,body.source.model_dump())
             iid=uid();vid=uid()
-            db.execute(insert(table("memory_items")).values(id=iid,workspace=p.workspace,scope=p.scope,owner=p.actor,visibility=body.visibility,head_id=vid,revision=1))
+            db.execute(insert(table("memory_items")).values(id=iid,workspace=p.workspace,scope=p.scope,owner=p.actor,visibility=body.visibility,head_id=None,revision=1))
             db.execute(insert(table("memory_versions")).values(id=vid,item_id=iid,revision=1,kind=body.kind,state="candidate",text=body.text,source=body.source.model_dump(),actor=p.actor,created=time.time()))
+            db.execute(update(table("memory_items")).where(table("memory_items").c.id==iid).values(head_id=vid))
             self.emit(db,p,"memory.proposed",iid,{"version":vid})
         return {"id":iid,"revision":1,"state":"candidate"}
     def memory_transition(self,p,iid,action,expected,data):

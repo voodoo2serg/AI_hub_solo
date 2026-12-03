@@ -23,7 +23,7 @@ class Knowledge:
                 rev=expected+1
             else:
                 iid=uid();rev=1
-                db.execute(insert(items).values(id=iid,workspace=p.workspace,scope=p.scope,owner=p.actor,head_id=uid(),revision=0,state="PENDING"))
+                db.execute(insert(items).values(id=iid,workspace=p.workspace,scope=p.scope,owner=p.actor,head_id=None,revision=0,state="PENDING"))
             vid=uid();db.execute(insert(vers).values(id=vid,item_id=iid,file_id=data["file_id"],revision=rev,title=data["title"],text=text,hash=sha,actor=p.actor,created=time.time()))
             db.execute(update(items).where(items.c.id==iid).values(head_id=vid,revision=rev,state="PENDING"))
             self.control.bump(db,p);self.control.emit(db,p,"knowledge.publish_requested",iid,{"version":vid})
