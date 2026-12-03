@@ -20,6 +20,8 @@ class Principal:
     workspace:str
     scope:str
     host:str
+    caps:tuple[str,...]=('chat',)
+    grants:tuple[str,...]=()
 
 async def authenticate(request:Request):
     settings=request.app.state.settings;store=request.app.state.store
@@ -31,10 +33,13 @@ async def authenticate(request:Request):
         expected=signature(key,request.method,path,await request.body(),host,stamp,nonce,value)
         if not hmac.compare_digest(expected,sig):raise ValueError()
         data=json.loads(base64.urlsafe_b64decode(value+'='*(-len(value)%4)))
-        if set(data)!={'actor','workspace','scope','audience','data_class'} or data['audience']!='solo-ai-hub' or data['data_class']!='synthetic':raise ValueError()
+        from hub.contracts import CAPS
+        if set(data) not in ({'actor','workspace','scope','audience','data_class'},{'actor','workspace','scope','audience','data_class','caps'}) or data['audience']!='solo-ai-hub' or data['data_class']!='synthetic':raise ValueError()
+        caps=data.get('caps',['chat'])
+        if not isinstance(caps,list) or not caps or any(not isinstance(x,str) or x not in CAPS for x in caps) or len(caps)!=len(set(caps)) or 'chat' not in caps:raise ValueError()
         if any(not isinstance(data[k],str) or not 1<=len(data[k])<=100 for k in ['actor','workspace','scope']):raise ValueError()
         if settings.mapping().get(host,{}).get(data['scope'])!=data['workspace']:raise ValueError()
-        p=Principal(data['actor'],data['workspace'],host+':'+data['scope'],host)
+        p=Principal(data['actor'],data['workspace'],host+':'+data['scope'],host,tuple(sorted(caps)),settings.scope_grants(host+':'+data['scope'],data['workspace']))
         with store.engine.begin() as db:db.execute(insert(nonces).values(nonce=host+':'+nonce,host=host,created=time.time()))
         return p
     except (ValueError,KeyError,TypeError,IntegrityError,OSError):

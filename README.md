@@ -1,6 +1,6 @@
 # Соло-PR AI Hub
 
-Основа разработки глобального ИИ-ассистента системы. **Backlog v1.1: 72 задачи**, переработан по аудиту. Приложение пока не реализовано, проверки сервисов и gate не выполнены.
+Основа разработки глобального ИИ-ассистента системы. **Backlog v1.1: 72 задачи**, переработан по аудиту. G0 и первый локальный текстовый G1 приняты ручным merge. Дополнение G1 и локальная основа G2 опубликованы для review; широкие gates G1/G2 остаются IN_PROGRESS.
 
 - [План поставки G0–G5](docs/RELEASE_PLAN.md)
 - [Реальные карточки GitHub по AIH-ID](docs/GITHUB_ISSUES.md)
@@ -18,7 +18,15 @@
 
 ## G0
 
-[Результат G0 и ограничения](docs/g0/README.md) — IN_REVIEW. Подтверждения и безопасный тестовый фундамент подготовлены; G1 ещё не начат.
+[Результат G0 и ограничения](docs/g0/README.md) — принят владельцем, PR №74 merged.
+
+## G1/G2
+
+[Текущая поставка и ограничения](docs/g2/README.md) · [Инструкция сотруднику](docs/g2/USER_GUIDE.md) · [Подготовка и откат](docs/g2/OPERATIONS.md) · [Evidence](docs/g2/evidence.json).
+
+Один Hub API/worker и нативные BFF CRM/Signal. Версии настроек/памяти/помощников, encrypted private MinIO файлы, существующая RAGA, общий context/runtime и read-only DAG. Только staff/synthetic/local L1, без внешних моделей и бизнес-эффектов. Изменения не выложены на VPS и не включают флаги.
+
+Проверки runtime: `python -B -m unittest discover -s tests/g1 -v` и `python -B -m unittest discover -s tests/g2 -v`. Locked зависимости — requirements.txt; подготовка — scripts/prepare_g2.py. Полные функциональные AC-01…20 ещё не закрыты.
 
 ## Проверка основы
 

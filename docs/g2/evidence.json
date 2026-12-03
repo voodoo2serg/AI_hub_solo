@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-03",
+  "profile": "g2-local-synthetic-1",
+  "full_g1_gate": "IN_PROGRESS",
+  "full_g2_gate": "IN_PROGRESS",
+  "native_browser": {
+    "signal": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47172282883",
+      "model": "synthetic fixture",
+      "widths": [
+        1440,
+        390
+      ],
+      "source": "499ad56a9f887714873a0b6f75d8243188031f5c",
+      "hub_source": "5525bd6f784233da52785dce69546274857d7cf9"
+    },
+    "voronka": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47172317887",
+      "model": "synthetic fixture",
+      "widths": [
+        1440,
+        390
+      ],
+      "source": "1014ed0d3a3e5d48c623d70cedffb86ca3a0d158",
+      "hub_source": "5525bd6f784233da52785dce69546274857d7cf9"
+    }
+  },
+  "raga": {
+    "status": "PASS",
+    "run": "https://github.com/voodoo2serg/RAG_for_AI/actions/runs/47134952346",
+    "database": "isolated PostgreSQL 16"
+  },
+  "hub_regressions": {
+    "status": "PASS",
+    "run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47175486050",
+    "source": "e4d6cd9319a90df13e94396286e32fcc2ee08976",
+    "environment": "Python 3.12; locked Hub dependencies including cryptography 51.0.0",
+    "g1_tests": 15,
+    "g2_tests": 19
+  },
+  "offline_infrastructure": {
+    "status": "PASS",
+    "report": "docs/g2/local-model-result.json",
+    "source": "5525bd6f784233da52785dce69546274857d7cf9",
+    "raga_source": "f6b521364178bf6fbdfad6c41f41b6b21dbc15a6",
+    "environment": "existing RAGA test image, cryptography 50.0.2; isolated PostgreSQL 16/MinIO/ClamAV/Ollama, loopback only"
+  },
+  "external_l2_l3": "NOT_RUN_NOT_AUTHORIZED",
+  "interactive_keycloak": "NOT_RUN",
+  "production_deployment": "NOT_RUN",
+  "business_effects": false,
+  "offline_postgresql_migration": {
+    "status": "PASS",
+    "source": "c678fd9ef40326a400d042dcd9e3b4780bf0100c",
+    "report": "docs/g2/migration-live-result.json",
+    "retained_messages": 8
+  }
+}

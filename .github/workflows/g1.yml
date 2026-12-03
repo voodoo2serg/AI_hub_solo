@@ -1,5 +1,8 @@
 name: G1 runtime
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -15,9 +18,11 @@ jobs:
           node-version: '24'
       - run: pip install -r requirements.txt
       - run: python -B -m unittest discover -s tests/g1 -v
+      - run: python -B -m unittest discover -s tests/g2 -v
       - run: python -m compileall -q hub tools packages/host-bridge
       - run: node --input-type=module --check < packages/copilot-ui/copilot.js
-      - run: python scripts/prepare_g1.py
+      - run: node --input-type=module --check < packages/control-ui/control.js
+      - run: python scripts/prepare_g2.py
       - name: Validate isolated deployment configuration
         env:
           HUB_MODEL_DIGEST: sha256:1111111111111111111111111111111111111111111111111111111111111111

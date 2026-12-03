@@ -17,9 +17,11 @@ x-hub: &hub
     HUB_KEYS_FILE: /run/secrets/bridge_keys
     HUB_BINDINGS_FILE: /run/secrets/bindings
     HUB_FLAGS_FILE: /run/secrets/flags
+    HUB_KEYRING_FILE: /run/secrets/keyring
+    HUB_SCOPE_ALIASES_FILE: /run/secrets/scope_aliases
     HUB_MODEL_DIGEST: ${HUB_MODEL_DIGEST:?Set the digest of the installed admitted model}
     HUB_OLLAMA_URL: http://ollama:11434
-  secrets: [runtime_url,bridge_keys,bindings,flags]
+  secrets: [runtime_url,bridge_keys,bindings,flags,keyring,scope_aliases]
 services:
   db:
     image: postgres:16
@@ -95,3 +97,5 @@ secrets:
   bridge_keys: {file: .private/bridge-keys.json}
   bindings: {file: .private/bindings.json}
   flags: {file: .private/flags.json}
+  keyring: {file: .private/keyring.json}
+  scope_aliases: {file: .private/scope-aliases.json}
