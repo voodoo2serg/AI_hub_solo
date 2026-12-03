@@ -20,6 +20,7 @@ jobs:
       - run: python -B -m unittest discover -s tests/g1 -v
       - run: python -B -m unittest discover -s tests/g2 -v
       - run: python -B -m unittest discover -s tests/g3 -v
+      - run: python -B -m unittest discover -s tests/g4 -v
       - run: python -m compileall -q hub tools packages/host-bridge
       - run: node --input-type=module --check < packages/copilot-ui/copilot.js
       - run: node --input-type=module --check < packages/control-ui/control.js
