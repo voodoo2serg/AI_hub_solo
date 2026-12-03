@@ -52,7 +52,7 @@ class Workspace:
         if op=="knowledge.list":
             need(p,"knowledge.manage");items=table("knowledge_items");vers=table("knowledge_versions")
             with self.store.engine.connect() as db:
-                rows=[dict(x) for x in db.execute(select(items,vers.c.title,vers.c.created,vers.c.hash).join(vers,vers.c.id==items.c.head_id).where(items.c.workspace==p.workspace)).mappings()]
+                rows=[dict(x) for x in db.execute(select(items,vers.c.title,vers.c.created,vers.c.hash).join(vers,vers.c.id==items.c.head_id).where(items.c.workspace==p.workspace,items.c.scope.in_(p.grants or (p.scope,)))).mappings()]
             return {"items":rows}
         if op=="knowledge.publish":return await self.knowledge.publish(p,data,cmd.id,cmd.expected_revision)
         if op=="knowledge.revoke":return self.knowledge.revoke(p,cmd.id,cmd.expected_revision)
@@ -62,7 +62,7 @@ class Workspace:
         if op=="files.list":
             need(p,"knowledge.manage");t=table("files")
             with self.store.engine.connect() as db:
-                return {"items":[dict(x) for x in db.execute(select(t.c.id,t.c.name,t.c.state,t.c.size,t.c.hash,t.c.created).where(t.c.workspace==p.workspace)).mappings()]}
+                return {"items":[dict(x) for x in db.execute(select(t.c.id,t.c.name,t.c.state,t.c.size,t.c.hash,t.c.created).where(t.c.workspace==p.workspace,t.c.scope.in_(p.grants or (p.scope,)))).mappings()]}
         if op=="files.reconcile":return await self.files.reconcile(p,cmd.id)
         if op=="files.revoke":return self.files.revoke(p,cmd.id)
         if op=="connections.status":return Vault(self.control).status(p)
@@ -89,7 +89,7 @@ class Workspace:
             query=data.get("query","")
             if not isinstance(query,str) or not 1<=len(query)<=100:raise HTTPException(422,"invalid_query")
             with self.store.engine.connect() as db:
-                q=select(messages.c.conversation_id,messages.c.seq,messages.c.role,messages.c.content).join(conversations).where(conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,messages.c.content.contains(query,autoescape=True)).limit(50)
+                q=select(messages.c.conversation_id,messages.c.seq,messages.c.role,messages.c.content).join(conversations).where(conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,conversations.c.scope.in_(p.grants or (p.scope,)),messages.c.content.contains(query,autoescape=True)).limit(50)
                 return {"items":[dict(x) for x in db.execute(q).mappings()]}
         if op=="summary.create":
             cid=data.get("conversation_id")

@@ -44,3 +44,15 @@ class Settings:
         data=json.loads(pathlib.Path(self.keys_file).read_text(encoding='utf-8'))
         if not data or any(k not in {'signal','voronka'} or not isinstance(v,str) or len(v)<32 for k,v in data.items()):raise ValueError('Dedicated bridge keys required')
         return data
+
+    def scope_grants(self,scope,workspace):
+        file=os.getenv('HUB_SCOPE_ALIASES_FILE')
+        if not file:return (scope,)
+        groups=json.loads(pathlib.Path(file).read_text(encoding='utf-8'))
+        matches=[g for g in groups if scope in g]
+        if len(matches)>1:raise ValueError('Ambiguous scope alias')
+        aliases=matches[0] if matches else [scope]
+        for alias in aliases:
+            host,source=alias.split(':',1)
+            if self.mapping().get(host,{}).get(source)!=workspace:raise ValueError('Cross-workspace alias forbidden')
+        return tuple(sorted(set(aliases)))

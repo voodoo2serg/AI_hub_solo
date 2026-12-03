@@ -17,13 +17,13 @@ class Knowledge:
         with self.store.engine.begin() as db:
             lock(db);self.control.ensure(db,p);items=table("knowledge_items");vers=table("knowledge_versions")
             if iid:
-                old=db.execute(select(items).where(items.c.id==iid,items.c.workspace==p.workspace)).mappings().first()
+                old=db.execute(select(items).where(items.c.id==iid,items.c.workspace==p.workspace,items.c.scope.in_(p.grants or (p.scope,)))).mappings().first()
                 if not old:raise HTTPException(404,"knowledge_not_found")
                 if old["revision"]!=expected:raise HTTPException(409,"version_conflict")
                 rev=expected+1
             else:
                 iid=uid();rev=1
-                db.execute(insert(items).values(id=iid,workspace=p.workspace,owner=p.actor,head_id=uid(),revision=0,state="PENDING"))
+                db.execute(insert(items).values(id=iid,workspace=p.workspace,scope=p.scope,owner=p.actor,head_id=uid(),revision=0,state="PENDING"))
             vid=uid();db.execute(insert(vers).values(id=vid,item_id=iid,file_id=data["file_id"],revision=rev,title=data["title"],text=text,hash=sha,actor=p.actor,created=time.time()))
             db.execute(update(items).where(items.c.id==iid).values(head_id=vid,revision=rev,state="PENDING"))
             self.control.bump(db,p);self.control.emit(db,p,"knowledge.publish_requested",iid,{"version":vid})
@@ -32,7 +32,7 @@ class Knowledge:
         need(p,"knowledge.manage")
         with self.store.engine.begin() as db:
             lock(db);t=table("knowledge_items")
-            row=db.execute(select(t).where(t.c.id==iid,t.c.workspace==p.workspace)).mappings().first()
+            row=db.execute(select(t).where(t.c.id==iid,t.c.workspace==p.workspace,t.c.scope.in_(p.grants or (p.scope,)))).mappings().first()
             if not row:raise HTTPException(404,"knowledge_not_found")
             if row["revision"]!=expected:raise HTTPException(409,"version_conflict")
             db.execute(update(t).where(t.c.id==iid).values(state="REVOKED",revision=expected+1))

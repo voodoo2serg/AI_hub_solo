@@ -14,7 +14,7 @@ class Runtime:
         from hub.context_engine import ContextEngine
         self.control=Control(store,settings);self.gateway=KnowledgeGateway(self.control);self.context_engine=ContextEngine(self.control,self.gateway)
     def owned(self,db,cid,p):
-        row=db.execute(select(conversations).where(conversations.c.id==cid,conversations.c.workspace==p.workspace,conversations.c.actor==p.actor)).mappings().first()
+        row=db.execute(select(conversations).where(conversations.c.id==cid,conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,conversations.c.scope.in_(p.grants or (p.scope,)))).mappings().first()
         if not row:raise HTTPException(404,'conversation_not_found')
         return row
     def create(self,p):
@@ -25,7 +25,7 @@ class Runtime:
         return {'id':cid,'version':0}
     def listing(self,p):
         with self.store.engine.connect() as db:
-            return [dict(x) for x in db.execute(select(conversations.c.id,conversations.c.version,conversations.c.created).where(conversations.c.workspace==p.workspace,conversations.c.actor==p.actor).order_by(conversations.c.created.desc()).limit(100)).mappings()]
+            return [dict(x) for x in db.execute(select(conversations.c.id,conversations.c.version,conversations.c.created).where(conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,conversations.c.scope.in_(p.grants or (p.scope,))).order_by(conversations.c.created.desc()).limit(100)).mappings()]
     def history(self,cid,p,after=0):
         with self.store.engine.begin() as db:
             c=self.owned(db,cid,p)
@@ -41,7 +41,7 @@ class Runtime:
         clean(text);digest=hashlib.sha256(text.encode()).hexdigest()
         with self.store.engine.begin() as db:
             db.execute(update(slot).where(slot.c.id==1).values(until=slot.c.until))
-            c=db.execute(select(conversations).where(conversations.c.id==cid,conversations.c.workspace==p.workspace,conversations.c.actor==p.actor).with_for_update()).mappings().first()
+            c=db.execute(select(conversations).where(conversations.c.id==cid,conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,conversations.c.scope.in_(p.grants or (p.scope,))).with_for_update()).mappings().first()
             if not c:raise HTTPException(404,'conversation_not_found')
             prior=db.execute(select(jobs).where(jobs.c.conversation_id==cid,jobs.c.request_key==key)).mappings().first()
             if prior:

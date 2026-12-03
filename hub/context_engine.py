@@ -17,7 +17,7 @@ class ContextEngine:
     def principal(self,db,job):
         c=db.execute(select(conversations).where(conversations.c.id==job["conversation_id"])).mappings().one()
         host=c["scope"].split(":",1)[0]
-        return Principal(c["actor"],c["workspace"],c["scope"],host,("chat",))
+        return Principal(c["actor"],c["workspace"],c["scope"],host,("chat",),self.settings.scope_grants(c["scope"],c["workspace"]))
     async def build(self,job,history):
         with self.store.engine.begin() as db:
             p=self.principal(db,job)
@@ -83,7 +83,7 @@ class ContextEngine:
             else:break
         for row in rows:clean(row["content"])
         raw=payload_bytes(self.settings,rows);sha=hashlib.sha256(raw).hexdigest();cid=uid()
-        manifest={"profile":"g2-local-synthetic-1","layers":layers,"route":{"mode":mode,"chosen":self.settings.model,"digest":self.settings.model_digest,"reason":"intersection_of_local_only_policy_and_admitted_catalog","external":False,"paid":False},"context":{"conservative_input":len(raw),"reserved_output":self.settings.output_tokens,"safety_margin":margin,"effective_window":self.settings.context_tokens,"omitted_optional_memory":omitted,"thresholds":config["spec"]["thresholds"]},"payload_hash":sha,"data_transfer":{"class":"synthetic","recipient":"local-only","privacy_policy":"g2-privacy-1","redaction":"blocked_secrets_and_contact_patterns"}}
+        manifest={"scopes":list(p.grants or (p.scope,)),"profile":"g2-local-synthetic-1","layers":layers,"route":{"mode":mode,"chosen":self.settings.model,"digest":self.settings.model_digest,"reason":"intersection_of_local_only_policy_and_admitted_catalog","external":False,"paid":False},"context":{"conservative_input":len(raw),"reserved_output":self.settings.output_tokens,"safety_margin":margin,"effective_window":self.settings.context_tokens,"omitted_optional_memory":omitted,"thresholds":config["spec"]["thresholds"]},"payload_hash":sha,"data_transfer":{"class":"synthetic","recipient":"local-only","privacy_policy":"g2-privacy-1","redaction":"blocked_secrets_and_contact_patterns"}}
         with self.store.engine.begin() as db:
             lock(db);head=self.control.ensure(db,p)
             if head["epoch"]!=epoch:raise HTTPException(409,"context_changed")
@@ -99,4 +99,9 @@ class ContextEngine:
             if not row:return False
             request=db.execute(select(table("run_requests")).where(table("run_requests").c.job_id==job["id"])).mappings().one()
             head=db.execute(select(table("workspace_heads")).where(table("workspace_heads").c.workspace==request["workspace"])).mappings().one()
-            return head["epoch"]==row["epoch"] and head["config_id"]==row["config_id"]
+            try:
+                p=self.principal(db,job)
+                host,source=p.scope.split(":",1)
+                bound=self.settings.mapping().get(host,{}).get(source)==p.workspace
+                return bound and list(p.grants or (p.scope,))==row["manifest"]["scopes"] and head["epoch"]==row["epoch"] and head["config_id"]==row["config_id"]
+            except (OSError,ValueError,TypeError,KeyError):return False

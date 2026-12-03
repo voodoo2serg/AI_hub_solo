@@ -21,6 +21,7 @@ class Principal:
     scope:str
     host:str
     caps:tuple[str,...]=('chat',)
+    grants:tuple[str,...]=()
 
 async def authenticate(request:Request):
     settings=request.app.state.settings;store=request.app.state.store
@@ -38,7 +39,7 @@ async def authenticate(request:Request):
         if not isinstance(caps,list) or not caps or any(not isinstance(x,str) or x not in CAPS for x in caps) or len(caps)!=len(set(caps)) or 'chat' not in caps:raise ValueError()
         if any(not isinstance(data[k],str) or not 1<=len(data[k])<=100 for k in ['actor','workspace','scope']):raise ValueError()
         if settings.mapping().get(host,{}).get(data['scope'])!=data['workspace']:raise ValueError()
-        p=Principal(data['actor'],data['workspace'],host+':'+data['scope'],host,tuple(sorted(caps)))
+        p=Principal(data['actor'],data['workspace'],host+':'+data['scope'],host,tuple(sorted(caps)),settings.scope_grants(host+':'+data['scope'],data['workspace']))
         with store.engine.begin() as db:db.execute(insert(nonces).values(nonce=host+':'+nonce,host=host,created=time.time()))
         return p
     except (ValueError,KeyError,TypeError,IntegrityError,OSError):

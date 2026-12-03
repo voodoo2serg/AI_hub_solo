@@ -20,7 +20,7 @@ OPERATIONS={"agent.invoke","knowledge.search","human.review"}
 class JobEngine:
     def __init__(self,runtime):self.runtime=runtime;self.control=runtime.control;self.store=runtime.store
     def owned(self,db,p,jid):
-        row=db.execute(select(jobs,conversations.c.actor,conversations.c.workspace,conversations.c.scope).join(conversations).where(jobs.c.id==jid,jobs.c.kind=="workflow",conversations.c.workspace==p.workspace)).mappings().first()
+        row=db.execute(select(jobs,conversations.c.actor,conversations.c.workspace,conversations.c.scope).join(conversations).where(jobs.c.id==jid,jobs.c.kind=="workflow",conversations.c.workspace==p.workspace,conversations.c.scope.in_(p.grants or (p.scope,)))).mappings().first()
         if not row or (row["actor"]!=p.actor and "hub.manage" not in p.caps):raise HTTPException(404,"job_not_found")
         return row
     def transition(self,db,p,row,state):
@@ -61,7 +61,7 @@ class JobEngine:
         return {"id":jid,"duplicate":False}
     def listing(self,p):
         with self.store.engine.begin() as db:
-            q=select(jobs).join(conversations).where(jobs.c.kind=="workflow",conversations.c.workspace==p.workspace)
+            q=select(jobs).join(conversations).where(jobs.c.kind=="workflow",conversations.c.workspace==p.workspace,conversations.c.scope.in_(p.grants or (p.scope,)))
             if "hub.manage" not in p.caps:q=q.where(conversations.c.actor==p.actor)
             rows=[dict(x) for x in db.execute(q.order_by(jobs.c.created.desc()).limit(100)).mappings()]
             ids=[x["id"] for x in rows]
@@ -107,7 +107,7 @@ class JobEngine:
             lock(db)
             row=db.execute(select(jobs,conversations.c.actor,conversations.c.workspace,conversations.c.scope).join(conversations).where(jobs.c.kind=="workflow",jobs.c.state=="RUNNING").order_by(jobs.c.created).limit(1)).mappings().first()
             if not row:return False
-            p=Principal(row["actor"],row["workspace"],row["scope"],row["scope"].split(":")[0],("chat",))
+            p=Principal(row["actor"],row["workspace"],row["scope"],row["scope"].split(":")[0],("chat",),self.runtime.settings.scope_grants(row["scope"],row["workspace"]))
             if row["grant_until"]<time.time():
                 self.transition(db,p,row,"BLOCKED");return True
             config,_=self.control.config(db,p)

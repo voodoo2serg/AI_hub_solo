@@ -41,7 +41,7 @@ class Files:
         key_id,cipher=crypto.seal(data,"hub-file:"+p.workspace+":"+fid+":"+sha)
         with self.store.engine.begin() as db:
             lock(db);self.control.ensure(db,p)
-            db.execute(insert(table("files")).values(id=fid,workspace=p.workspace,owner=p.actor,name=name,hash=sha,size=len(data),media_type="application/octet-stream",object_key=key,key_id=key_id,state="STAGED",created=time.time()))
+            db.execute(insert(table("files")).values(id=fid,workspace=p.workspace,scope=p.scope,owner=p.actor,name=name,hash=sha,size=len(data),media_type="application/octet-stream",object_key=key,key_id=key_id,state="STAGED",created=time.time()))
             self.control.emit(db,p,"file.staged",fid)
         try:
             await backend.put(key,cipher)
@@ -58,7 +58,7 @@ class Files:
             self.control.emit(db,p,"file.ready",fid)
         return {"id":fid,"state":state,"hash":sha,"size":len(data)}
     def owned(self,db,p,fid,ready=True):
-        row=db.execute(select(table("files")).where(table("files").c.id==fid,table("files").c.workspace==p.workspace)).mappings().first()
+        row=db.execute(select(table("files")).where(table("files").c.id==fid,table("files").c.workspace==p.workspace,table("files").c.scope.in_(p.grants or (p.scope,)))).mappings().first()
         if not row or (row["owner"]!=p.actor and "knowledge.manage" not in p.caps):raise HTTPException(404,"file_not_found")
         if ready and row["state"]!="READY":raise HTTPException(409,"file_not_ready")
         return row

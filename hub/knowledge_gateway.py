@@ -37,7 +37,7 @@ class KnowledgeGateway:
         for m in self.control.memory_list(db,p,True):
             out[m["head_id"]]={"id":m["id"],"version":m["head_id"],"hash":hashlib.sha256(m["text"].encode()).hexdigest(),"revision":m["revision"],"actor":m["owner"],"visibility":m["visibility"],"text":m["text"],"title":"Утверждённая заметка"}
         items=table("knowledge_items");vers=table("knowledge_versions")
-        for r in db.execute(select(items,vers.c.hash,vers.c.text,vers.c.title).join(vers,vers.c.id==items.c.head_id).where(items.c.workspace==p.workspace,items.c.state=="ACTIVE")).mappings():
+        for r in db.execute(select(items,vers.c.hash,vers.c.text,vers.c.title).join(vers,vers.c.id==items.c.head_id).where(items.c.workspace==p.workspace,items.c.scope.in_(p.grants or (p.scope,)),items.c.state=="ACTIVE")).mappings():
             out[r["head_id"]]={"id":r["id"],"version":r["head_id"],"hash":r["hash"],"revision":r["revision"],"actor":r["owner"],"visibility":"workspace","text":r["text"],"title":r["title"]}
         return out
     async def search(self,p,query,limit=3):

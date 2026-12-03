@@ -1,4 +1,5 @@
 """Canonical versioned workspace state. RAGA projections never authorize memory."""
+from dataclasses import replace
 import hashlib
 import json
 import time
@@ -56,20 +57,20 @@ class Control:
     def source_valid(self,db,p,source):
         if source["kind"]=="manual":return
         if source["kind"]=="message":
-            c=db.execute(select(conversations).where(conversations.c.id==source.get("conversation_id"),conversations.c.workspace==p.workspace,conversations.c.actor==p.actor)).mappings().first()
+            c=db.execute(select(conversations).where(conversations.c.id==source.get("conversation_id"),conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,conversations.c.scope.in_(p.grants or (p.scope,)))).mappings().first()
             if not c or not db.scalar(select(messages.c.id).where(messages.c.conversation_id==c["id"],messages.c.seq==source.get("seq"))):raise HTTPException(404,"source_not_found")
         elif source["kind"]=="knowledge":
             v=table("knowledge_versions");i=table("knowledge_items")
-            if not db.scalar(select(v.c.id).join(i,i.c.head_id==v.c.id).where(v.c.id==source.get("version_id"),i.c.workspace==p.workspace,i.c.state=="ACTIVE")):raise HTTPException(409,"source_revoked")
+            if not db.scalar(select(v.c.id).join(i,i.c.head_id==v.c.id).where(v.c.id==source.get("version_id"),i.c.workspace==p.workspace,i.c.scope.in_(p.grants or (p.scope,)),i.c.state=="ACTIVE")):raise HTTPException(409,"source_revoked")
     def memory_list(self,db,p,approved_only=False):
         items=table("memory_items");vers=table("memory_versions")
-        rows=db.execute(select(items,vers.c.kind,vers.c.state,vers.c.text,vers.c.source,vers.c.created).join(vers,vers.c.id==items.c.head_id).where(items.c.workspace==p.workspace)).mappings()
+        rows=db.execute(select(items,vers.c.kind,vers.c.state,vers.c.text,vers.c.source,vers.c.created).join(vers,vers.c.id==items.c.head_id).where(items.c.workspace==p.workspace,items.c.scope.in_(p.grants or (p.scope,)))).mappings()
         out=[]
         for r in rows:
             if r["visibility"]=="personal" and r["owner"]!=p.actor:continue
             if r["state"]!="approved" and r["owner"]!=p.actor and "memory.review" not in p.caps:continue
             if approved_only and r["state"]!="approved":continue
-            try:self.source_valid(db,p if r["source"]["kind"]!="message" else type(p)(r["owner"],p.workspace,p.scope,p.host,p.caps),r["source"])
+            try:self.source_valid(db,p if r["source"]["kind"]!="message" else replace(p,actor=r["owner"]),r["source"])
             except HTTPException:
                 if approved_only:continue
             out.append(dict(r))
@@ -79,7 +80,7 @@ class Control:
         with self.store.engine.begin() as db:
             lock(db);self.ensure(db,p);self.source_valid(db,p,body.source.model_dump())
             iid=uid();vid=uid()
-            db.execute(insert(table("memory_items")).values(id=iid,workspace=p.workspace,owner=p.actor,visibility=body.visibility,head_id=vid,revision=1))
+            db.execute(insert(table("memory_items")).values(id=iid,workspace=p.workspace,scope=p.scope,owner=p.actor,visibility=body.visibility,head_id=vid,revision=1))
             db.execute(insert(table("memory_versions")).values(id=vid,item_id=iid,revision=1,kind=body.kind,state="candidate",text=body.text,source=body.source.model_dump(),actor=p.actor,created=time.time()))
             self.emit(db,p,"memory.proposed",iid,{"version":vid})
         return {"id":iid,"revision":1,"state":"candidate"}
@@ -89,7 +90,7 @@ class Control:
         target={"review":"review","approve":"approved","reject":"rejected","supersede":"review","revoke":"revoked"}[action]
         with self.store.engine.begin() as db:
             lock(db);items=table("memory_items");vers=table("memory_versions")
-            item=db.execute(select(items).where(items.c.id==iid,items.c.workspace==p.workspace)).mappings().first()
+            item=db.execute(select(items).where(items.c.id==iid,items.c.workspace==p.workspace,items.c.scope.in_(p.grants or (p.scope,)))).mappings().first()
             if not item or (item["visibility"]=="personal" and item["owner"]!=p.actor):raise HTTPException(404,"memory_not_found")
             if item["visibility"]=="workspace":need(p,"memory.review")
             if item["revision"]!=expected:raise HTTPException(409,"version_conflict")
@@ -99,7 +100,7 @@ class Control:
             if len(text)>500:raise HTTPException(422,"memory_limit")
             if set(data)-{"text"}:raise HTTPException(422,"invalid_request")
             if action!="supersede" and text!=old["text"]:raise HTTPException(409,"use_supersede")
-            if target=="approved":self.source_valid(db,type(p)(item["owner"],p.workspace,p.scope,p.host,p.caps),old["source"])
+            if target=="approved":self.source_valid(db,replace(p,actor=item["owner"]),old["source"])
             vid=uid();rev=expected+1
             db.execute(insert(vers).values(id=vid,item_id=iid,revision=rev,kind=old["kind"],state=target,text=text,source=old["source"],actor=p.actor,created=time.time()))
             db.execute(update(items).where(items.c.id==iid).values(head_id=vid,revision=rev))
