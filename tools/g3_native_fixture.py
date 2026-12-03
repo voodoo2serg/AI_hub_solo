@@ -35,10 +35,11 @@ def main():
             db.add(Project(id="00000000-0000-4000-8000-000000000004",name="Учебный проект",status="ai_hub_test"))
             db.add(Admin(telegram_id=123,role="owner",active=True,connection_ids=[]))
         crm_deps.Session=Session;app=FastAPI()
-    app.include_router(hub_builder.router)
     armed={"timeout":False}
-    route=next(x for x in app.routes if getattr(x,"path",None)=="/internal/ai-hub/builder")
-    original=route.dependant.call
+    route=next(x for x in hub_builder.router.routes if getattr(x,"path",None)=="/internal/ai-hub/builder")
+    original=route.endpoint
+    from functools import wraps
+    @wraps(original)
     async def delayed(*args,**kwargs):
         result=await original(*args,**kwargs)
         request=kwargs["request"];body=json.loads(await request.body())
@@ -47,6 +48,9 @@ def main():
             await asyncio.sleep(12)
         return result
     route.dependant.call=delayed
+    route.endpoint=delayed
+    app.include_router(hub_builder.router)
+    route.endpoint=delayed
     @app.get("/fixture/ready")
     def ready():return {"ready":True,"service":service}
     @app.post("/fixture/timeout")

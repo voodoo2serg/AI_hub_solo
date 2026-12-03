@@ -23,7 +23,7 @@ jobs:
       - run: python -m compileall -q hub tools packages/host-bridge
       - run: node --input-type=module --check < packages/copilot-ui/copilot.js
       - run: node --input-type=module --check < packages/control-ui/control.js
-      - run: python scripts/prepare_g2.py
+      - run: python scripts/prepare_g3.py
       - name: Validate isolated deployment configuration
         env:
           HUB_MODEL_DIGEST: sha256:1111111111111111111111111111111111111111111111111111111111111111
