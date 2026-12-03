@@ -1,6 +1,6 @@
 # Backlog v1.1
 
-72 уникальных AIH-ID. Статусы задач: DONE: 5, IN_PROGRESS: 38, IN_REVIEW: 2, TODO: 27. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
+72 уникальных AIH-ID. Статусы задач: DONE: 5, IN_PROGRESS: 44, IN_REVIEW: 2, TODO: 21. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
 
 [План выпуска](../RELEASE_PLAN.md) · [Результат G0](../g0/README.md) · [Интерактивный индекс](index.html) · [JSON](tickets.json) · [Матрица AC](../ACCEPTANCE.md)
 
@@ -88,9 +88,9 @@
 
 ## G4 — Закрытый пилот
 
-Реальные разрешённые тестовые подключения с evidence; нет заявления о полном AI_DIALOG/P1.
+Реальные разрешённые тестовые подключения с evidence; нет заявления о полном AI_DIALOG/P1. Решение владельца 04.12.2026: реальные сквозные пробы после разработки G5 и деплоя; до этого gate не закрывается.
 
-Статус gate: NOT_RUN.
+Статус gate: IN_PROGRESS.
 
 | Тикет | Задача | Приоритет | Статус | Зависимости |
 |---|---|---|---|---|
@@ -98,14 +98,14 @@
 | [AIH-035](issues/AIH-035.md) | Подключить каталог, оплату и подтверждённые события | P0 | TODO | [AIH-002](issues/AIH-002.md), [AIH-031](issues/AIH-031.md), [AIH-032](issues/AIH-032.md) |
 | [AIH-036](issues/AIH-036.md) | Подключить LMS, продукты курсов и сертификаты | P0 | TODO | [AIH-031](issues/AIH-031.md), [AIH-035](issues/AIH-035.md) |
 | [AIH-037](issues/AIH-037.md) | Подключить диагностику Telegram, SMTP и webhook | P0 | TODO | [AIH-031](issues/AIH-031.md), [AIH-034](issues/AIH-034.md) |
-| [AIH-038](issues/AIH-038.md) | Дать диагностике ограниченные сведения о сервисах | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-012](issues/AIH-012.md), [AIH-031](issues/AIH-031.md) |
+| [AIH-038](issues/AIH-038.md) | Дать диагностике ограниченные сведения о сервисах | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-012](issues/AIH-012.md), [AIH-031](issues/AIH-031.md) |
 | [AIH-043](issues/AIH-043.md) | Публиковать и изменять процессы без поломки активных клиентов | P0 | TODO | [AIH-033](issues/AIH-033.md), [AIH-035](issues/AIH-035.md), [AIH-036](issues/AIH-036.md), [AIH-037](issues/AIH-037.md), [AIH-042](issues/AIH-042.md) |
-| [AIH-044](issues/AIH-044.md) | Диагностировать ошибки и выполнять разрешённый ремонт | P0 | TODO | [AIH-032](issues/AIH-032.md), [AIH-033](issues/AIH-033.md), [AIH-034](issues/AIH-034.md), [AIH-035](issues/AIH-035.md), [AIH-036](issues/AIH-036.md), [AIH-037](issues/AIH-037.md), [AIH-038](issues/AIH-038.md), [AIH-042](issues/AIH-042.md) |
-| [AIH-057](issues/AIH-057.md) | Запустить оценку качества и корпус сценариев | P0 | TODO | [AIH-005](issues/AIH-005.md), [AIH-020](issues/AIH-020.md), [AIH-024](issues/AIH-024.md), [AIH-028](issues/AIH-028.md), [AIH-040](issues/AIH-040.md), [AIH-044](issues/AIH-044.md), [AIH-065](issues/AIH-065.md), [AIH-072](issues/AIH-072.md) |
-| [AIH-058](issues/AIH-058.md) | Проверить безопасность инструментов, данных и согласований | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-016](issues/AIH-016.md), [AIH-017](issues/AIH-017.md), [AIH-027](issues/AIH-027.md), [AIH-028](issues/AIH-028.md), [AIH-029](issues/AIH-029.md), [AIH-031](issues/AIH-031.md) |
+| [AIH-044](issues/AIH-044.md) | Диагностировать ошибки и выполнять разрешённый ремонт | P0 | IN_PROGRESS | [AIH-032](issues/AIH-032.md), [AIH-033](issues/AIH-033.md), [AIH-034](issues/AIH-034.md), [AIH-035](issues/AIH-035.md), [AIH-036](issues/AIH-036.md), [AIH-037](issues/AIH-037.md), [AIH-038](issues/AIH-038.md), [AIH-042](issues/AIH-042.md) |
+| [AIH-057](issues/AIH-057.md) | Запустить оценку качества и корпус сценариев | P0 | IN_PROGRESS | [AIH-005](issues/AIH-005.md), [AIH-020](issues/AIH-020.md), [AIH-024](issues/AIH-024.md), [AIH-028](issues/AIH-028.md), [AIH-040](issues/AIH-040.md), [AIH-044](issues/AIH-044.md), [AIH-065](issues/AIH-065.md), [AIH-072](issues/AIH-072.md) |
+| [AIH-058](issues/AIH-058.md) | Проверить безопасность инструментов, данных и согласований | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-016](issues/AIH-016.md), [AIH-017](issues/AIH-017.md), [AIH-027](issues/AIH-027.md), [AIH-028](issues/AIH-028.md), [AIH-029](issues/AIH-029.md), [AIH-031](issues/AIH-031.md) |
 | [AIH-059](issues/AIH-059.md) | Пройти сквозной пилот P0 на сценарии курса | P0 | TODO | [AIH-043](issues/AIH-043.md), [AIH-044](issues/AIH-044.md), [AIH-047](issues/AIH-047.md), [AIH-057](issues/AIH-057.md), [AIH-058](issues/AIH-058.md), [AIH-065](issues/AIH-065.md), [AIH-066](issues/AIH-066.md), [AIH-067](issues/AIH-067.md), [AIH-068](issues/AIH-068.md), [AIH-069](issues/AIH-069.md), [AIH-072](issues/AIH-072.md) |
-| [AIH-060](issues/AIH-060.md) | Настроить хранение, экспорт, удаление и восстановление | P0 | TODO | [AIH-004](issues/AIH-004.md), [AIH-008](issues/AIH-008.md), [AIH-009](issues/AIH-009.md), [AIH-010](issues/AIH-010.md), [AIH-021](issues/AIH-021.md), [AIH-022](issues/AIH-022.md), [AIH-024](issues/AIH-024.md) |
-| [AIH-061](issues/AIH-061.md) | Подготовить эксплуатацию и включить внутренний пилот | P0 | TODO | [AIH-003](issues/AIH-003.md), [AIH-012](issues/AIH-012.md), [AIH-013](issues/AIH-013.md), [AIH-059](issues/AIH-059.md), [AIH-060](issues/AIH-060.md) |
+| [AIH-060](issues/AIH-060.md) | Настроить хранение, экспорт, удаление и восстановление | P0 | IN_PROGRESS | [AIH-004](issues/AIH-004.md), [AIH-008](issues/AIH-008.md), [AIH-009](issues/AIH-009.md), [AIH-010](issues/AIH-010.md), [AIH-021](issues/AIH-021.md), [AIH-022](issues/AIH-022.md), [AIH-024](issues/AIH-024.md) |
+| [AIH-061](issues/AIH-061.md) | Подготовить эксплуатацию и включить внутренний пилот | P0 | IN_PROGRESS | [AIH-003](issues/AIH-003.md), [AIH-012](issues/AIH-012.md), [AIH-013](issues/AIH-013.md), [AIH-059](issues/AIH-059.md), [AIH-060](issues/AIH-060.md) |
 | [AIH-069](issues/AIH-069.md) | Проверить реальные интеграции на развёрнутом тестовом контуре | P0 | TODO | [AIH-005](issues/AIH-005.md), [AIH-032](issues/AIH-032.md), [AIH-033](issues/AIH-033.md), [AIH-034](issues/AIH-034.md), [AIH-035](issues/AIH-035.md), [AIH-036](issues/AIH-036.md), [AIH-037](issues/AIH-037.md), [AIH-042](issues/AIH-042.md) |
 
 ## G5 — Полный промышленный выпуск

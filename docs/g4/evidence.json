@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-04",
+  "profile": "g4-pilot-preflight-1",
+  "development_delivery": "IN_PROGRESS",
+  "full_release_gate": "NOT_RUN",
+  "live_pilot": "DEFERRED_AFTER_G5_AND_DEPLOYMENT",
+  "production_deployment": "NOT_RUN",
+  "tests": "PENDING_FINAL_COMMIT",
+  "corpus_denominator": 100,
+  "model_quality_percent": null
+}
