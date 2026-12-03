@@ -1,0 +1,97 @@
+x-hub: &hub
+  build: .
+  image: solo-ai-hub:g1
+  profiles: [g1]
+  read_only: true
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 96
+  mem_limit: 256m
+  cpus: 0.5
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+  networks: [hub]
+  environment: &env
+    HUB_DATABASE_URL_FILE: /run/secrets/runtime_url
+    HUB_KEYS_FILE: /run/secrets/bridge_keys
+    HUB_BINDINGS_FILE: /run/secrets/bindings
+    HUB_FLAGS_FILE: /run/secrets/flags
+    HUB_MODEL_DIGEST: ${HUB_MODEL_DIGEST:?Set the digest of the installed admitted model}
+    HUB_OLLAMA_URL: http://ollama:11434
+  secrets: [runtime_url,bridge_keys,bindings,flags]
+services:
+  db:
+    image: postgres:16
+    profiles: [g1]
+    networks: [hub]
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      POSTGRES_DB: ai_hub
+      POSTGRES_USER: hub_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap_password
+    secrets: [bootstrap_password,migrator_password,runtime_password]
+    volumes:
+      - hub-db:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-hub.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U hub_bootstrap -d ai_hub]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *hub
+    command: [python,-m,hub.migrate]
+    environment:
+      HUB_DATABASE_URL_FILE: /run/secrets/migrator_url
+    secrets: [migrator_url]
+    depends_on:
+      db: {condition: service_healthy}
+  hub-api:
+    <<: *hub
+    ports: ["127.0.0.1:8090:8090"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD,python,-c,"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8090/health/ready',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  worker:
+    <<: *hub
+    command: [python,-m,hub.worker]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  ollama:
+    image: ${HUB_OLLAMA_IMAGE:?Set the tested pinned Ollama image}
+    profiles: [g1]
+    networks: [hub]
+    read_only: true
+    mem_limit: 2304m
+    memswap_limit: 2304m
+    cpus: 1
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /root/.ollama:rw,noexec,nosuid,size=1m
+    environment:
+      OLLAMA_MODELS: /models
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes: ["${HUB_MODELS_DIRECTORY:?Set the installed model directory}:/models:ro"]
+networks:
+  hub: {internal: true, name: solo-ai-hub-g1}
+volumes:
+  hub-db:
+secrets:
+  bootstrap_password: {file: .private/bootstrap-password}
+  migrator_password: {file: .private/migrator-password}
+  runtime_password: {file: .private/runtime-password}
+  migrator_url: {file: .private/migrator-url}
+  runtime_url: {file: .private/runtime-url}
+  bridge_keys: {file: .private/bridge-keys.json}
+  bindings: {file: .private/bindings.json}
+  flags: {file: .private/flags.json}

@@ -1,0 +1,21 @@
+import json
+import httpx
+
+class Ollama:
+    def __init__(self,settings):self.settings=settings
+    async def chat(self,messages):
+        s=self.settings
+        async with httpx.AsyncClient(base_url=s.ollama_url,trust_env=False,follow_redirects=False,timeout=httpx.Timeout(45,connect=3,pool=3,write=5)) as client:
+            tags=await client.get('/api/tags');tags.raise_for_status()
+            if not any(x.get('name')==s.model and str(x.get('digest','')).removeprefix('sha256:')==s.model_digest.removeprefix('sha256:') for x in tags.json().get('models',[])):raise ValueError('model_not_admitted')
+            async with client.stream('POST','/api/chat',json={'model':s.model,'messages':messages,'stream':False,'keep_alive':'30s','options':{'num_ctx':s.context_tokens,'num_predict':s.output_tokens,'num_thread':1,'num_gpu':0,'temperature':0,'seed':42}}) as response:
+                response.raise_for_status();body=bytearray()
+                async for chunk in response.aiter_bytes():
+                    body.extend(chunk)
+                    if len(body)>32768:raise ValueError('provider_response_limit')
+            data=json.loads(body)
+            if data.get('done') is not True or data.get('message',{}).get('tool_calls'):raise ValueError('unsupported_model_output')
+            text=data.get('message',{}).get('content')
+            if not isinstance(text,str) or len(text)>4000:raise ValueError('invalid_model_output')
+            usage={k:data[k] for k in ['prompt_eval_count','eval_count'] if isinstance(data.get(k),int) and 0<=data[k]<=100000}
+            return text,usage

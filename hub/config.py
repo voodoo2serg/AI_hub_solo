@@ -1,0 +1,46 @@
+import json,os,pathlib,re
+from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+@dataclass(frozen=True)
+class Settings:
+    database_url:str
+    keys_file:str
+    bindings_file:str
+    flags_file:str
+    model_digest:str
+    ollama_url:str='http://ollama:11434'
+    model:str='llama3.2:1b'
+    context_tokens:int=1024
+    output_tokens:int=48
+    lease_seconds:int=30
+
+    @classmethod
+    def environment(cls):
+        data={k:os.environ['HUB_'+k.upper()] for k in ['keys_file','bindings_file','flags_file','model_digest']}
+        data['database_url']=os.environ.get('HUB_DATABASE_URL') or pathlib.Path(os.environ['HUB_DATABASE_URL_FILE']).read_text().strip()
+        return cls(**data,ollama_url=os.getenv('HUB_OLLAMA_URL','http://ollama:11434'))
+
+    def validate(self):
+        u=urlsplit(self.ollama_url)
+        if u.scheme!='http' or u.hostname not in {'ollama','127.0.0.1','localhost'} or u.port!=11434 or u.username or u.password or u.query or u.fragment or u.path not in {'','/'}:
+            raise ValueError('Only the fixed local Ollama endpoint is supported')
+        if self.model!='llama3.2:1b' or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
+        if self.context_tokens!=1024 or self.output_tokens!=48 or self.lease_seconds!=30:raise ValueError('Unadmitted capacity profile')
+        if not self.database_url.startswith(('sqlite:','postgresql+psycopg:','postgresql+psycopg2:')):raise ValueError('Unsupported database')
+
+    def enabled(self):
+        try:
+            data=json.loads(pathlib.Path(self.flags_file).read_text(encoding='utf-8'))
+            return isinstance(data,dict) and set(data)=={'enabled'} and data['enabled'] is True
+        except (OSError,ValueError):return False
+
+    def mapping(self):
+        data=json.loads(pathlib.Path(self.bindings_file).read_text(encoding='utf-8'))
+        if not isinstance(data,dict):raise ValueError('Invalid bindings')
+        return data
+
+    def keys(self):
+        data=json.loads(pathlib.Path(self.keys_file).read_text(encoding='utf-8'))
+        if not data or any(k not in {'signal','voronka'} or not isinstance(v,str) or len(v)<32 for k,v in data.items()):raise ValueError('Dedicated bridge keys required')
+        return data
