@@ -267,5 +267,30 @@ class BuilderTests(unittest.TestCase):
             )
 
 
+
+    def test_idle_builder_and_workflow_drafts_do_not_consume_model_queue(self):
+        value=self.build(count=1)
+        cid=self.req("POST","/v1/conversations",{}).json()["id"]
+        for _ in range(4):
+            response=self.op("jobs.create",{"conversation_id":cid,"operation_key":str(uuid.uuid4()),"steps":[{"key":"answer","operation":"agent.invoke","input":{"text":"Привет"},"depends_on":[]}]})
+            self.assertEqual(response.status_code,200,response.text)
+        response=self.req("POST","/v1/conversations/"+cid+"/messages",{"text":"Напиши приветствие","version":0,"request_key":"model-queue-isolation","synthetic_confirmed":True})
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertEqual(value["state"],"DRAFT")
+
+
+
+    def test_fake_simulation_executes_clock_and_registration_dedup(self):
+        value=self.build(count=2)
+        result=self.op("builder.simulate",id=value["id"],rev=value["revision"])
+        self.assertEqual(result.status_code,200,result.text)
+        report=result.json()
+        self.assertEqual([x["at_seconds"] for x in report["cases"]["registration"]["events"]],[0,3600])
+        self.assertEqual(report["cases"]["duplicate_registration"]["runs"],1)
+        self.assertEqual(report["cases"]["duplicate_registration"]["duplicates"],1)
+        self.assertEqual(report["cases"]["unsubscribe"]["events"],[])
+        self.assertEqual(report["cases"]["payment"]["state"],"NOT_APPLICABLE")
+
+
 if __name__ == "__main__":
     unittest.main()

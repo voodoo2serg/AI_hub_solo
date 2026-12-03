@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "profile": "g3-inactive-email-1",
+  "model_calls": 3,
+  "shared_runtime_memory_C4": true,
+  "native_timeout_after_commit": "recovered_by_readback_no_duplicate",
+  "foreign_native_edit": "compensation_blocked",
+  "compensation": "second_plan_archived_without_deletion",
+  "raw_messages": 6,
+  "signal": {
+    "documents": 3,
+    "document_revisions": 3,
+    "message_sets": 2,
+    "message_set_runs": 0,
+    "email_queue_jobs": 0
+  },
+  "voronka": {
+    "funnels": 2,
+    "versions": 2,
+    "entries": 0,
+    "runs": 0,
+    "outbox": 0
+  },
+  "network_interfaces": [
+    "lo"
+  ],
+  "sent_messages": 0,
+  "business_runs": 0,
+  "paid_minor": 0,
+  "source_commit": "d0164e23ff72397397dcbd39b3070084783a02dc",
+  "native_sources": {
+    "signal": {
+      "commit": "bd280d4c766d9deea8a06729b751b368151c17bc",
+      "files": 106,
+      "artifact_id": 15766043205
+    },
+    "voronka": {
+      "commit": "1a96e286e238627f86f4b84902b31acd7896985f",
+      "files": 108,
+      "artifact_id": 15766835606
+    }
+  },
+  "host_min_available_bytes": 3655483392,
+  "temporary_containers_removed": true,
+  "elapsed_seconds": 86.95,
+  "dependencies": "Native installed images; exact repo dependency sets verified separately in CI"
+}

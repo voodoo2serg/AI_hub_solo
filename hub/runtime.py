@@ -58,7 +58,7 @@ class Runtime:
             if c['version']!=version:raise HTTPException(409,'version_conflict')
             if db.scalar(select(jobs.c.id).where(jobs.c.conversation_id==cid,jobs.c.kind=='chat',jobs.c.state.in_(PENDING)).limit(1)):raise HTTPException(409,'conversation_busy')
             recent=db.scalar(select(func.count()).select_from(jobs.join(conversations)).where(conversations.c.actor==p.actor,conversations.c.workspace==p.workspace,jobs.c.created>time.time()-60))
-            pending=db.scalar(select(func.count()).select_from(jobs).where(jobs.c.state.in_(PENDING)))
+            pending=db.scalar(select(func.count()).select_from(jobs).where(jobs.c.kind=='chat',jobs.c.state.in_(PENDING)))
             if recent>=10 or pending>=5:raise HTTPException(429,'capacity_limit')
             # Reject an oversized mandatory current turn before writing any message.
             context([{'role':'user','content':text}],self.settings)

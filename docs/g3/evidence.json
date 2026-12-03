@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-03",
+  "profile": "g3-inactive-email-1",
+  "full_g3_gate": "IN_PROGRESS",
+  "AIH_072_slice": "PASS",
+  "offline_result": "docs/g3/offline-result.json",
+  "current_ci": "PENDING_FINAL_COMMIT",
+  "native_browser": {
+    "signal": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47188038888",
+      "widths": [
+        1440,
+        390
+      ],
+      "model": "synthetic fixture"
+    },
+    "voronka": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47187871620",
+      "widths": [
+        1440,
+        390
+      ],
+      "model": "synthetic fixture"
+    }
+  },
+  "full_native_ci": {
+    "signal": "https://github.com/voodoo2serg/signal/actions/runs/47188038847",
+    "voronka": "https://github.com/voodoo2serg/voronka/actions/runs/47187871610"
+  },
+  "paid_minor": 0,
+  "sent_messages": 0,
+  "production_deployment": "NOT_RUN",
+  "external_L2_L3": "NOT_RUN_NOT_AUTHORIZED",
+  "interactive_keycloak": "NOT_RUN",
+  "payment_simulation": "NOT_APPLICABLE"
+}

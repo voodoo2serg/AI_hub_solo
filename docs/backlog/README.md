@@ -1,6 +1,6 @@
 # Backlog v1.1
 
-72 уникальных AIH-ID. Статусы задач: DONE: 5, IN_PROGRESS: 29, IN_REVIEW: 1, TODO: 37. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
+72 уникальных AIH-ID. Статусы задач: DONE: 5, IN_PROGRESS: 38, IN_REVIEW: 2, TODO: 27. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
 
 [План выпуска](../RELEASE_PLAN.md) · [Результат G0](../g0/README.md) · [Интерактивный индекс](index.html) · [JSON](tickets.json) · [Матрица AC](../ACCEPTANCE.md)
 
@@ -71,20 +71,20 @@
 
 Неактивная тестовая email-воронка. Рабочие рассылки не запускаются.
 
-Статус gate: NOT_RUN.
+Статус gate: IN_PROGRESS.
 
 | Тикет | Задача | Приоритет | Статус | Зависимости |
 |---|---|---|---|---|
-| [AIH-029](issues/AIH-029.md) | Согласовывать точный план и останавливать исполнение | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-011](issues/AIH-011.md), [AIH-027](issues/AIH-027.md), [AIH-028](issues/AIH-028.md) |
-| [AIH-031](issues/AIH-031.md) | Сделать общий контракт адаптеров и безопасный вызов | P0 | TODO | [AIH-002](issues/AIH-002.md), [AIH-007](issues/AIH-007.md), [AIH-011](issues/AIH-011.md), [AIH-027](issues/AIH-027.md), [AIH-030](issues/AIH-030.md) |
-| [AIH-033](issues/AIH-033.md) | Подключить существующий редактор и runtime воронок | P0 | TODO | [AIH-002](issues/AIH-002.md), [AIH-031](issues/AIH-031.md) |
-| [AIH-034](issues/AIH-034.md) | Подключить шаблоны, доставку и переписку Signal | P0 | TODO | [AIH-002](issues/AIH-002.md), [AIH-031](issues/AIH-031.md) |
-| [AIH-039](issues/AIH-039.md) | Превращать бизнес-запрос в проверяемый план | P0 | TODO | [AIH-018](issues/AIH-018.md), [AIH-020](issues/AIH-020.md), [AIH-026](issues/AIH-026.md), [AIH-028](issues/AIH-028.md), [AIH-030](issues/AIH-030.md), [AIH-031](issues/AIH-031.md), [AIH-065](issues/AIH-065.md) |
-| [AIH-040](issues/AIH-040.md) | Проверять WorkflowSpec и компилировать реальный граф | P0 | TODO | [AIH-033](issues/AIH-033.md), [AIH-039](issues/AIH-039.md) |
-| [AIH-041](issues/AIH-041.md) | Выполнять симуляцию без рабочих эффектов | P0 | TODO | [AIH-005](issues/AIH-005.md), [AIH-011](issues/AIH-011.md), [AIH-031](issues/AIH-031.md), [AIH-040](issues/AIH-040.md) |
-| [AIH-042](issues/AIH-042.md) | Исполнять план, проверять эффект и компенсировать | P0 | TODO | [AIH-011](issues/AIH-011.md), [AIH-029](issues/AIH-029.md), [AIH-031](issues/AIH-031.md), [AIH-040](issues/AIH-040.md), [AIH-041](issues/AIH-041.md) |
-| [AIH-047](issues/AIH-047.md) | Сделать рабочий экран задач и согласований | P0 | TODO | [AIH-010](issues/AIH-010.md), [AIH-011](issues/AIH-011.md), [AIH-012](issues/AIH-012.md), [AIH-029](issues/AIH-029.md), [AIH-042](issues/AIH-042.md), [AIH-046](issues/AIH-046.md) |
-| [AIH-072](issues/AIH-072.md) | Поставить первую простую email-воронку через Builder | P0 | TODO | [AIH-033](issues/AIH-033.md), [AIH-034](issues/AIH-034.md), [AIH-039](issues/AIH-039.md), [AIH-040](issues/AIH-040.md), [AIH-041](issues/AIH-041.md), [AIH-042](issues/AIH-042.md), [AIH-047](issues/AIH-047.md), [AIH-064](issues/AIH-064.md), [AIH-065](issues/AIH-065.md) |
+| [AIH-029](issues/AIH-029.md) | Согласовывать точный план и останавливать исполнение | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-011](issues/AIH-011.md), [AIH-027](issues/AIH-027.md), [AIH-028](issues/AIH-028.md) |
+| [AIH-031](issues/AIH-031.md) | Сделать общий контракт адаптеров и безопасный вызов | P0 | IN_PROGRESS | [AIH-002](issues/AIH-002.md), [AIH-007](issues/AIH-007.md), [AIH-011](issues/AIH-011.md), [AIH-027](issues/AIH-027.md), [AIH-030](issues/AIH-030.md) |
+| [AIH-033](issues/AIH-033.md) | Подключить существующий редактор и runtime воронок | P0 | IN_PROGRESS | [AIH-002](issues/AIH-002.md), [AIH-031](issues/AIH-031.md) |
+| [AIH-034](issues/AIH-034.md) | Подключить шаблоны, доставку и переписку Signal | P0 | IN_PROGRESS | [AIH-002](issues/AIH-002.md), [AIH-031](issues/AIH-031.md) |
+| [AIH-039](issues/AIH-039.md) | Превращать бизнес-запрос в проверяемый план | P0 | IN_PROGRESS | [AIH-018](issues/AIH-018.md), [AIH-020](issues/AIH-020.md), [AIH-026](issues/AIH-026.md), [AIH-028](issues/AIH-028.md), [AIH-030](issues/AIH-030.md), [AIH-031](issues/AIH-031.md), [AIH-065](issues/AIH-065.md) |
+| [AIH-040](issues/AIH-040.md) | Проверять WorkflowSpec и компилировать реальный граф | P0 | IN_PROGRESS | [AIH-033](issues/AIH-033.md), [AIH-039](issues/AIH-039.md) |
+| [AIH-041](issues/AIH-041.md) | Выполнять симуляцию без рабочих эффектов | P0 | IN_PROGRESS | [AIH-005](issues/AIH-005.md), [AIH-011](issues/AIH-011.md), [AIH-031](issues/AIH-031.md), [AIH-040](issues/AIH-040.md) |
+| [AIH-042](issues/AIH-042.md) | Исполнять план, проверять эффект и компенсировать | P0 | IN_PROGRESS | [AIH-011](issues/AIH-011.md), [AIH-029](issues/AIH-029.md), [AIH-031](issues/AIH-031.md), [AIH-040](issues/AIH-040.md), [AIH-041](issues/AIH-041.md) |
+| [AIH-047](issues/AIH-047.md) | Сделать рабочий экран задач и согласований | P0 | IN_PROGRESS | [AIH-010](issues/AIH-010.md), [AIH-011](issues/AIH-011.md), [AIH-012](issues/AIH-012.md), [AIH-029](issues/AIH-029.md), [AIH-042](issues/AIH-042.md), [AIH-046](issues/AIH-046.md) |
+| [AIH-072](issues/AIH-072.md) | Поставить первую простую email-воронку через Builder | P0 | IN_REVIEW | [AIH-033](issues/AIH-033.md), [AIH-034](issues/AIH-034.md), [AIH-039](issues/AIH-039.md), [AIH-040](issues/AIH-040.md), [AIH-041](issues/AIH-041.md), [AIH-042](issues/AIH-042.md), [AIH-047](issues/AIH-047.md), [AIH-064](issues/AIH-064.md), [AIH-065](issues/AIH-065.md) |
 
 ## G4 — Закрытый пилот
 
