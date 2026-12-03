@@ -70,7 +70,7 @@ class Workspace:
         if op=="trace.get":
             need(p,"inspect")
             with self.store.engine.begin() as db:
-                row=db.execute(select(jobs).join(conversations).where(jobs.c.id==cmd.id,conversations.c.workspace==p.workspace)).mappings().first()
+                row=db.execute(select(jobs).join(conversations).where(jobs.c.id==cmd.id,conversations.c.workspace==p.workspace,conversations.c.scope.in_(p.grants or (p.scope,)))).mappings().first()
                 if not row:raise HTTPException(404,"trace_not_found")
                 context=db.execute(select(table("run_contexts")).where(table("run_contexts").c.job_id==cmd.id).order_by(table("run_contexts").c.created.desc()).limit(1)).mappings().first()
                 reserve=db.execute(select(table("reservations")).where(table("reservations").c.job_id==cmd.id)).mappings().first()
