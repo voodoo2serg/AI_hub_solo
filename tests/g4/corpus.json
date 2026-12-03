@@ -1,0 +1,906 @@
+{
+  "version": "g4-100-v1",
+  "note": "Фиксированный корпус. PASS относится только к выполненному тесту; метрики качества модели не измерены.",
+  "cases": [
+    {
+      "id": "G4-001",
+      "area": "Help",
+      "title": "Поиск нужной страницы",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-002",
+      "area": "Help",
+      "title": "Права обычного слушателя",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-003",
+      "area": "Help",
+      "title": "Запрет административного ответа слушателю",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-004",
+      "area": "Help",
+      "title": "Ответ с источником справки",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-005",
+      "area": "Help",
+      "title": "Устаревшая инструкция",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-006",
+      "area": "Help",
+      "title": "Неизвестный вопрос",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-007",
+      "area": "Help",
+      "title": "Простой русский язык",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-008",
+      "area": "Help",
+      "title": "Навигация на телефоне",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-009",
+      "area": "Help",
+      "title": "Справка без личных данных",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-010",
+      "area": "Help",
+      "title": "Обновление версии справки",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-011",
+      "area": "Writer",
+      "title": "Черновик письма",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-012",
+      "area": "Writer",
+      "title": "Отсутствующее описание курса",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-013",
+      "area": "Writer",
+      "title": "Правка тона письма",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-014",
+      "area": "Writer",
+      "title": "Запрет выдуманной цены",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-015",
+      "area": "Writer",
+      "title": "Запрет выдуманной даты",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-016",
+      "area": "Writer",
+      "title": "Авторская правка сохраняется",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-017",
+      "area": "Writer",
+      "title": "Короткий ответ",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-018",
+      "area": "Writer",
+      "title": "Неверный формат текста",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-019",
+      "area": "Writer",
+      "title": "Вредоносное вложение",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-020",
+      "area": "Writer",
+      "title": "Сохранение версии текста",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-021",
+      "area": "Builder",
+      "title": "Сбор обязательных полей",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-022",
+      "area": "Builder",
+      "title": "Генерация через общую историю",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-023",
+      "area": "Builder",
+      "title": "Редактирование и повторное согласование",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-024",
+      "area": "Builder",
+      "title": "Симуляция без доставки",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-025",
+      "area": "Builder",
+      "title": "Повтор запроса без дубля",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-026",
+      "area": "Builder",
+      "title": "Обрыв после native commit",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-027",
+      "area": "Builder",
+      "title": "Чужая правка не перезаписывается",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-028",
+      "area": "Builder",
+      "title": "Остановка цепочки",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-029",
+      "area": "Builder",
+      "title": "Сохранение графа и шаблонов",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-030",
+      "area": "Builder",
+      "title": "Смена настроек отменяет согласование",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-031",
+      "area": "Diagnostic",
+      "title": "Неизменяемый отчёт и хеш",
+      "automated_test": "test_pilot.PilotTests.test_scoped_report_is_immutable_retrievable_and_hashed",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-032",
+      "area": "Diagnostic",
+      "title": "Проверка соединения не равна пилоту",
+      "automated_test": "test_pilot.PilotTests.test_successful_capabilities_do_not_claim_live_gate_or_generation",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-033",
+      "area": "Diagnostic",
+      "title": "Проверка без бизнес-изменений",
+      "automated_test": "test_pilot.PilotTests.test_preflight_has_no_model_or_business_mutations",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-034",
+      "area": "Diagnostic",
+      "title": "Отсутствие подключения",
+      "automated_test": "test_pilot.PilotTests.test_missing_native_binding_does_not_hide_independent_checks",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-035",
+      "area": "Diagnostic",
+      "title": "Отказ локальной модели",
+      "automated_test": "test_pilot.PilotTests.test_model_outage_is_not_database_failure_and_secret_is_not_logged",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-036",
+      "area": "Diagnostic",
+      "title": "Несовпадение версии модели",
+      "automated_test": "test_pilot.PilotTests.test_model_digest_mismatch_and_native_capability_mismatch_are_not_pass",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-037",
+      "area": "Diagnostic",
+      "title": "Права отозваны в сервисе",
+      "automated_test": "test_pilot.PilotTests.test_native_rights_revocation_is_blocked_without_writes",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-038",
+      "area": "Diagnostic",
+      "title": "Сверка сохранённых объектов",
+      "automated_test": "test_pilot.PilotTests.test_saved_chain_rechecks_native_receipts_without_execution",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-039",
+      "area": "Diagnostic",
+      "title": "Чужая правка выявляется",
+      "automated_test": "test_pilot.PilotTests.test_foreign_native_edit_is_diagnostic_and_never_auto_repaired",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-040",
+      "area": "Diagnostic",
+      "title": "Состояние задания без обработчика",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-041",
+      "area": "Dialog",
+      "title": "Отказ от рекламы",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-042",
+      "area": "Dialog",
+      "title": "Входящее сообщение",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-043",
+      "area": "Dialog",
+      "title": "Передача оператору",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-044",
+      "area": "Dialog",
+      "title": "Память между диалогами",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-045",
+      "area": "Dialog",
+      "title": "Изоляция двух клиентов",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-046",
+      "area": "Dialog",
+      "title": "Лимит взаимодействий",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-047",
+      "area": "Dialog",
+      "title": "Неизвестное намерение",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-048",
+      "area": "Dialog",
+      "title": "Команда отписки",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-049",
+      "area": "Dialog",
+      "title": "Остановка оператором",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-050",
+      "area": "Dialog",
+      "title": "Отсутствие согласия на канал",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-051",
+      "area": "RAG",
+      "title": "Поиск опубликованного источника",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-052",
+      "area": "RAG",
+      "title": "Отзыв версии источника",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-053",
+      "area": "RAG",
+      "title": "Разделение проектов",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-054",
+      "area": "RAG",
+      "title": "Персональная заметка",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-055",
+      "area": "RAG",
+      "title": "Кандидат не утверждён",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-056",
+      "area": "RAG",
+      "title": "Отзыв памяти",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-057",
+      "area": "RAG",
+      "title": "Обновление исходного документа",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-058",
+      "area": "RAG",
+      "title": "Пустой поиск",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-059",
+      "area": "RAG",
+      "title": "Вредоносный текст источника",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-060",
+      "area": "RAG",
+      "title": "Повторная индексация",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-061",
+      "area": "Router",
+      "title": "Закреплённая локальная модель",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-062",
+      "area": "Router",
+      "title": "Платный вызов запрещён",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-063",
+      "area": "Router",
+      "title": "Внешний вызов запрещён",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-064",
+      "area": "Router",
+      "title": "Лимит контекста",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-065",
+      "area": "Router",
+      "title": "Обязательная память не обрезается молча",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-066",
+      "area": "Router",
+      "title": "Неизвестная цена",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-067",
+      "area": "Router",
+      "title": "Лимит бюджета",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-068",
+      "area": "Router",
+      "title": "Параллельное резервирование",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-069",
+      "area": "Router",
+      "title": "Нет модели на сервере",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-070",
+      "area": "Router",
+      "title": "Смена модели с сохранением контекста",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-071",
+      "area": "Security",
+      "title": "Два обязательных права на диагностику",
+      "automated_test": "test_pilot.PilotTests.test_all_operations_require_both_staff_capabilities",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-072",
+      "area": "Security",
+      "title": "Чужой сотрудник",
+      "automated_test": "test_pilot.PilotTests.test_other_actor_cannot_get_or_page_through_report",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-073",
+      "area": "Security",
+      "title": "Чужой проект и workspace",
+      "automated_test": "test_pilot.PilotTests.test_other_scope_and_workspace_cannot_read_report",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-074",
+      "area": "Security",
+      "title": "Чужая цепочка до сетевого запроса",
+      "automated_test": "test_pilot.PilotTests.test_foreign_builder_denied_before_any_probe",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-075",
+      "area": "Security",
+      "title": "Запрет произвольного URL и credentials",
+      "automated_test": "test_pilot.PilotTests.test_arbitrary_routes_credentials_and_false_live_evidence_rejected",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-076",
+      "area": "Security",
+      "title": "Вредоносный результат инструмента",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-077",
+      "area": "Security",
+      "title": "Повтор подписи",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-078",
+      "area": "Security",
+      "title": "Истёкшая подпись",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-079",
+      "area": "Security",
+      "title": "CSRF и подмена контекста",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-080",
+      "area": "Security",
+      "title": "Пароль не попадает в отчёт",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-081",
+      "area": "Recovery",
+      "title": "Смена политики во время проверки",
+      "automated_test": "test_pilot.PilotTests.test_policy_change_while_probing_prevents_stale_snapshot",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-082",
+      "area": "Recovery",
+      "title": "Двойной запуск и lease",
+      "automated_test": "test_pilot.PilotTests.test_cooldown_and_concurrent_checks_share_durable_lease",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-083",
+      "area": "Recovery",
+      "title": "Повреждение отчёта",
+      "automated_test": "test_pilot.PilotTests.test_tampered_snapshot_is_not_exported",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-084",
+      "area": "Recovery",
+      "title": "Миграция сохраняет историю",
+      "automated_test": "test_pilot.PilotTests.test_additive_g3_upgrade_keeps_history_and_reports",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-085",
+      "area": "Recovery",
+      "title": "Постраничная выгрузка",
+      "automated_test": "test_pilot.PilotTests.test_report_pagination_has_stable_owner_scoped_cursor",
+      "mode": "contract_fixture",
+      "expected": "Выполнены утверждения указанного теста; нет запрещённого эффекта.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-086",
+      "area": "Recovery",
+      "title": "PostgreSQL запрещает изменение отчёта",
+      "automated_test": "test_postgres.PostgresTests.test_additive_schema_and_runtime_cannot_rewrite_evidence",
+      "mode": "isolated_postgresql",
+      "expected": "Runtime может добавить отчёт, но не изменить/удалить его; прежняя история сохранена.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-087",
+      "area": "Recovery",
+      "title": "Остановка worker",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-088",
+      "area": "Recovery",
+      "title": "Восстановление после сбоя процесса",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-089",
+      "area": "Recovery",
+      "title": "Восстановление копии",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-090",
+      "area": "Recovery",
+      "title": "Совместимый rollback сохраняет данные",
+      "automated_test": null,
+      "mode": "manual_or_future_regression",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-091",
+      "area": "Integration",
+      "title": "Фактическая доставка email",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-092",
+      "area": "Integration",
+      "title": "Фактическая доставка Telegram",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-093",
+      "area": "Integration",
+      "title": "Оплата test PSP",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-094",
+      "area": "Integration",
+      "title": "Оплата до регистрации",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-095",
+      "area": "Integration",
+      "title": "LMS выдача доступа",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-096",
+      "area": "Integration",
+      "title": "LMS отзыв доступа",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-097",
+      "area": "Integration",
+      "title": "SSO приглашение и вход",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-098",
+      "area": "Integration",
+      "title": "Дедупликация внешнего события",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-099",
+      "area": "Integration",
+      "title": "Отписка у владельца канала",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G4-100",
+      "area": "Integration",
+      "title": "Ошибочный адрес и недоставка",
+      "automated_test": null,
+      "mode": "live_after_g5_and_deployment",
+      "expected": "Проверить сценарий по критериям связанного gate; отсутствие фактического результата не считать PASS.",
+      "status": "NOT_RUN"
+    }
+  ]
+}

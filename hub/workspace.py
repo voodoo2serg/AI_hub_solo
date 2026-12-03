@@ -16,6 +16,8 @@ class Workspace:
         self.files=Files(self.control);self.knowledge=Knowledge(runtime,self.files);self.jobs=JobEngine(runtime)
         from hub.builder import Builder
         self.builder=Builder(runtime)
+        from hub.pilot import Pilot
+        self.pilot=Pilot(runtime,self.builder)
     def sources_for_history(self,db,cid,through):
         contexts=table("run_contexts");refs=set()
         for row in db.execute(select(contexts.c.manifest).join(jobs,jobs.c.id==contexts.c.job_id).where(jobs.c.conversation_id==cid,jobs.c.user_seq<through)).mappings():
@@ -25,6 +27,11 @@ class Workspace:
         cmd=Command.model_validate(body);op=cmd.op;data=cmd.data
         need(p,"chat")
         with self.store.engine.begin() as db:self.control.ensure(db,p)
+        if op.startswith("pilot."):
+            if cmd.expected_revision is not None:raise HTTPException(422,"invalid_request")
+            if op=="pilot.run":return await self.pilot.run(p,data)
+            if op=="pilot.list":return self.pilot.listing(p,data)
+            if op=="pilot.get":return self.pilot.get(p,cmd.id,data)
         if op.startswith("builder."):
             b=self.builder
             if op=="builder.list":return b.listing(p)

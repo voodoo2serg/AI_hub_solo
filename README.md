@@ -1,6 +1,6 @@
 # Соло-PR AI Hub
 
-Основа разработки глобального ИИ-ассистента системы. **Backlog v1.1: 72 задачи**, переработан по аудиту. G0 и первый локальный текстовый G1 приняты ручным merge. Поставки G1/G2 приняты ручным merge; тестовый Builder G3 подготовлен для review. Широкие gates остаются IN_PROGRESS.
+Основа разработки глобального ИИ-ассистента системы. **Backlog v1.1: 72 задачи**, переработан по аудиту. G0 и первый локальный текстовый G1 приняты ручным merge. Поставки G1/G2 приняты ручным merge; тестовый Builder G3 принят ручным merge; подготовка G4 передаётся на review. Широкие gates остаются IN_PROGRESS.
 
 - [План поставки G0–G5](docs/RELEASE_PLAN.md)
 - [Реальные карточки GitHub по AIH-ID](docs/GITHUB_ISSUES.md)
@@ -46,3 +46,9 @@ python scripts/validate_g0.py
 [Результат и границы](docs/g3/README.md) · [Инструкция оператору](docs/g3/USER_GUIDE.md) · [Развёртывание](docs/g3/OPERATIONS.md) · [Evidence](docs/g3/evidence.json).
 
 Обычный запрос → 1–3 черновика писем → правки → изолированная симуляция → точное согласование → реальные неактивные объекты CRM/Signal. Общий Runtime и память, native idempotency/readback, защита от активации. Только staff/synthetic/local L1, без отправок, продаж или деплоя. Подготовка: scripts/prepare_g3.py; тесты: tests/g3.
+
+## G4 — проверка системы
+
+[Что реализовано и что осталось](docs/g4/README.md) · [Инструкция оператору](docs/g4/USER_GUIDE.md) · [Эксплуатация](docs/g4/OPERATIONS.md) · [Evidence](docs/g4/evidence.json).
+
+Read-only диагностика, сохранённые отчёты, scoped native lookup и фиксированный корпус 100 сценариев. Реальный сквозной пилот перенесён владельцем после разработки G5 и согласованной выкладки. Промышленный gate остаётся NOT_RUN. Автоматический поднабор: python tools/evaluate_g4.py; отдельный PostgreSQL job проверяет миграцию и insert-only права.

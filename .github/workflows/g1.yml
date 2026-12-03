@@ -20,6 +20,16 @@ jobs:
       - run: python -B -m unittest discover -s tests/g1 -v
       - run: python -B -m unittest discover -s tests/g2 -v
       - run: python -B -m unittest discover -s tests/g3 -v
+      - name: G4 fixed-corpus automated subset
+        env:
+          G4_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python -B tools/evaluate_g4.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g4-evaluation
+          path: test-results/g4-evaluation.json
+          retention-days: 30
       - run: python -m compileall -q hub tools packages/host-bridge
       - run: node --input-type=module --check < packages/copilot-ui/copilot.js
       - run: node --input-type=module --check < packages/control-ui/control.js
@@ -31,3 +41,30 @@ jobs:
           HUB_MODELS_DIRECTORY: /tmp/fixture-models
         run: docker compose --profile g1 config --quiet
       - run: docker build -t solo-ai-hub:g1 .
+
+  g4-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: hub_g4_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-admin
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d hub_g4_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Additive migration and insert-only evidence role
+        env:
+          G4_PG_TEST: '1'
+          G4_PG_ADMIN_URL: postgresql+psycopg://postgres:synthetic-ci-admin@127.0.0.1:5432/hub_g4_ci
+          G4_PG_RUNTIME_URL: postgresql+psycopg://hub_runtime:synthetic-ci-only@127.0.0.1:5432/hub_g4_ci
+        run: python -B -m unittest discover -s tests/g4 -p test_postgres.py -v

@@ -1,7 +1,7 @@
 import time,uuid
 from sqlalchemy import (create_engine,MetaData,Table,Column,String,Integer,Text,Float,ForeignKey,UniqueConstraint,select,insert)
 
-SCHEMA_VERSION='g3_0003'
+SCHEMA_VERSION='g4_0004'
 def uid():return str(uuid.uuid4())
 meta=MetaData()
 versions=Table('hub_schema_versions',meta,Column('version',String(40),primary_key=True))
@@ -17,6 +17,8 @@ from hub.schema_v2 import extend
 extend(meta)
 from hub.schema_v3 import extend as extend_g3
 extend_g3(meta)
+from hub.schema_v4 import extend as extend_g4
+extend_g4(meta)
 
 class Store:
     def __init__(self,url):
@@ -30,13 +32,13 @@ class Store:
         if inspect(self.engine).has_table(versions.name):
             with self.engine.connect() as db:
                 current=set(db.scalars(select(versions.c.version)))
-            if current not in ({'g1_0001'},{'g2_0002'},{SCHEMA_VERSION}):raise RuntimeError('Unknown schema version')
+            if current not in ({'g1_0001'},{'g2_0002'},{'g3_0003'},{SCHEMA_VERSION}):raise RuntimeError('Unknown schema version')
         meta.create_all(self.engine)
         with self.engine.begin() as db:
             if not db.scalar(select(versions.c.version)):db.execute(insert(versions).values(version=SCHEMA_VERSION))
-            elif db.scalar(select(versions.c.version)) in {'g1_0001','g2_0002'}:
+            elif db.scalar(select(versions.c.version)) in {'g1_0001','g2_0002','g3_0003'}:
                 from sqlalchemy import update
-                db.execute(update(versions).where(versions.c.version.in_(['g1_0001','g2_0002'])).values(version=SCHEMA_VERSION))
+                db.execute(update(versions).where(versions.c.version.in_(['g1_0001','g2_0002','g3_0003'])).values(version=SCHEMA_VERSION))
             if db.scalar(select(slot.c.id).where(slot.c.id==1)) is None:db.execute(insert(slot).values(id=1,until=0))
             if self.engine.dialect.name=='postgresql':
                 db.execute(text('GRANT USAGE ON SCHEMA public TO hub_runtime'))
@@ -44,8 +46,8 @@ class Store:
                 db.execute(text('GRANT INSERT, UPDATE ON hub_conversations, hub_jobs TO hub_runtime'))
                 db.execute(text('GRANT INSERT ON hub_messages, hub_job_events, hub_audit, hub_bridge_nonces TO hub_runtime'))
                 db.execute(text('GRANT UPDATE ON hub_runtime_slot TO hub_runtime'))
-                immutable=['config_versions','agent_versions','memory_versions','knowledge_versions','run_requests','run_contexts','step_results','summaries','connection_versions','event_receipts','builder_versions','builder_decisions']
-                mutable=['workspace_heads','agent_drafts','memory_items','files','knowledge_items','outbox','job_steps','operation_keys','budgets','reservations','builder_items','builder_effects']
+                immutable=['config_versions','agent_versions','memory_versions','knowledge_versions','run_requests','run_contexts','step_results','summaries','connection_versions','event_receipts','builder_versions','builder_decisions','pilot_reports']
+                mutable=['workspace_heads','agent_drafts','memory_items','files','knowledge_items','outbox','job_steps','operation_keys','budgets','reservations','builder_items','builder_effects','pilot_slots']
                 for name in immutable:db.execute(text('GRANT INSERT ON hub_'+name+' TO hub_runtime'))
                 for name in mutable:db.execute(text('GRANT INSERT, UPDATE ON hub_'+name+' TO hub_runtime'))
         self.ready()
