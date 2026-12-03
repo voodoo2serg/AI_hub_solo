@@ -49,7 +49,7 @@ class Files:
             text=self.extract(data,name);state="READY"
         except HTTPException as error:
             with self.store.engine.begin() as db:
-                db.execute(update(table("files")).where(table("files").c.id==fid).values(state="QUARANTINED" if error.status_code==422 else "STAGED"))
+                db.execute(update(table("files")).where(table("files").c.id==fid).values(state="QUARANTINED" if error.status_code==422 else "STAGED",reason=str(error.detail)[:80]))
                 self.control.emit(db,p,"file.quarantined" if error.status_code==422 else "file.storage_pending",fid)
             if error.status_code==422:return {"id":fid,"state":"QUARANTINED"}
             raise

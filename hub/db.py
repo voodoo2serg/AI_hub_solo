@@ -52,3 +52,14 @@ class Store:
             if set(db.scalars(select(versions.c.version)))!={SCHEMA_VERSION}:raise RuntimeError('Migration required')
     def log(self,db,kind,principal=None,reference=None):
         db.execute(insert(audit).values(id=uid(),workspace=principal.workspace if principal else None,actor=principal.actor if principal else None,kind=kind,reference=reference,created=time.time()))
+
+    def rollback_g1(self,flags_file):
+        import json,pathlib
+        from sqlalchemy import update
+        if json.loads(pathlib.Path(flags_file).read_text()).get('enabled') is not False:raise RuntimeError('Disable Hub before compatibility rollback')
+        with self.engine.begin() as conn:
+            conn.execute(update(slot).where(slot.c.id==1).values(until=slot.c.until))
+            if set(conn.scalars(select(versions.c.version)))!={SCHEMA_VERSION}:raise RuntimeError('Unexpected schema version')
+            if conn.scalar(select(jobs.c.id).where(jobs.c.state.not_in(['COMPLETED','FAILED','CANCELLED','ROLLED_BACK'])).limit(1)):raise RuntimeError('Finish or cancel jobs before rollback')
+            conn.execute(update(versions).values(version='g1_0001'))
+            conn.execute(insert(audit).values(id=uid(),actor='operator:compatibility-rollback',kind='migration.g1_compat',reference=SCHEMA_VERSION,created=time.time()))

@@ -62,7 +62,7 @@ class Workspace:
         if op=="files.list":
             need(p,"knowledge.manage");t=table("files")
             with self.store.engine.connect() as db:
-                return {"items":[dict(x) for x in db.execute(select(t.c.id,t.c.name,t.c.state,t.c.size,t.c.hash,t.c.created).where(t.c.workspace==p.workspace,t.c.scope.in_(p.grants or (p.scope,)))).mappings()]}
+                return {"items":[dict(x) for x in db.execute(select(t.c.id,t.c.name,t.c.state,t.c.size,t.c.hash,t.c.reason,t.c.created).where(t.c.workspace==p.workspace,t.c.scope.in_(p.grants or (p.scope,)))).mappings()]}
         if op=="files.reconcile":return await self.files.reconcile(p,cmd.id)
         if op=="files.revoke":return self.files.revoke(p,cmd.id)
         if op=="connections.status":return Vault(self.control).status(p)

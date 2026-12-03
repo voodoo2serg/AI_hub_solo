@@ -64,6 +64,10 @@ class JobEngine:
             q=select(jobs).join(conversations).where(jobs.c.kind=="workflow",conversations.c.workspace==p.workspace,conversations.c.scope.in_(p.grants or (p.scope,)))
             if "hub.manage" not in p.caps:q=q.where(conversations.c.actor==p.actor)
             rows=[dict(x) for x in db.execute(q.order_by(jobs.c.created.desc()).limit(100)).mappings()]
+            for row in rows:
+                steps=list(db.execute(select(table("job_steps")).where(table("job_steps").c.job_id==row["id"])).mappings())
+                row["title"]=next((s["input"]["text"] for s in steps if s["operation"]=="agent.invoke"),"Задание")
+                row["outputs"]=[dict(r) for r in db.execute(select(table("step_results").c.output).join(table("job_steps"),table("job_steps").c.id==table("step_results").c.step_id).where(table("job_steps").c.job_id==row["id"])).mappings()]
             ids=[x["id"] for x in rows]
             db.execute(update(jobs).where(jobs.c.id.in_(ids),jobs.c.state.in_(["RUNNING","APPROVAL","BLOCKED"])).values(grant_until=time.time()+30))
             children=list(db.scalars(select(table("job_steps").c.child_job_id).where(table("job_steps").c.job_id.in_(ids),table("job_steps").c.child_job_id.is_not(None))))

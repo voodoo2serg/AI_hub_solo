@@ -131,7 +131,10 @@ class Control:
             if row["revision"]!=expected:raise HTTPException(409,"version_conflict")
             test=db.execute(select(table("run_requests")).join(jobs,jobs.c.id==table("run_requests").c.job_id).where(table("run_requests").c.job_id==row["test_job"],jobs.c.state=="COMPLETED")).mappings().first()
             if not test or test["draft_hash"]!=digest(row["spec"]):raise HTTPException(409,"agent_test_required")
-            versions=table("agent_versions");rev=(db.scalar(select(func.max(versions.c.revision)).where(versions.c.workspace==p.workspace,versions.c.agent_key==row["agent_key"])) or 0)+1;vid=uid()
+            versions=table("agent_versions")
+            prior=db.execute(select(versions).where(versions.c.workspace==p.workspace,versions.c.test_job==row["test_job"])).mappings().first()
+            if prior:return {"id":prior["id"],"revision":prior["revision"],"duplicate":True}
+            rev=(db.scalar(select(func.max(versions.c.revision)).where(versions.c.workspace==p.workspace,versions.c.agent_key==row["agent_key"])) or 0)+1;vid=uid()
             db.execute(insert(versions).values(id=vid,workspace=p.workspace,agent_key=row["agent_key"],revision=rev,spec=row["spec"],hash=digest(row["spec"]),actor=p.actor,test_job=row["test_job"],created=time.time()))
             self.bump(db,p);self.emit(db,p,"agent.published",vid)
         return {"id":vid,"revision":rev}

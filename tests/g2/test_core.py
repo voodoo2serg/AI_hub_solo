@@ -155,4 +155,57 @@ class CoreTests(unittest.TestCase):
         self.turn(cid);asyncio.run(self.app.state.runtime.once())
         self.assertEqual(len(self.op("history.export",{"conversation_id":cid}).json()["items"]),2)
         self.assertEqual(self.op("history.export",{"conversation_id":cid},p={**self.p,"actor":"other"}).status_code,404)
+
+    def test_project_scope_and_explicit_alias_only(self):
+        bindings={"signal":{"brand":"workspace","other-brand":"workspace"}}
+        (self.root/"bindings").write_text(json.dumps(bindings))
+        cid=self.create()
+        other_scope={**self.p,"scope":"other-brand"}
+        self.assertEqual(self.req("GET","/v1/conversations/"+cid,p=other_scope).status_code,404)
+        aliases=self.root/"aliases";aliases.write_text(json.dumps([["signal:brand","signal:other-brand"]]))
+        with patch.dict(os.environ,{"HUB_SCOPE_ALIASES_FILE":str(aliases)}):
+            self.assertEqual(self.req("GET","/v1/conversations/"+cid,p=other_scope).status_code,200)
+        self.assertEqual(self.req("GET","/v1/conversations/"+cid,p=other_scope).status_code,404)
+    def test_g1_migration_and_compatibility_rollback_keep_history(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location("frozen_g1",Path(__file__).parent/"fixtures"/"g1_db.py")
+        old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+        path=self.root/"g1.sqlite";url="sqlite:///"+str(path);legacy=old.Store(url);legacy.migrate()
+        cid="00000000-0000-4000-8000-000000000001"
+        with legacy.engine.begin() as db:
+            db.execute(insert(old.conversations).values(id=cid,workspace="workspace",actor="owner",scope="signal:brand",version=2,created=time.time()))
+            db.execute(insert(old.messages).values(id=old.uid(),conversation_id=cid,seq=1,role="user",content="Исходный вопрос",created=time.time()))
+            db.execute(insert(old.messages).values(id=old.uid(),conversation_id=cid,seq=2,role="assistant",content="Исходный ответ",created=time.time()))
+        from hub.db import Store
+        modern=Store(url);modern.migrate();modern.ready()
+        (self.root/"disabled").write_text('{"enabled":false}')
+        modern.rollback_g1(str(self.root/"disabled"));legacy.ready()
+        with legacy.engine.connect() as db:
+            rows=list(db.scalars(select(old.messages.c.content).order_by(old.messages.c.seq)))
+        self.assertEqual(rows,["Исходный вопрос","Исходный ответ"])
+        modern.migrate();modern.ready();modern.engine.dispose();legacy.engine.dispose()
+    def test_revoked_memory_does_not_return_via_old_history(self):
+        memory=self.memory("Кратко",kind="decision");cid=self.create()
+        self.turn(cid);asyncio.run(self.app.state.runtime.once())
+        self.op("memory.revoke",id=memory["id"],rev=memory["revision"])
+        self.turn(cid,version=2,key="second-fixture-request");asyncio.run(self.app.state.runtime.once())
+        self.assertNotIn("Кратко",str(self.provider.calls[-1]))
+        self.assertEqual(len(self.history(cid)["messages"]),4)
+    def test_unknown_reserve_is_not_released(self):
+        from hub.accounting import Ledger
+        cid=self.create();jid=self.turn(cid).json()["job_id"]
+        with self.app.state.store.engine.begin() as db:
+            rid=Ledger(self.app.state.store).reserve(db,"workspace","agent",jid,"run",0,{"currency":"RUB","version":"fixture","expires":time.time()+30})
+            Ledger(self.app.state.store).settle(db,jid,unknown=True)
+        with self.app.state.store.engine.connect() as db:
+            self.assertEqual(db.scalar(select(table("reservations").c.state).where(table("reservations").c.id==rid)),"UNKNOWN")
+    def test_scanner_missing_never_marks_file_ready(self):
+        from hub.auth import Principal
+        p=Principal("owner","workspace","signal:brand","signal",tuple(CAPS))
+        service=self.app.state.workspace.files;service.backend=MemoryObjects()
+        with patch.dict(os.environ,{"HUB_CLAMD_HOST":""}):
+            with self.assertRaises(HTTPException):asyncio.run(service.upload(p,b"Safe synthetic text","example.txt",True))
+        with self.app.state.store.engine.connect() as db:
+            self.assertEqual(db.scalar(select(table("files").c.state)),"STAGED")
 if __name__=="__main__":unittest.main()
+
