@@ -4,7 +4,7 @@ from sqlalchemy import select,update,insert,func
 from hub.api import create_app
 from hub.auth import sign_headers
 from hub.config import Settings
-from hub.db import jobs,messages,slot,uid,versions
+from hub.db import jobs,messages,slot,uid,versions,audit
 
 KEY='g1-unit-test-fixture-key-not-for-deployment-0001'
 DIGEST='sha256:'+'1'*64
@@ -39,6 +39,9 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.turn(cid).json()['duplicate'],True)
         self.assertEqual(self.turn(cid,text='Изменённый текст').status_code,409)
         self.assertEqual(len(self.provider.calls),1)
+        with self.app.state.store.engine.connect() as db:
+            completed=db.execute(select(audit.c.actor,audit.c.workspace).where(audit.c.kind=='generation.completed')).mappings().one()
+            self.assertEqual(dict(completed),{'actor':'actor-one','workspace':'workspace-one'})
         fresh=create_app(self.settings,self.provider)
         with fresh.state.store.engine.connect() as db:self.assertEqual(db.scalar(select(func.count()).select_from(messages)),2)
         fresh.state.store.engine.dispose()

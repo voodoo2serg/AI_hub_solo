@@ -1,4 +1,5 @@
 import asyncio,hashlib,json,time
+from types import SimpleNamespace
 from fastapi import HTTPException
 from sqlalchemy import select,insert,update,func
 from hub.db import conversations,messages,jobs,events,slot,uid
@@ -121,6 +122,6 @@ class Runtime:
                     if not self.settings.enabled() or final['grant_until']<time.time():state='CANCELLED';error='authorization_or_feature_disabled'
                     db.execute(update(jobs).where(jobs.c.id==job['id'],jobs.c.worker==worker,jobs.c.state=='RUNNING').values(state=state,error=error,usage=json.dumps(usage),lease_until=0))
                     if state=='COMPLETED':db.execute(insert(messages).values(id=uid(),conversation_id=job['conversation_id'],seq=job['user_seq']+1,role='assistant',content=answer,created=time.time()))
-                    db.execute(insert(events).values(id=uid(),job_id=job['id'],state=state,created=time.time()));self.store.log(db,'generation.'+state.lower(),reference=job['id'])
+                    db.execute(insert(events).values(id=uid(),job_id=job['id'],state=state,created=time.time()));self.store.log(db,'generation.'+state.lower(),principal=SimpleNamespace(**db.execute(select(conversations.c.actor,conversations.c.workspace).where(conversations.c.id==job['conversation_id'])).mappings().one()),reference=job['id'])
                 db.execute(update(slot).where(slot.c.id==1,slot.c.owner==worker).values(owner=None,until=0))
         return True
