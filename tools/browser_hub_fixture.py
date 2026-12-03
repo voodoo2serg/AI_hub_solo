@@ -1,0 +1,34 @@
+"""Isolated Hub process for the native CRM browser test; production dependency lock is preserved."""
+import asyncio
+import json
+import os
+from pathlib import Path
+import sys
+import threading
+import time
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+
+def main():
+    if os.getenv("G2_HUB_BROWSER_FIXTURE")!="1":raise SystemExit("Explicit fixture opt-in required")
+    root=Path(os.environ["G1_FIXTURE_DIR"])
+    from hub.api import create_app
+    from hub.config import Settings
+    import uvicorn
+    class Provider:
+        async def chat(self,rows):
+            await asyncio.sleep(.2)
+            return "Добро пожаловать на учебный курс!",{"prompt_eval_count":35,"eval_count":12}
+    settings=Settings("sqlite:///"+str(root/"hub.sqlite"),str(root/"keys"),str(root/"bindings"),str(root/"flags"),"sha256:"+"1"*64)
+    hub=create_app(settings,Provider());hub.state.store.migrate()
+    async def work():
+        while True:
+            try:
+                await hub.state.workspace.knowledge.flush_one()
+                await hub.state.workspace.jobs.once()
+                await hub.state.runtime.once()
+            except Exception:
+                pass
+            await asyncio.sleep(.1)
+    threading.Thread(target=lambda:asyncio.run(work()),daemon=True).start()
+    uvicorn.run(hub,host="127.0.0.1",port=8090,log_level="error",access_log=False)
+if __name__=="__main__":main()
