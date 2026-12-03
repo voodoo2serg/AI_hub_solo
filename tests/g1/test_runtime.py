@@ -1,10 +1,10 @@
 import asyncio,json,pathlib,tempfile,time,unittest
 from fastapi.testclient import TestClient
-from sqlalchemy import select,update,func
+from sqlalchemy import select,update,insert,func
 from hub.api import create_app
 from hub.auth import sign_headers
 from hub.config import Settings
-from hub.db import jobs,messages,slot
+from hub.db import jobs,messages,slot,uid
 
 KEY='g1-unit-test-fixture-key-not-for-deployment-0001'
 DIGEST='sha256:'+'1'*64
@@ -110,4 +110,25 @@ class RuntimeTests(unittest.TestCase):
         from dataclasses import replace
         for url in ['https://api.openai.com','http://169.254.169.254:11434','http://user:pass@ollama:11434','http://ollama:11434/evil']:
             with self.assertRaises(ValueError):replace(self.settings,ollama_url=url).validate()
+    def test_profile_change_does_not_run_queued_job(self):
+        cid=self.create();jid=self.turn(cid).json()['job_id']
+        with self.app.state.store.engine.begin() as db:
+            db.execute(update(jobs).where(jobs.c.id==jid).values(model_digest='sha256:'+'2'*64))
+        asyncio.run(self.app.state.runtime.once())
+        self.assertEqual(self.history(cid)['jobs'][0]['error'],'profile_changed')
+        self.assertEqual(self.provider.calls,[])
+    def test_latest_history_window_retains_all_raw_messages(self):
+        cid=self.create()
+        with self.app.state.store.engine.begin() as db:
+            db.execute(insert(messages),[{'id':uid(),'conversation_id':cid,'seq':i,'role':'user','content':'Учебный пример','created':time.time()} for i in range(1,206)])
+        rows=self.history(cid)['messages']
+        self.assertEqual([x['seq'] for x in rows],list(range(6,206)))
+        with self.app.state.store.engine.connect() as db:
+            self.assertEqual(db.scalar(select(func.count()).select_from(messages)),205)
+        page=self.request('GET',f'/v1/conversations/{cid}?after=200').json()
+        self.assertEqual([x['seq'] for x in page['messages']],[201,202,203,204,205])
+    def test_non_hex_model_digest_is_not_admitted(self):
+        from dataclasses import replace
+        with self.assertRaises(ValueError):replace(self.settings,model_digest='sha256:'+'z'*64).validate()
 if __name__=='__main__':unittest.main()
+

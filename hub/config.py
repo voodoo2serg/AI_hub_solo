@@ -1,4 +1,4 @@
-import json,os,pathlib
+import json,os,pathlib,re
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -25,7 +25,7 @@ class Settings:
         u=urlsplit(self.ollama_url)
         if u.scheme!='http' or u.hostname not in {'ollama','127.0.0.1','localhost'} or u.port!=11434 or u.username or u.password or u.query or u.fragment or u.path not in {'','/'}:
             raise ValueError('Only the fixed local Ollama endpoint is supported')
-        if self.model!='llama3.2:1b' or not self.model_digest.startswith('sha256:') or len(self.model_digest)!=71:raise ValueError('A pinned admitted local model is required')
+        if self.model!='llama3.2:1b' or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
         if self.context_tokens!=1024 or self.output_tokens!=48 or self.lease_seconds!=30:raise ValueError('Unadmitted capacity profile')
         if not self.database_url.startswith(('sqlite:','postgresql+psycopg:','postgresql+psycopg2:')):raise ValueError('Unsupported database')
 
