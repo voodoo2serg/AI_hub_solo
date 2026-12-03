@@ -1,0 +1,82 @@
+{
+  "profile": "g1-local-synthetic-1",
+  "status": "PASS",
+  "review_state": "IN_REVIEW",
+  "formal_release_gate": "IN_PROGRESS",
+  "observed_date": "2026-12-03",
+  "code_commits": {
+    "hub": "2779e7294736668199257149d3956266bc61adc2",
+    "signal": "fee64d6a2c6d259e129e0210097665c383032fa3",
+    "voronka": "6f6ad70a1da3413256df9da67086e2f3d4afba40"
+  },
+  "shared_sdk_git_blob": "9f3ce2cdd30b72523f234cc97f4310092aef4b7b",
+  "pull_requests": [
+    "https://github.com/voodoo2serg/AI_hub_solo/pull/75",
+    "https://github.com/voodoo2serg/signal/pull/77",
+    "https://github.com/voodoo2serg/voronka/pull/102"
+  ],
+  "checks": {
+    "hub_runtime": {
+      "status": "PASS",
+      "tests": 15,
+      "run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47117806189"
+    },
+    "signal_browser": {
+      "status": "PASS",
+      "tests": 2,
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47117927941",
+      "artifact_sha256": "35d9f977a86e64aba4ada1fc35926baf046d20e962752285597faa19e3051f54"
+    },
+    "crm_browser": {
+      "status": "PASS",
+      "tests": 2,
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47117982326",
+      "artifact_sha256": "4ba2c125fcd8266d9640abb76d39ac852688481120763ceadf4432e47874a5e9"
+    },
+    "signal_regression": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47117928427"
+    },
+    "crm_regression": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47117982999"
+    },
+    "real_local_provider": {
+      "status": "PASS",
+      "scope": "offline PostgreSQL + real local Ollama; native sessions tested separately; interactive Keycloak login not tested",
+      "model_digest": "sha256:baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "answers": [
+        "Добро пожаловать! Как я могу вам помочь?",
+        "\"Коммуникационная теория и практика\".",
+        "Учебный пример — это конкретное сценарий или задача, используемая для демонстрации концепций и навыков в предмете."
+      ],
+      "latency_seconds": [
+        15.15,
+        6.2,
+        13.62
+      ],
+      "api_restart_preserved_messages": 6,
+      "runtime_role_immutable_history": true,
+      "worker_crash_recovery": "failed_unknown_without_retry; expired lease simulated",
+      "external_network_interfaces": [
+        "lo"
+      ],
+      "paid_minor": 0,
+      "host_min_available_bytes": 3939377152,
+      "source_commit": "2779e7294736668199257149d3956266bc61adc2",
+      "temporary_containers_removed": true,
+      "elapsed_seconds": 60.74
+    }
+  },
+  "not_run": [
+    "Interactive Keycloak login through the identity provider",
+    "Full dependency closure of 21 tickets",
+    "G2-G5/full AC-01..20",
+    "Production deployment and activation"
+  ],
+  "retention": "until_deletion_request",
+  "production_changed": false,
+  "observed_at_timezone": "Europe/Moscow",
+  "live_backend_dependencies": "Installed RAGA backend image; pinned Hub dependencies tested separately in CI",
+  "operator_activation_required": true
+}

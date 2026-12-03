@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "scope": "offline PostgreSQL + real local Ollama; native UI is separate fixture acceptance; interactive Keycloak login NOT_RUN",
+  "scope": "offline PostgreSQL + real local Ollama; native sessions tested separately; interactive Keycloak login not tested",
   "model_digest": "sha256:baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
   "answers": [
     "Добро пожаловать! Как я могу вам помочь?",
@@ -8,9 +8,9 @@
     "Учебный пример — это конкретное сценарий или задача, используемая для демонстрации концепций и навыков в предмете."
   ],
   "latency_seconds": [
-    13.17,
-    6.78,
-    11.12
+    15.15,
+    6.2,
+    13.62
   ],
   "api_restart_preserved_messages": 6,
   "runtime_role_immutable_history": true,
@@ -19,10 +19,8 @@
     "lo"
   ],
   "paid_minor": 0,
-  "host_min_available_bytes": 3936620544,
+  "host_min_available_bytes": 3939377152,
+  "source_commit": "2779e7294736668199257149d3956266bc61adc2",
   "temporary_containers_removed": true,
-  "elapsed_seconds": 54.51,
-  "observed_date": "2026-12-03",
-  "method": "tools/g1_live_smoke.py",
-  "rerun_scope": "Isolated non-production containers only; no new model download"
+  "elapsed_seconds": 60.74
 }

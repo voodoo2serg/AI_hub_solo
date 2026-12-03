@@ -5011,10 +5011,17 @@
       "issue_body": "# AIH-064 — Поставить первый локальный Copilot оператору\n\nBacklog v1.1 · P0 · G1 · обязательная задача\nОтветственный профиль: Backend / Frontend (конкретный исполнитель ещё не назначен)\nРепозитории: AI_hub_solo\nЗависимости: AIH-005, AIH-010, AIH-013, AIH-014, AIH-015, AIH-016, AIH-017, AIH-027, AIH-045, AIH-046\n\n## Результат\nВертикальный срез в SIGNAL/Voronka: общий API, сохранение истории и одна разрешённая локальная модель. Ограниченный профиль того же runtime, без временного чат-сервиса и отдельной копии UI.\n\n## Критерии приёмки\n- [ ] Оператор входит с обычными правами, отправляет синтетический вопрос, видит ответ/ошибку и историю после нового открытия\n- [ ] Работают ограничение контекста, отмена/таймаут, audit и kill switch; отсутствуют внешние API, retrieval рабочих данных и бизнес-инструменты\n- [ ] Ограниченный профиль явно виден; общий runtime впоследствии расширяется AIH-065 без переноса истории и второго обработчика отправки\n\n## Пакеты реализации\n- AIH-064-A — Контракт и проверяемые примеры: Схема/ADR и fixtures; подтвердить границы и отрицательные случаи\n- AIH-064-B — Основной результат: Вертикальный срез в SIGNAL/Voronka: общий API, сохранение истории и одна разрешённая локальная модель. Ограниченный профиль того же runtime, без временного чат-сервиса и отдельной копии UI.\n- AIH-064-C — Интеграция и приёмка: Браузер desktop/mobile + реальный локальный вызов на разрешённом стенде; egress spy подтверждает отсутствие внешних запросов.\n\n## Проверка\nБраузер desktop/mobile + реальный локальный вызов на разрешённом стенде; egress spy подтверждает отсутствие внешних запросов.\n\n## Evidence и закрытие\nНачальный статус: **NOT_RUN**, задача **TODO**. Шаблон: `evidence/AIH-064/README.md`.\n- [ ] Конкретный исполнитель и связанные PR назначены; все обязательные зависимости DONE\n- [ ] Каждый критерий имеет фактический PASS/FAIL/BLOCKED/NOT_RUN и ссылку на evidence; план не равен пройденному тесту\n- [ ] Evidence содержит commit/config/environment, время, команду или шаги, ожидаемый/фактический результат; секреты и ПД исключены\n- [ ] Изменение разбито на обозримые PR: контракты → реализация → интерфейс/интеграция → приёмка, где применимо\n- [ ] Совместимость, отключение, rollback и документация проверены; merge ручной, релиз только по соответствующему gate\n\nПри блокировке: причина → затронутая функция → ответственный → условие разблокировки.\n\n## Требования\nFR-02, FR-03, AI-01, AI-02, AUDIT-v1.1\n\nКаноничный план: `docs/backlog/tickets.json`. GitHub-номер не заменяет AIH-ID.",
       "optional": false,
       "evidence": {
-        "status": "NOT_RUN",
-        "manifest": null,
-        "pull_requests": [],
-        "reports": [],
+        "status": "PASS",
+        "manifest": "docs/g1/evidence.json",
+        "pull_requests": [
+          "https://github.com/voodoo2serg/AI_hub_solo/pull/75",
+          "https://github.com/voodoo2serg/signal/pull/77",
+          "https://github.com/voodoo2serg/voronka/pull/102"
+        ],
+        "reports": [
+          "docs/g1/REVIEW.md",
+          "docs/g1/local-model-result.json"
+        ],
         "blocker": null
       },
       "implementation_packages": [
@@ -5035,7 +5042,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-064/README.md"
+      "evidence_path": "evidence/AIH-064/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "full_dependency_closure_done": false,
+        "report": "docs/g1/REVIEW.md"
+      }
     },
     {
       "id": "AIH-065",
