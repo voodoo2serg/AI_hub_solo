@@ -63,20 +63,7 @@ def create_app(settings=None,provider=None):
     @app.get('/v1/conversations/{cid}')
     def history(cid:uuid.UUID,after:int=0,p=Depends(authenticate)):
         if after<0:raise HTTPException(422,'invalid_cursor')
-        @app.post('/v1/workspace')
-    async def workspace(request:Request,p=Depends(authenticate)):
-        try:body=json.loads(await request.body())
-        except ValueError:raise HTTPException(422,'invalid_request') from None
-        return await app.state.workspace.execute(p,body)
-    @app.post('/v1/files')
-    async def upload(file:UploadFile=File(...),synthetic_confirmed:bool=Form(...),p=Depends(authenticate)):
-        return await app.state.workspace.files.upload(p,await file.read(2*1024*1024+1),file.filename,synthetic_confirmed)
-    @app.get('/v1/files/{fid}')
-    async def download(fid:uuid.UUID,p=Depends(authenticate)):
-        data,name=await app.state.workspace.files.read(p,str(fid))
-        from urllib.parse import quote
-        return Response(data,media_type='application/octet-stream',headers={'Content-Disposition':"attachment; filename*=UTF-8''"+quote(name),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
-    return app.state.runtime.history(str(cid),p,after)
+        return app.state.runtime.history(str(cid),p,after)
     @app.post('/v1/conversations/{cid}/messages')
     def message(cid:uuid.UUID,body:Turn,p=Depends(authenticate)):
         if not body.synthetic_confirmed:raise HTTPException(422,'synthetic_confirmation_required')
@@ -97,4 +84,17 @@ def create_app(settings=None,provider=None):
         def frames():
             for row in rows[start:]:yield 'id: '+row['id']+'\nevent: status\ndata: '+json.dumps({'state':row['state']})+'\n\n'
         return StreamingResponse(frames(),media_type='text/event-stream')
+    @app.post('/v1/workspace')
+    async def workspace(request:Request,p=Depends(authenticate)):
+        try:body=json.loads(await request.body())
+        except ValueError:raise HTTPException(422,'invalid_request') from None
+        return await app.state.workspace.execute(p,body)
+    @app.post('/v1/files')
+    async def upload(file:UploadFile=File(...),synthetic_confirmed:bool=Form(...),p=Depends(authenticate)):
+        return await app.state.workspace.files.upload(p,await file.read(2*1024*1024+1),file.filename,synthetic_confirmed)
+    @app.get('/v1/files/{fid}')
+    async def download(fid:uuid.UUID,p=Depends(authenticate)):
+        data,name=await app.state.workspace.files.read(p,str(fid))
+        from urllib.parse import quote
+        return Response(data,media_type='application/octet-stream',headers={'Content-Disposition':"attachment; filename*=UTF-8''"+quote(name),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
     return app
