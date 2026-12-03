@@ -34,11 +34,11 @@
   },
   "hub_regressions": {
     "status": "PASS",
-    "run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47139908981",
-    "source": "5525bd6f784233da52785dce69546274857d7cf9",
+    "run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47175486050",
+    "source": "e4d6cd9319a90df13e94396286e32fcc2ee08976",
     "environment": "Python 3.12; locked Hub dependencies including cryptography 51.0.0",
     "g1_tests": 15,
-    "g2_tests": 18
+    "g2_tests": 19
   },
   "offline_infrastructure": {
     "status": "PASS",
