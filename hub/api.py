@@ -33,7 +33,7 @@ def create_app(settings=None,provider=None):
         request.state.correlation=str(uuid.uuid4());body=bytearray()
         async for part in request.stream():
             body.extend(part)
-            if len(body)>(2*1024*1024+16384 if request.url.path=='/v1/files' else 8192):return failure(413,'request_too_large',request.state.correlation)
+            if len(body)>(2*1024*1024+16384 if request.url.path=='/v1/files' else 18000 if request.url.path=='/v1/workspace' else 8192):return failure(413,'request_too_large',request.state.correlation)
         request._body=bytes(body)
         if request.url.path.startswith('/v1') and not s.enabled():return failure(503,'hub_disabled',request.state.correlation)
         response=await call_next(request)

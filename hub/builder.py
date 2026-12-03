@@ -2,13 +2,14 @@
 
 import re
 import time
+import uuid
 
 from fastapi import HTTPException
 from sqlalchemy import insert, select, update
 
 from hub.builder_spec import simulate, validate
 from hub.control import digest, lock, need, table
-from hub.db import jobs, messages, uid
+from hub.db import conversations, jobs, messages, uid
 from hub.native_builder import NativeBuilder
 from hub.policy import clean
 
@@ -120,7 +121,13 @@ class Builder:
             }
 
     def analyze(self, data):
-        if set(data) - {"request", "count", "delay_seconds", "synthetic_confirmed"}:
+        if set(data) - {
+            "request",
+            "count",
+            "delay_seconds",
+            "synthetic_confirmed",
+            "request_key",
+        }:
             raise HTTPException(422, "invalid_builder_request")
         text = data.get("request", "")
         if (
@@ -177,7 +184,13 @@ class Builder:
         parsed = self.analyze(data)
         if parsed["questions"]:
             return {"needs_input": True, **parsed}
-        cid = self.runtime.create(p)["id"]
+        request_key = data.get("request_key") or uid()
+        try:
+            request_key = str(uuid.UUID(request_key))
+        except (ValueError, TypeError, AttributeError):
+            raise HTTPException(422, "invalid_request_key") from None
+        operation_key = "builder-request-" + request_key
+        cid = uid()
         iid = uid()
         now = time.time()
         spec = {
@@ -200,6 +213,26 @@ class Builder:
         with self.store.engine.begin() as db:
             lock(db)
             head = self.control.ensure(db, p)
+            prior = (
+                db.execute(
+                    select(table("operation_keys")).where(
+                        table("operation_keys").c.workspace == p.workspace,
+                        table("operation_keys").c.key == operation_key,
+                    )
+                )
+                .mappings()
+                .first()
+            )
+            if prior:
+                if prior["hash"] != digest(parsed):
+                    raise HTTPException(409, "idempotency_conflict")
+                original = self.owned(db, p, prior["job_id"])
+                return {
+                    "id": original["id"],
+                    "revision": original["revision"],
+                    "state": original["state"],
+                    "duplicate": True,
+                }
             if db.scalar(
                 select(table("builder_items").c.id)
                 .where(
@@ -209,6 +242,17 @@ class Builder:
                 .limit(1)
             ):
                 raise HTTPException(409, "builder_busy")
+            db.execute(
+                insert(conversations).values(
+                    id=cid,
+                    workspace=p.workspace,
+                    actor=p.actor,
+                    scope=p.scope,
+                    version=0,
+                    created=now,
+                )
+            )
+            self.control.emit(db, p, "conversation.created", cid)
             db.execute(
                 insert(jobs).values(
                     id=iid,
@@ -240,6 +284,14 @@ class Builder:
                 "created": now,
             }
             db.execute(insert(table("builder_items")).values(**item))
+            db.execute(
+                insert(table("operation_keys")).values(
+                    workspace=p.workspace,
+                    key=operation_key,
+                    job_id=iid,
+                    hash=digest(parsed),
+                )
+            )
             v = self.version(db, item, spec, [], "GENERATING")
             self.event(db, p, item, v, "created")
         return {"id": iid, "revision": v["revision"], "state": "GENERATING"}
@@ -567,9 +619,27 @@ class Builder:
                     p, service, "lookup", key, v["hash"], {}
                 )
                 if not receipt and not compensate:
-                    receipt = await self.native.call(
-                        p, service, "create", key, v["hash"], v["spec"]
+                    payload = v["spec"]
+                    if service == "voronka":
+                        with self.store.engine.connect() as db:
+                            signal = db.scalar(
+                                select(table("builder_effects").c.receipt).where(
+                                    table("builder_effects").c.item_id == iid,
+                                    table("builder_effects").c.service == "signal",
+                                    table("builder_effects").c.state == "VERIFIED",
+                                )
+                            )
+                        if not signal or not signal.get("objects"):
+                            raise HTTPException(409, "signal_receipt_required")
+                        payload = {"spec": v["spec"], "signal": signal["objects"]}
+                    await self.native.call(
+                        p, service, "create", key, v["hash"], payload
                     )
+                    receipt = await self.native.call(
+                        p, service, "lookup", key, v["hash"], {}
+                    )
+                    if not receipt:
+                        raise HTTPException(503, "native_readback_pending")
                 if compensate and receipt:
                     receipt = await self.native.call(
                         p, service, "compensate", key, v["hash"], {}

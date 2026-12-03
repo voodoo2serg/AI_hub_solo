@@ -4,6 +4,7 @@ import asyncio
 import copy
 import importlib.util
 import unittest
+import uuid
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -51,6 +52,14 @@ class Native:
             "plan_hash": sha,
             "state": "draft",
             "path": "/objects/" + key,
+            "objects": {
+                "set_id": str(uuid.uuid4()),
+                "documents": [str(uuid.uuid4()) for _ in payload["steps"]],
+                "snapshots": [str(uuid.uuid4()) for _ in payload["steps"]],
+                "title": payload["title"],
+            }
+            if service == "signal"
+            else {"funnel_id": str(uuid.uuid4())},
         }
         if self.fail_after_commit:
             self.fail_after_commit = False
@@ -234,6 +243,28 @@ class BuilderTests(unittest.TestCase):
             ).status_code,
             409,
         )
+
+    def test_create_request_key_deduplicates_before_any_generation(self):
+        data = {
+            "request": "Учебные письма",
+            "count": 1,
+            "delay_seconds": 0,
+            "synthetic_confirmed": True,
+            "request_key": str(uuid.uuid4()),
+        }
+        a = self.op("builder.create", data)
+        b = self.op("builder.create", data)
+        self.assertEqual(a.status_code, 200, a.text)
+        self.assertEqual(b.status_code, 200, b.text)
+        self.assertEqual(a.json()["id"], b.json()["id"])
+        self.assertTrue(b.json()["duplicate"])
+        self.assertEqual(
+            self.op("builder.create", {**data, "count": 2}).status_code, 409
+        )
+        with self.app.state.store.engine.connect() as db:
+            self.assertEqual(
+                db.scalar(select(func.count()).select_from(table("builder_items"))), 1
+            )
 
 
 if __name__ == "__main__":
