@@ -10,7 +10,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - run: pip install -r requirements.txt
       - run: python -B -m unittest discover -s tests/g1 -v
       - run: python -m compileall -q hub tools packages/host-bridge
+      - run: node --input-type=module --check < packages/copilot-ui/copilot.js
+      - run: python scripts/prepare_g1.py
+      - name: Validate isolated deployment configuration
+        env:
+          HUB_MODEL_DIGEST: sha256:1111111111111111111111111111111111111111111111111111111111111111
+          HUB_OLLAMA_IMAGE: ollama/ollama:fixture
+          HUB_MODELS_DIRECTORY: /tmp/fixture-models
+        run: docker compose --profile g1 config --quiet
       - run: docker build -t solo-ai-hub:g1 .

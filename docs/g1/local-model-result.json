@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "scope": "offline PostgreSQL + real local Ollama; native UI is separate fixture acceptance; interactive Keycloak login NOT_RUN",
+  "model_digest": "sha256:baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+  "answers": [
+    "Добро пожаловать! Как я могу вам помочь?",
+    "\"Коммуникационная теория и практика\".",
+    "Учебный пример — это конкретное сценарий или задача, используемая для демонстрации концепций и навыков в предмете."
+  ],
+  "latency_seconds": [
+    13.17,
+    6.78,
+    11.12
+  ],
+  "api_restart_preserved_messages": 6,
+  "runtime_role_immutable_history": true,
+  "worker_crash_recovery": "failed_unknown_without_retry; expired lease simulated",
+  "external_network_interfaces": [
+    "lo"
+  ],
+  "paid_minor": 0,
+  "host_min_available_bytes": 3936620544,
+  "temporary_containers_removed": true,
+  "elapsed_seconds": 54.51,
+  "observed_date": "2026-12-03",
+  "method": "tools/g1_live_smoke.py",
+  "rerun_scope": "Isolated non-production containers only; no new model download"
+}
