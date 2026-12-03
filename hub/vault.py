@@ -1,5 +1,7 @@
 """Write-only connection secrets, encrypted independently from prompts and trace payloads."""
 import json
+import os
+from pathlib import Path
 import time
 from fastapi import HTTPException
 from sqlalchemy import select, insert, func
@@ -15,7 +17,20 @@ class Vault:
     def status(self,p):
         need(p,"hub.manage")
         with self.store.engine.connect() as db:
-            return {"items":[{"kind":kind,"configured":bool((r:=self.latest(db,p.workspace,kind)) and r["enabled"]),"revision":r["revision"] if r else 0} for kind in ["storage","raga"]]}
+            items=[]
+            for kind in ["storage","raga"]:
+                row=self.latest(db,p.workspace,kind)
+                configured=bool(row and row["enabled"]);source="workspace" if row else None
+                if row is None:
+                    try:
+                        name="HUB_STORAGE_CREDENTIALS_FILE" if kind=="storage" else "HUB_RAGA_CREDENTIALS_FILE"
+                        value=json.loads(Path(os.environ[name]).read_text())
+                        value=value if kind=="storage" else value[p.workspace]
+                        configured=isinstance(value,dict) and (bool(value.get("access_key")) and isinstance(value.get("secret_key"),str) and len(value["secret_key"])>=16 if kind=="storage" else isinstance(value.get("token"),str) and len(value["token"])>=16)
+                        if configured:source="server"
+                    except (OSError,ValueError,TypeError,KeyError):configured=False
+                items.append({"kind":kind,"configured":bool(configured),"revision":row["revision"] if row else 0,"source":source})
+            return {"items":items}
     def save(self,p,data):
         need(p,"hub.manage");data=dict(data);kind=data.pop("kind",None);enabled=data.pop("enabled",True)
         if kind not in {"storage","raga"} or type(enabled) is not bool:raise HTTPException(422,"invalid_connection")

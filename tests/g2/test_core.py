@@ -247,4 +247,15 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(self.req("GET",path).content,b"Training material")
         self.assertEqual(self.req("GET",path,p={**self.p,"actor":"other","caps":["chat"]}).status_code,404)
 
+
+    def test_connection_status_includes_server_file_and_explicit_disable_wins(self):
+        path=self.root/"storage-credentials"
+        path.write_text(json.dumps({"access_key":"fixture","secret_key":"fixture-storage-secret-key"}))
+        with patch.dict(os.environ,{"HUB_STORAGE_CREDENTIALS_FILE":str(path)}):
+            item=self.op("connections.status").json()["items"][0]
+            self.assertTrue(item["configured"]);self.assertEqual(item["source"],"server")
+            self.assertNotIn("fixture-storage",json.dumps(item))
+            self.op("connections.save",{"kind":"storage","enabled":False})
+            self.assertFalse(self.op("connections.status").json()["items"][0]["configured"])
+
 if __name__=="__main__":unittest.main()
