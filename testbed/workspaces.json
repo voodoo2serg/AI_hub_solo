@@ -1,0 +1,51 @@
+{
+  "classification": "synthetic bindings, never copy to production",
+  "workspaces": [
+    {
+      "hub_workspace": "fixture-workspace-1",
+      "crm_projects": [
+        "fixture-crm-1-a",
+        "fixture-crm-1-b"
+      ],
+      "signal_brands": [
+        "fixture-brand-1-a",
+        "fixture-brand-1-b"
+      ],
+      "lms_courses": [
+        "fixture-course-1-a",
+        "fixture-course-1-b"
+      ],
+      "raga_projects": [
+        "fixture-raga-1-a"
+      ],
+      "raga_worlds": [
+        "fixture-world-1-a"
+      ],
+      "issuer": "https://idp.example.test/realms/fixture",
+      "subject": "fixture-subject-1"
+    },
+    {
+      "hub_workspace": "fixture-workspace-2",
+      "crm_projects": [
+        "fixture-crm-2-a",
+        "fixture-crm-2-b"
+      ],
+      "signal_brands": [
+        "fixture-brand-2-a",
+        "fixture-brand-2-b"
+      ],
+      "lms_courses": [
+        "fixture-course-2-a",
+        "fixture-course-2-b"
+      ],
+      "raga_projects": [
+        "fixture-raga-2-a"
+      ],
+      "raga_worlds": [
+        "fixture-world-2-a"
+      ],
+      "issuer": "https://idp.example.test/realms/fixture",
+      "subject": "fixture-subject-2"
+    }
+  ]
+}

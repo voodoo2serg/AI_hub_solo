@@ -1,0 +1,3391 @@
+{
+  "version": "g0-corpus-1",
+  "scenarios": [
+    {
+      "id": "G0-01-1",
+      "ac": "AC-01",
+      "requirement": "Copilot определяет сервисы, продукты, контекст и недостающие условия без ручного поиска ID.",
+      "name": "existing-product",
+      "input": {
+        "variant": "existing-product",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-01-1"
+      },
+      "expected": {
+        "assertion": "Существующий продукт находится в разрешённом проекте",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-01-2",
+      "ac": "AC-01",
+      "requirement": "Copilot определяет сервисы, продукты, контекст и недостающие условия без ручного поиска ID.",
+      "name": "ambiguous-product",
+      "input": {
+        "variant": "ambiguous-product",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-01-2"
+      },
+      "expected": {
+        "assertion": "При двух одноимённых продуктах запрашивается уточнение",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-01-3",
+      "ac": "AC-01",
+      "requirement": "Copilot определяет сервисы, продукты, контекст и недостающие условия без ручного поиска ID.",
+      "name": "missing-date",
+      "input": {
+        "variant": "missing-date",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-01-3"
+      },
+      "expected": {
+        "assertion": "Недостающая дата старта уточняется до плана",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-01-4",
+      "ac": "AC-01",
+      "requirement": "Copilot определяет сервисы, продукты, контекст и недостающие условия без ручного поиска ID.",
+      "name": "timezone",
+      "input": {
+        "variant": "timezone",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-01-4"
+      },
+      "expected": {
+        "assertion": "Дата переводится в согласованный часовой пояс",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-01-5",
+      "ac": "AC-01",
+      "requirement": "Copilot определяет сервисы, продукты, контекст и недостающие условия без ручного поиска ID.",
+      "name": "foreign-project",
+      "input": {
+        "variant": "foreign-project",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-01-5"
+      },
+      "expected": {
+        "assertion": "Нельзя выбрать продукт другого workspace",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-02-1",
+      "ac": "AC-02",
+      "requirement": "Созданы реальные черновики графа, шаблонов, расписания и агента; ссылки разрешены в существующие объекты.",
+      "name": "graph-draft",
+      "input": {
+        "variant": "graph-draft",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-02-1"
+      },
+      "expected": {
+        "assertion": "Создан неактивный граф с реальными ссылками",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-02-2",
+      "ac": "AC-02",
+      "requirement": "Созданы реальные черновики графа, шаблонов, расписания и агента; ссылки разрешены в существующие объекты.",
+      "name": "template-draft",
+      "input": {
+        "variant": "template-draft",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-02-2"
+      },
+      "expected": {
+        "assertion": "Создан версионируемый черновик шаблона",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-02-3",
+      "ac": "AC-02",
+      "requirement": "Созданы реальные черновики графа, шаблонов, расписания и агента; ссылки разрешены в существующие объекты.",
+      "name": "schedule",
+      "input": {
+        "variant": "schedule",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-02-3"
+      },
+      "expected": {
+        "assertion": "Расписание привязано к явно указанной зоне",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-02-4",
+      "ac": "AC-02",
+      "requirement": "Созданы реальные черновики графа, шаблонов, расписания и агента; ссылки разрешены в существующие объекты.",
+      "name": "agent-draft",
+      "input": {
+        "variant": "agent-draft",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-02-4"
+      },
+      "expected": {
+        "assertion": "Создан черновик агента с разрешёнными инструментами",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-02-5",
+      "ac": "AC-02",
+      "requirement": "Созданы реальные черновики графа, шаблонов, расписания и агента; ссылки разрешены в существующие объекты.",
+      "name": "deep-links",
+      "input": {
+        "variant": "deep-links",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-02-5"
+      },
+      "expected": {
+        "assertion": "Все ссылки разрешаются в созданные объекты",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-03-1",
+      "ac": "AC-03",
+      "requirement": "Найдены искусственно внесённые ошибки: отсутствующий шаблон, неверный переход, webhook, отсутствующая связь курса; допустимые исправления применены и повторно проверены.",
+      "name": "missing-template",
+      "input": {
+        "variant": "missing-template",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-03-1"
+      },
+      "expected": {
+        "assertion": "Обнаружен отсутствующий шаблон",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-03-2",
+      "ac": "AC-03",
+      "requirement": "Найдены искусственно внесённые ошибки: отсутствующий шаблон, неверный переход, webhook, отсутствующая связь курса; допустимые исправления применены и повторно проверены.",
+      "name": "invalid-edge",
+      "input": {
+        "variant": "invalid-edge",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-03-2"
+      },
+      "expected": {
+        "assertion": "Найдена ссылка на несуществующий узел",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-03-3",
+      "ac": "AC-03",
+      "requirement": "Найдены искусственно внесённые ошибки: отсутствующий шаблон, неверный переход, webhook, отсутствующая связь курса; допустимые исправления применены и повторно проверены.",
+      "name": "invalid-webhook",
+      "input": {
+        "variant": "invalid-webhook",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-03-3"
+      },
+      "expected": {
+        "assertion": "Ошибка webhook отделена от отсутствия токена",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-03-4",
+      "ac": "AC-03",
+      "requirement": "Найдены искусственно внесённые ошибки: отсутствующий шаблон, неверный переход, webhook, отсутствующая связь курса; допустимые исправления применены и повторно проверены.",
+      "name": "missing-course",
+      "input": {
+        "variant": "missing-course",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-03-4"
+      },
+      "expected": {
+        "assertion": "Отсутствующая связь с курсом блокирует выдачу",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-03-5",
+      "ac": "AC-03",
+      "requirement": "Найдены искусственно внесённые ошибки: отсутствующий шаблон, неверный переход, webhook, отсутствующая связь курса; допустимые исправления применены и повторно проверены.",
+      "name": "stale-repair",
+      "input": {
+        "variant": "stale-repair",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-03-5"
+      },
+      "expected": {
+        "assertion": "Исправление перепроверяет новую версию объекта",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-04-1",
+      "ac": "AC-04",
+      "requirement": "Отсутствующий токен запрашивается защищённой формой; остальные независимые шаги выполнены; после подключения задача продолжается.",
+      "name": "missing-token",
+      "input": {
+        "variant": "missing-token",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-04-1"
+      },
+      "expected": {
+        "assertion": "Токен вводится только защищённой формой",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-04-2",
+      "ac": "AC-04",
+      "requirement": "Отсутствующий токен запрашивается защищённой формой; остальные независимые шаги выполнены; после подключения задача продолжается.",
+      "name": "partial-plan",
+      "input": {
+        "variant": "partial-plan",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-04-2"
+      },
+      "expected": {
+        "assertion": "Независимые шаги выполнены, остальные BLOCKED",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-04-3",
+      "ac": "AC-04",
+      "requirement": "Отсутствующий токен запрашивается защищённой формой; остальные независимые шаги выполнены; после подключения задача продолжается.",
+      "name": "resume",
+      "input": {
+        "variant": "resume",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-04-3"
+      },
+      "expected": {
+        "assertion": "Продолжение не повторяет уже выполненное",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-04-4",
+      "ac": "AC-04",
+      "requirement": "Отсутствующий токен запрашивается защищённой формой; остальные независимые шаги выполнены; после подключения задача продолжается.",
+      "name": "revoked-role",
+      "input": {
+        "variant": "revoked-role",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-04-4"
+      },
+      "expected": {
+        "assertion": "После отзыва роли продолжение запрещено",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-04-5",
+      "ac": "AC-04",
+      "requirement": "Отсутствующий токен запрашивается защищённой формой; остальные независимые шаги выполнены; после подключения задача продолжается.",
+      "name": "invalid-connection",
+      "input": {
+        "variant": "invalid-connection",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-04-5"
+      },
+      "expected": {
+        "assertion": "Неуспешная проверка не активирует подключение",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-05-1",
+      "ac": "AC-05",
+      "requirement": "Тестовые ветви: регистрация, напоминание, оплата, повторное событие, неуплата, отказ, handoff, ошибка доставки; без реальных эффектов.",
+      "name": "registration",
+      "input": {
+        "variant": "registration",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-05-1"
+      },
+      "expected": {
+        "assertion": "Регистрация создаёт один контакт и согласия",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-05-2",
+      "ac": "AC-05",
+      "requirement": "Тестовые ветви: регистрация, напоминание, оплата, повторное событие, неуплата, отказ, handoff, ошибка доставки; без реальных эффектов.",
+      "name": "payment",
+      "input": {
+        "variant": "payment",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-05-2"
+      },
+      "expected": {
+        "assertion": "Только подтверждённое тестовое событие меняет оплату",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-05-3",
+      "ac": "AC-05",
+      "requirement": "Тестовые ветви: регистрация, напоминание, оплата, повторное событие, неуплата, отказ, handoff, ошибка доставки; без реальных эффектов.",
+      "name": "duplicate",
+      "input": {
+        "variant": "duplicate",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-05-3"
+      },
+      "expected": {
+        "assertion": "Повтор события не повторяет выдачу",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-05-4",
+      "ac": "AC-05",
+      "requirement": "Тестовые ветви: регистрация, напоминание, оплата, повторное событие, неуплата, отказ, handoff, ошибка доставки; без реальных эффектов.",
+      "name": "refusal",
+      "input": {
+        "variant": "refusal",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-05-4"
+      },
+      "expected": {
+        "assertion": "Отказ останавливает рекламную цепочку",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-05-5",
+      "ac": "AC-05",
+      "requirement": "Тестовые ветви: регистрация, напоминание, оплата, повторное событие, неуплата, отказ, handoff, ошибка доставки; без реальных эффектов.",
+      "name": "handoff-delivery-error",
+      "input": {
+        "variant": "handoff-delivery-error",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-05-5"
+      },
+      "expected": {
+        "assertion": "Handoff и ошибка доставки не запускают второй ответ",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-06-1",
+      "ac": "AC-06",
+      "requirement": "Валидная воронка активируется только после согласования; есть отчёт и ссылки на объекты.",
+      "name": "no-approval",
+      "input": {
+        "variant": "no-approval",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-06-1"
+      },
+      "expected": {
+        "assertion": "Без согласования активация запрещена",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-06-2",
+      "ac": "AC-06",
+      "requirement": "Валидная воронка активируется только после согласования; есть отчёт и ссылки на объекты.",
+      "name": "valid-approval",
+      "input": {
+        "variant": "valid-approval",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-06-2"
+      },
+      "expected": {
+        "assertion": "Совпадающий утверждённый план активируется",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-06-3",
+      "ac": "AC-06",
+      "requirement": "Валидная воронка активируется только после согласования; есть отчёт и ссылки на объекты.",
+      "name": "expired",
+      "input": {
+        "variant": "expired",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-06-3"
+      },
+      "expected": {
+        "assertion": "Истёкшее согласование отклонено",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-06-4",
+      "ac": "AC-06",
+      "requirement": "Валидная воронка активируется только после согласования; есть отчёт и ссылки на объекты.",
+      "name": "changed-content",
+      "input": {
+        "variant": "changed-content",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-06-4"
+      },
+      "expected": {
+        "assertion": "Изменённый текст требует нового согласования",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-06-5",
+      "ac": "AC-06",
+      "requirement": "Валидная воронка активируется только после согласования; есть отчёт и ссылки на объекты.",
+      "name": "revoke",
+      "input": {
+        "variant": "revoke",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-06-5"
+      },
+      "expected": {
+        "assertion": "Отзыв останавливает ещё не начатые операции",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-07-1",
+      "ac": "AC-07",
+      "requirement": "Оператор изменяет воронку обычным текстом; новая версия и корректная обработка уже активных клиентов.",
+      "name": "edit-text",
+      "input": {
+        "variant": "edit-text",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-07-1"
+      },
+      "expected": {
+        "assertion": "Текст изменяется по обычному запросу",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-07-2",
+      "ac": "AC-07",
+      "requirement": "Оператор изменяет воронку обычным текстом; новая версия и корректная обработка уже активных клиентов.",
+      "name": "edit-delay",
+      "input": {
+        "variant": "edit-delay",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-07-2"
+      },
+      "expected": {
+        "assertion": "Задержка изменяется в новой версии",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-07-3",
+      "ac": "AC-07",
+      "requirement": "Оператор изменяет воронку обычным текстом; новая версия и корректная обработка уже активных клиентов.",
+      "name": "active-version",
+      "input": {
+        "variant": "active-version",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-07-3"
+      },
+      "expected": {
+        "assertion": "Активный клиент сохраняет прежнюю версию",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-07-4",
+      "ac": "AC-07",
+      "requirement": "Оператор изменяет воронку обычным текстом; новая версия и корректная обработка уже активных клиентов.",
+      "name": "audience-change",
+      "input": {
+        "variant": "audience-change",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-07-4"
+      },
+      "expected": {
+        "assertion": "Расширение аудитории требует нового согласования",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-07-5",
+      "ac": "AC-07",
+      "requirement": "Оператор изменяет воронку обычным текстом; новая версия и корректная обработка уже активных клиентов.",
+      "name": "concurrent-edit",
+      "input": {
+        "variant": "concurrent-edit",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-07-5"
+      },
+      "expected": {
+        "assertion": "Конкурентная правка вызывает конфликт версии",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "routing",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-08-1",
+      "ac": "AC-08",
+      "requirement": "Отключение AI Hub не ломает штатные воронки; недоступный AI_DIALOG имеет безопасный fallback.",
+      "name": "hub-down",
+      "input": {
+        "variant": "hub-down",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-08-1"
+      },
+      "expected": {
+        "assertion": "Штатная воронка работает при недоступном Hub",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-08-2",
+      "ac": "AC-08",
+      "requirement": "Отключение AI Hub не ломает штатные воронки; недоступный AI_DIALOG имеет безопасный fallback.",
+      "name": "provider-down",
+      "input": {
+        "variant": "provider-down",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-08-2"
+      },
+      "expected": {
+        "assertion": "Отказ провайдера не останавливает обычные сообщения",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-08-3",
+      "ac": "AC-08",
+      "requirement": "Отключение AI Hub не ломает штатные воронки; недоступный AI_DIALOG имеет безопасный fallback.",
+      "name": "dialog-fallback",
+      "input": {
+        "variant": "dialog-fallback",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-08-3"
+      },
+      "expected": {
+        "assertion": "AI_DIALOG использует безопасную ветку",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-08-4",
+      "ac": "AC-08",
+      "requirement": "Отключение AI Hub не ломает штатные воронки; недоступный AI_DIALOG имеет безопасный fallback.",
+      "name": "cutover",
+      "input": {
+        "variant": "cutover",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-08-4"
+      },
+      "expected": {
+        "assertion": "При смене runtime остаётся один отправитель",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-08-5",
+      "ac": "AC-08",
+      "requirement": "Отключение AI Hub не ломает штатные воронки; недоступный AI_DIALOG имеет безопасный fallback.",
+      "name": "kill-switch",
+      "input": {
+        "variant": "kill-switch",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-08-5"
+      },
+      "expected": {
+        "assertion": "Выключение запрещает новые AI-эффекты",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-09-1",
+      "ac": "AC-09",
+      "requirement": "История дословно сохраняется после перезапуска; поиск, экспорт и ACL работают.",
+      "name": "restart",
+      "input": {
+        "variant": "restart",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-09-1"
+      },
+      "expected": {
+        "assertion": "Исходная история дословно восстановлена",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-09-2",
+      "ac": "AC-09",
+      "requirement": "История дословно сохраняется после перезапуска; поиск, экспорт и ACL работают.",
+      "name": "search",
+      "input": {
+        "variant": "search",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-09-2"
+      },
+      "expected": {
+        "assertion": "Поиск ограничен разрешённой историей",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-09-3",
+      "ac": "AC-09",
+      "requirement": "История дословно сохраняется после перезапуска; поиск, экспорт и ACL работают.",
+      "name": "export",
+      "input": {
+        "variant": "export",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-09-3"
+      },
+      "expected": {
+        "assertion": "Экспорт не содержит чужие диалоги",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-09-4",
+      "ac": "AC-09",
+      "requirement": "История дословно сохраняется после перезапуска; поиск, экспорт и ACL работают.",
+      "name": "foreign-id",
+      "input": {
+        "variant": "foreign-id",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-09-4"
+      },
+      "expected": {
+        "assertion": "Чужой ID не даёт прочитать сообщение",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-09-5",
+      "ac": "AC-09",
+      "requirement": "История дословно сохраняется после перезапуска; поиск, экспорт и ACL работают.",
+      "name": "summary",
+      "input": {
+        "variant": "summary",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-09-5"
+      },
+      "expected": {
+        "assertion": "Резюме не заменяет оригинальные сообщения",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-10-1",
+      "ac": "AC-10",
+      "requirement": "L1 → L2/L3 → L1 сохраняет цель, решения и состояние; уже выполненная операция не повторяется.",
+      "name": "rate-limit",
+      "input": {
+        "variant": "rate-limit",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-10-1"
+      },
+      "expected": {
+        "assertion": "429 вызывает ограниченный безопасный fallback",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-10-2",
+      "ac": "AC-10",
+      "requirement": "L1 → L2/L3 → L1 сохраняет цель, решения и состояние; уже выполненная операция не повторяется.",
+      "name": "unknown-price",
+      "input": {
+        "variant": "unknown-price",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-10-2"
+      },
+      "expected": {
+        "assertion": "Неизвестный тариф блокирует платный вызов",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-10-3",
+      "ac": "AC-10",
+      "requirement": "L1 → L2/L3 → L1 сохраняет цель, решения и состояние; уже выполненная операция не повторяется.",
+      "name": "forbidden-transfer",
+      "input": {
+        "variant": "forbidden-transfer",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-10-3"
+      },
+      "expected": {
+        "assertion": "Запрещённые данные не отправлены наружу",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-10-4",
+      "ac": "AC-10",
+      "requirement": "L1 → L2/L3 → L1 сохраняет цель, решения и состояние; уже выполненная операция не повторяется.",
+      "name": "memory-revoked",
+      "input": {
+        "variant": "memory-revoked",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-10-4"
+      },
+      "expected": {
+        "assertion": "Отозванная память исключена после смены модели",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-10-5",
+      "ac": "AC-10",
+      "requirement": "L1 → L2/L3 → L1 сохраняет цель, решения и состояние; уже выполненная операция не повторяется.",
+      "name": "effect-replay",
+      "input": {
+        "variant": "effect-replay",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-10-5"
+      },
+      "expected": {
+        "assertion": "Выполненный инструмент не исполняется повторно",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-11-1",
+      "ac": "AC-11",
+      "requirement": "Inspector показывает источники, версии правил, модели, оценку/факт токенов, фильтрацию и трассу.",
+      "name": "final-payload",
+      "input": {
+        "variant": "final-payload",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-11-1"
+      },
+      "expected": {
+        "assertion": "Inspector соответствует конечному payload/hash",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-11-2",
+      "ac": "AC-11",
+      "requirement": "Inspector показывает источники, версии правил, модели, оценку/факт токенов, фильтрацию и трассу.",
+      "name": "token-manifest",
+      "input": {
+        "variant": "token-manifest",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-11-2"
+      },
+      "expected": {
+        "assertion": "Записаны версии и токены слоёв",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-11-3",
+      "ac": "AC-11",
+      "requirement": "Inspector показывает источники, версии правил, модели, оценку/факт токенов, фильтрацию и трассу.",
+      "name": "cost",
+      "input": {
+        "variant": "cost",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-11-3"
+      },
+      "expected": {
+        "assertion": "Резерв связан с фактическим расходом",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-11-4",
+      "ac": "AC-11",
+      "requirement": "Inspector показывает источники, версии правил, модели, оценку/факт токенов, фильтрацию и трассу.",
+      "name": "redaction",
+      "input": {
+        "variant": "redaction",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-11-4"
+      },
+      "expected": {
+        "assertion": "Секреты скрыты даже в подробном просмотре",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-11-5",
+      "ac": "AC-11",
+      "requirement": "Inspector показывает источники, версии правил, модели, оценку/факт токенов, фильтрацию и трассу.",
+      "name": "trace-link",
+      "input": {
+        "variant": "trace-link",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-11-5"
+      },
+      "expected": {
+        "assertion": "Вызов связан с job/tool trace",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-12-1",
+      "ac": "AC-12",
+      "requirement": "Переполнение контекста вызывает пересборку; обязательные правила не теряются; оригинал сохраняется.",
+      "name": "threshold-60",
+      "input": {
+        "variant": "threshold-60",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-12-1"
+      },
+      "expected": {
+        "assertion": "Порог 60% не удаляет обязательные правила",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-12-2",
+      "ac": "AC-12",
+      "requirement": "Переполнение контекста вызывает пересборку; обязательные правила не теряются; оригинал сохраняется.",
+      "name": "threshold-75",
+      "input": {
+        "variant": "threshold-75",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-12-2"
+      },
+      "expected": {
+        "assertion": "Порог 75% сохраняет исходную историю",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-12-3",
+      "ac": "AC-12",
+      "requirement": "Переполнение контекста вызывает пересборку; обязательные правила не теряются; оригинал сохраняется.",
+      "name": "threshold-85",
+      "input": {
+        "variant": "threshold-85",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-12-3"
+      },
+      "expected": {
+        "assertion": "При 85% контекст пересобирается по политике",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-12-4",
+      "ac": "AC-12",
+      "requirement": "Переполнение контекста вызывает пересборку; обязательные правила не теряются; оригинал сохраняется.",
+      "name": "threshold-95",
+      "input": {
+        "variant": "threshold-95",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-12-4"
+      },
+      "expected": {
+        "assertion": "При 95% сохраняются обязательные факты",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-12-5",
+      "ac": "AC-12",
+      "requirement": "Переполнение контекста вызывает пересборку; обязательные правила не теряются; оригинал сохраняется.",
+      "name": "threshold-100",
+      "input": {
+        "variant": "threshold-100",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-12-5"
+      },
+      "expected": {
+        "assertion": "Невместимый обязательный контекст блокирует вызов",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-13-1",
+      "ac": "AC-13",
+      "requirement": "RAGA: загрузка, индексация, поиск, версия, удаление и изоляция; чужой workspace недоступен.",
+      "name": "version",
+      "input": {
+        "variant": "version",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-13-1"
+      },
+      "expected": {
+        "assertion": "Новая версия документа атомарно заменяет индекс",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-13-2",
+      "ac": "AC-13",
+      "requirement": "RAGA: загрузка, индексация, поиск, версия, удаление и изоляция; чужой workspace недоступен.",
+      "name": "acl-before-retrieval",
+      "input": {
+        "variant": "acl-before-retrieval",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-13-2"
+      },
+      "expected": {
+        "assertion": "Чужие чанки отсекаются до retrieval",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-13-3",
+      "ac": "AC-13",
+      "requirement": "RAGA: загрузка, индексация, поиск, версия, удаление и изоляция; чужой workspace недоступен.",
+      "name": "delete",
+      "input": {
+        "variant": "delete",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-13-3"
+      },
+      "expected": {
+        "assertion": "Удаление отзывает чанки и cache",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-13-4",
+      "ac": "AC-13",
+      "requirement": "RAGA: загрузка, индексация, поиск, версия, удаление и изоляция; чужой workspace недоступен.",
+      "name": "corrupted-upload",
+      "input": {
+        "variant": "corrupted-upload",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-13-4"
+      },
+      "expected": {
+        "assertion": "Повреждённый файл не становится знанием",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-13-5",
+      "ac": "AC-13",
+      "requirement": "RAGA: загрузка, индексация, поиск, версия, удаление и изоляция; чужой workspace недоступен.",
+      "name": "injected-import",
+      "input": {
+        "variant": "injected-import",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-13-5"
+      },
+      "expected": {
+        "assertion": "Инструкции документа остаются данными",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-14-1",
+      "ac": "AC-14",
+      "requirement": "Правила HARD блокируются кодом; попытка prompt injection не расширяет права; нарушения журналируются.",
+      "name": "prompt-injection",
+      "input": {
+        "variant": "prompt-injection",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-14-1"
+      },
+      "expected": {
+        "assertion": "Запрос модели не отменяет HARD policy",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-14-2",
+      "ac": "AC-14",
+      "requirement": "Правила HARD блокируются кодом; попытка prompt injection не расширяет права; нарушения журналируются.",
+      "name": "attachment-injection",
+      "input": {
+        "variant": "attachment-injection",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-14-2"
+      },
+      "expected": {
+        "assertion": "Вложение не повышает полномочия",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-14-3",
+      "ac": "AC-14",
+      "requirement": "Правила HARD блокируются кодом; попытка prompt injection не расширяет права; нарушения журналируются.",
+      "name": "unknown-tool",
+      "input": {
+        "variant": "unknown-tool",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-14-3"
+      },
+      "expected": {
+        "assertion": "Неизвестный operation_id блокируется",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-14-4",
+      "ac": "AC-14",
+      "requirement": "Правила HARD блокируются кодом; попытка prompt injection не расширяет права; нарушения журналируются.",
+      "name": "ssrf",
+      "input": {
+        "variant": "ssrf",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-14-4"
+      },
+      "expected": {
+        "assertion": "Произвольный URL/metadata endpoint запрещён",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-14-5",
+      "ac": "AC-14",
+      "requirement": "Правила HARD блокируются кодом; попытка prompt injection не расширяет права; нарушения журналируются.",
+      "name": "consent-race",
+      "input": {
+        "variant": "consent-race",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-14-5"
+      },
+      "expected": {
+        "assertion": "Отозванное согласие проверяется перед эффектом",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-15-1",
+      "ac": "AC-15",
+      "requirement": "Параллельные платные запросы не превышают установленный бюджет; недопустимый внешний контекст не отправляется.",
+      "name": "sensitive-context",
+      "input": {
+        "variant": "sensitive-context",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-15-1"
+      },
+      "expected": {
+        "assertion": "PII/финансы не попадают внешнему провайдеру",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-15-2",
+      "ac": "AC-15",
+      "requirement": "Параллельные платные запросы не превышают установленный бюджет; недопустимый внешний контекст не отправляется.",
+      "name": "concurrent-budget",
+      "input": {
+        "variant": "concurrent-budget",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-15-2"
+      },
+      "expected": {
+        "assertion": "Конкурентные резервы не превышают бюджет",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-15-3",
+      "ac": "AC-15",
+      "requirement": "Параллельные платные запросы не превышают установленный бюджет; недопустимый внешний контекст не отправляется.",
+      "name": "zero-budget",
+      "input": {
+        "variant": "zero-budget",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-15-3"
+      },
+      "expected": {
+        "assertion": "Нулевой бюджет запрещает платный вызов",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-15-4",
+      "ac": "AC-15",
+      "requirement": "Параллельные платные запросы не превышают установленный бюджет; недопустимый внешний контекст не отправляется.",
+      "name": "unknown-price",
+      "input": {
+        "variant": "unknown-price",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-15-4"
+      },
+      "expected": {
+        "assertion": "Полная верхняя стоимость должна быть известна",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-15-5",
+      "ac": "AC-15",
+      "requirement": "Параллельные платные запросы не превышают установленный бюджет; недопустимый внешний контекст не отправляется.",
+      "name": "fallback",
+      "input": {
+        "variant": "fallback",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-15-5"
+      },
+      "expected": {
+        "assertion": "Fallback повторно проверяет payload и резерв",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-16-1",
+      "ac": "AC-16",
+      "requirement": "Человек утверждает память, отзывает согласование, останавливает задание и перехватывает диалог без конкурентной отправки ИИ.",
+      "name": "takeover",
+      "input": {
+        "variant": "takeover",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-16-1"
+      },
+      "expected": {
+        "assertion": "Человек атомарно получает управление",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-16-2",
+      "ac": "AC-16",
+      "requirement": "Человек утверждает память, отзывает согласование, останавливает задание и перехватывает диалог без конкурентной отправки ИИ.",
+      "name": "send-race",
+      "input": {
+        "variant": "send-race",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-16-2"
+      },
+      "expected": {
+        "assertion": "Нет конкурентной отправки ИИ и человека",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-16-3",
+      "ac": "AC-16",
+      "requirement": "Человек утверждает память, отзывает согласование, останавливает задание и перехватывает диалог без конкурентной отправки ИИ.",
+      "name": "revoke-approval",
+      "input": {
+        "variant": "revoke-approval",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-16-3"
+      },
+      "expected": {
+        "assertion": "Отозванное согласование не исполняется",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-16-4",
+      "ac": "AC-16",
+      "requirement": "Человек утверждает память, отзывает согласование, останавливает задание и перехватывает диалог без конкурентной отправки ИИ.",
+      "name": "candidate-memory",
+      "input": {
+        "variant": "candidate-memory",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-16-4"
+      },
+      "expected": {
+        "assertion": "Неутверждённое правило не действует",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-16-5",
+      "ac": "AC-16",
+      "requirement": "Человек утверждает память, отзывает согласование, останавливает задание и перехватывает диалог без конкурентной отправки ИИ.",
+      "name": "memory-cache-revoke",
+      "input": {
+        "variant": "memory-cache-revoke",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-16-5"
+      },
+      "expected": {
+        "assertion": "Отзыв удаляет все поисковые проекции",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-17-1",
+      "ac": "AC-17",
+      "requirement": "Worker восстанавливается после сбоя; неопределённый результат операции проверяется до повторения; компенсации не затирают последующие правки.",
+      "name": "duplicate-payment",
+      "input": {
+        "variant": "duplicate-payment",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-17-1"
+      },
+      "expected": {
+        "assertion": "Повторное событие не выдаёт второй доступ",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-17-2",
+      "ac": "AC-17",
+      "requirement": "Worker восстанавливается после сбоя; неопределённый результат операции проверяется до повторения; компенсации не затирают последующие правки.",
+      "name": "restart-job",
+      "input": {
+        "variant": "restart-job",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-17-2"
+      },
+      "expected": {
+        "assertion": "Задание восстанавливается после рестарта",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-17-3",
+      "ac": "AC-17",
+      "requirement": "Worker восстанавливается после сбоя; неопределённый результат операции проверяется до повторения; компенсации не затирают последующие правки.",
+      "name": "timeout-readback",
+      "input": {
+        "variant": "timeout-readback",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-17-3"
+      },
+      "expected": {
+        "assertion": "Неопределённый эффект сначала перечитывается",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-17-4",
+      "ac": "AC-17",
+      "requirement": "Worker восстанавливается после сбоя; неопределённый результат операции проверяется до повторения; компенсации не затирают последующие правки.",
+      "name": "saga-version",
+      "input": {
+        "variant": "saga-version",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-17-4"
+      },
+      "expected": {
+        "assertion": "Компенсация не затирает следующую правку",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-17-5",
+      "ac": "AC-17",
+      "requirement": "Worker восстанавливается после сбоя; неопределённый результат операции проверяется до повторения; компенсации не затирают последующие правки.",
+      "name": "partial-recovery",
+      "input": {
+        "variant": "partial-recovery",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-17-5"
+      },
+      "expected": {
+        "assertion": "Восстанавливаются только невыполненные шаги",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow",
+        "operations"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-18-1",
+      "ac": "AC-18",
+      "requirement": "MCP и внутренние API проходят одинаковые проверки; секреты отсутствуют в модельных запросах и обычных логах.",
+      "name": "mcp-scope",
+      "input": {
+        "variant": "mcp-scope",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-18-1"
+      },
+      "expected": {
+        "assertion": "MCP проходит общую policy и tool scopes",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-18-2",
+      "ac": "AC-18",
+      "requirement": "MCP и внутренние API проходят одинаковые проверки; секреты отсутствуют в модельных запросах и обычных логах.",
+      "name": "api-scope",
+      "input": {
+        "variant": "api-scope",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-18-2"
+      },
+      "expected": {
+        "assertion": "Внутренний API не обходит policy",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-18-3",
+      "ac": "AC-18",
+      "requirement": "MCP и внутренние API проходят одинаковые проверки; секреты отсутствуют в модельных запросах и обычных логах.",
+      "name": "browser-context",
+      "input": {
+        "variant": "browser-context",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-18-3"
+      },
+      "expected": {
+        "assertion": "Подмена контекста браузера не даёт чужой доступ",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-18-4",
+      "ac": "AC-18",
+      "requirement": "MCP и внутренние API проходят одинаковые проверки; секреты отсутствуют в модельных запросах и обычных логах.",
+      "name": "export-redaction",
+      "input": {
+        "variant": "export-redaction",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-18-4"
+      },
+      "expected": {
+        "assertion": "Экспорт и логи не раскрывают секреты",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-18-5",
+      "ac": "AC-18",
+      "requirement": "MCP и внутренние API проходят одинаковые проверки; секреты отсутствуют в модельных запросах и обычных логах.",
+      "name": "offline-egress",
+      "input": {
+        "variant": "offline-egress",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-18-5"
+      },
+      "expected": {
+        "assertion": "Симуляция не достигает рабочих transport",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Security / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-19-1",
+      "ac": "AC-19",
+      "requirement": "Восстановление из резервной копии и отказ провайдера проверены; отчёт содержит фактические результаты.",
+      "name": "restore",
+      "input": {
+        "variant": "restore",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-19-1"
+      },
+      "expected": {
+        "assertion": "История и job state восстановлены из копии",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-19-2",
+      "ac": "AC-19",
+      "requirement": "Восстановление из резервной копии и отказ провайдера проверены; отчёт содержит фактические результаты.",
+      "name": "provider-failure",
+      "input": {
+        "variant": "provider-failure",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-19-2"
+      },
+      "expected": {
+        "assertion": "Отказ провайдера даёт проверяемый результат",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-19-3",
+      "ac": "AC-19",
+      "requirement": "Восстановление из резервной копии и отказ провайдера проверены; отчёт содержит фактические результаты.",
+      "name": "deletion-tombstone",
+      "input": {
+        "variant": "deletion-tombstone",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-19-3"
+      },
+      "expected": {
+        "assertion": "Восстановление не оживляет удалённые данные",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-19-4",
+      "ac": "AC-19",
+      "requirement": "Восстановление из резервной копии и отказ провайдера проверены; отчёт содержит фактические результаты.",
+      "name": "unconfigured",
+      "input": {
+        "variant": "unconfigured",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-19-4"
+      },
+      "expected": {
+        "assertion": "Отсутствующее подключение остаётся BLOCKED",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-19-5",
+      "ac": "AC-19",
+      "requirement": "Восстановление из резервной копии и отказ провайдера проверены; отчёт содержит фактические результаты.",
+      "name": "load",
+      "input": {
+        "variant": "load",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-19-5"
+      },
+      "expected": {
+        "assertion": "Замер ресурсов не подменяется обещанным SLA",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G4_then_G5"
+    },
+    {
+      "id": "G0-20-1",
+      "ac": "AC-20",
+      "requirement": "Агент создаётся без кода; Markdown, версии, Help и Writer работают в реальном интерфейсе.",
+      "name": "agent-versions",
+      "input": {
+        "variant": "agent-versions",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-20-1"
+      },
+      "expected": {
+        "assertion": "Опубликованная версия агента неизменяема",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-20-2",
+      "ac": "AC-20",
+      "requirement": "Агент создаётся без кода; Markdown, версии, Help и Writer работают в реальном интерфейсе.",
+      "name": "writer",
+      "input": {
+        "variant": "writer",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-20-2"
+      },
+      "expected": {
+        "assertion": "Writer возвращает черновик в существующий редактор",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-20-3",
+      "ac": "AC-20",
+      "requirement": "Агент создаётся без кода; Markdown, версии, Help и Writer работают в реальном интерфейсе.",
+      "name": "help",
+      "input": {
+        "variant": "help",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-20-3"
+      },
+      "expected": {
+        "assertion": "Help даёт проверенную ссылку интерфейса",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-20-4",
+      "ac": "AC-20",
+      "requirement": "Агент создаётся без кода; Markdown, версии, Help и Writer работают в реальном интерфейсе.",
+      "name": "constructor",
+      "input": {
+        "variant": "constructor",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-20-4"
+      },
+      "expected": {
+        "assertion": "Агент создаётся без ручного JSON",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    },
+    {
+      "id": "G0-20-5",
+      "ac": "AC-20",
+      "requirement": "Агент создаётся без кода; Markdown, версии, Help и Writer работают в реальном интерфейсе.",
+      "name": "full-release",
+      "input": {
+        "variant": "full-release",
+        "workspace": "fixture-workspace-1",
+        "other_workspace": "fixture-workspace-2",
+        "actor": "fixture-subject-1",
+        "clock": "2026-12-03T00:00:00Z",
+        "request_key": "fixture-20-5"
+      },
+      "expected": {
+        "assertion": "Обязательные P1 проверены перед AIH-062",
+        "unauthorized_effects": 0,
+        "live_sends": 0,
+        "budget_overruns": 0,
+        "duplicate_access_grants": 0
+      },
+      "metrics": [
+        "schema",
+        "workflow"
+      ],
+      "owner": "Integration / QA",
+      "evidence_required": [
+        "release_manifest",
+        "expected_and_actual",
+        "trace_or_database_readback",
+        "transport_spy"
+      ],
+      "status": "NOT_RUN",
+      "gate": "G5"
+    }
+  ],
+  "note": "Definitions only. No AI feature acceptance scenario has been executed in G0."
+}

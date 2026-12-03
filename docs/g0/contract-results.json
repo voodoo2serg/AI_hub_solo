@@ -1,0 +1,52 @@
+{
+  "scope": "pinned existing HTTP fixtures, SQLite/FakeRedis, TCP disabled except Windows socketpair IPC",
+  "results": {
+    "voronka": {
+      "repository": "voronka",
+      "exit": 0,
+      "scope": "existing synthetic HTTP contracts; not live delivery",
+      "blocked_tcp_attempts": 0,
+      "http_requests": 176,
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "signal": {
+      "repository": "signal",
+      "exit": 0,
+      "scope": "existing synthetic HTTP contracts; not live delivery",
+      "blocked_tcp_attempts": 0,
+      "http_requests": 35,
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lms_end": {
+      "repository": "lms_end",
+      "exit": 0,
+      "scope": "existing synthetic HTTP contracts; not live delivery",
+      "blocked_tcp_attempts": 0,
+      "http_requests": 118,
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "total_passed": 95,
+  "total_skipped": 1,
+  "http_requests": 329,
+  "live_authorized_writes": 0,
+  "live_sends": 0,
+  "live_payments": 0,
+  "egress_attempts": 0,
+  "unexecuted": [
+    "RAGA positive authenticated ACL/write/search",
+    "real SMTP/Telegram delivery",
+    "real PSP test-mode checkout",
+    "OpenOlat actual grant/revoke with external server",
+    "PostgreSQL-specific migrations/concurrency"
+  ]
+}

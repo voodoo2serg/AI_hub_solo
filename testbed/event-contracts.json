@@ -1,0 +1,222 @@
+{
+  "classification": "Actual pinned producer/input schemas, no production traffic or invented payload contract",
+  "events": [
+    {
+      "event": "registration",
+      "source_level": "PINNED_SOURCE_SCHEMA",
+      "live_payload_capture": false,
+      "repository": "voronka",
+      "commit": "98e65d8152e0e8da52689d810bee70254e22ed64",
+      "path": "app/crm_routers/integrations.py",
+      "line": 154,
+      "source_url": "https://github.com/voodoo2serg/voronka/blob/98e65d8152e0e8da52689d810bee70254e22ed64/app/crm_routers/integrations.py#L154",
+      "source_file_sha256": "4e34f195c3f994c4cbf19c2faef894d9a8d6f01f28cf29feef999215d473925b",
+      "properties": {
+        "event_id": {
+          "annotation": "str",
+          "required": true
+        },
+        "kind": {
+          "annotation": "Literal['lead.created']",
+          "required": false
+        },
+        "contact_type": {
+          "annotation": "str",
+          "required": false
+        },
+        "contact": {
+          "annotation": "str",
+          "required": false
+        },
+        "email": {
+          "annotation": "str",
+          "required": false
+        },
+        "name": {
+          "annotation": "str",
+          "required": false
+        },
+        "service": {
+          "annotation": "str",
+          "required": false
+        },
+        "message": {
+          "annotation": "str",
+          "required": false
+        },
+        "consent": {
+          "annotation": "bool",
+          "required": false
+        },
+        "ads_consent": {
+          "annotation": "bool",
+          "required": false
+        },
+        "created": {
+          "annotation": "str",
+          "required": false
+        },
+        "source": {
+          "annotation": "LEAD_SOURCES",
+          "required": false
+        },
+        "project_id": {
+          "annotation": "str | None",
+          "required": false
+        },
+        "promo_code": {
+          "annotation": "str",
+          "required": false
+        },
+        "telegram": {
+          "annotation": "str",
+          "required": false
+        },
+        "max": {
+          "annotation": "str",
+          "required": false
+        },
+        "keycloak_sub": {
+          "annotation": "str",
+          "required": false
+        },
+        "issuer": {
+          "annotation": "str",
+          "required": false
+        }
+      }
+    },
+    {
+      "event": "payment",
+      "source_level": "PINNED_SOURCE_SCHEMA",
+      "live_payload_capture": false,
+      "repository": "voronka",
+      "commit": "98e65d8152e0e8da52689d810bee70254e22ed64",
+      "path": "app/integrations.py",
+      "line": 211,
+      "source_url": "https://github.com/voodoo2serg/voronka/blob/98e65d8152e0e8da52689d810bee70254e22ed64/app/integrations.py#L211",
+      "source_file_sha256": "050c9395266bfc58d5c7a2d825c1431d6a3a051e837f8262c5fc0aad1a865af8",
+      "payload_variants": [
+        {
+          "line": 221,
+          "fields": [
+            "order_id",
+            "payment_id",
+            "access_authority",
+            "project_id",
+            "profile_id",
+            "external_id",
+            "email",
+            "name",
+            "product",
+            "paid_minor",
+            "total_minor",
+            "fully_paid",
+            "currency",
+            "source",
+            "correlation_id"
+          ],
+          "contains_dynamic_spread": true
+        }
+      ],
+      "dual_envelope_fields": [
+        "type",
+        "kind",
+        "event_id",
+        "idempotency_key"
+      ]
+    },
+    {
+      "event": "enrollment",
+      "source_level": "PINNED_SOURCE_SCHEMA",
+      "live_payload_capture": false,
+      "repository": "voronka",
+      "commit": "98e65d8152e0e8da52689d810bee70254e22ed64",
+      "path": "app/integrations.py",
+      "line": 592,
+      "source_url": "https://github.com/voodoo2serg/voronka/blob/98e65d8152e0e8da52689d810bee70254e22ed64/app/integrations.py#L592",
+      "source_file_sha256": "050c9395266bfc58d5c7a2d825c1431d6a3a051e837f8262c5fc0aad1a865af8",
+      "payload_variants": [
+        {
+          "line": 616,
+          "fields": [
+            "schema_version",
+            "action",
+            "email",
+            "voronka_profile_id",
+            "course_id",
+            "commerce_product_id",
+            "capability",
+            "grant_id",
+            "order_id",
+            "project_id",
+            "name",
+            "resource",
+            "min_paid_percent",
+            "expires_at",
+            "revision",
+            "revoke",
+            "source",
+            "correlation_id"
+          ],
+          "contains_dynamic_spread": true
+        }
+      ],
+      "dual_envelope_fields": [
+        "type",
+        "kind",
+        "event_id",
+        "idempotency_key"
+      ],
+      "conditional_fields": [
+        "keycloak_sub",
+        "club"
+      ]
+    },
+    {
+      "event": "delivery",
+      "source_level": "PINNED_SOURCE_SCHEMA",
+      "live_payload_capture": false,
+      "repository": "signal",
+      "commit": "96992c959c0c42e298bce4a9eb8262598d95470b",
+      "path": "apps/api/app/routers/mail_events.py",
+      "line": 45,
+      "source_url": "https://github.com/voodoo2serg/signal/blob/96992c959c0c42e298bce4a9eb8262598d95470b/apps/api/app/routers/mail_events.py#L45",
+      "source_file_sha256": "0288d8f37684c4a43a5b4f7f047f156bc7ef8c7830692f0025bf03b9b91e81e1",
+      "properties": {
+        "event_id": {
+          "annotation": "str",
+          "required": true
+        },
+        "status": {
+          "annotation": "str",
+          "required": true
+        },
+        "message_id": {
+          "annotation": "str | None",
+          "required": false
+        },
+        "recipient": {
+          "annotation": "str | None",
+          "required": false
+        },
+        "brand_id": {
+          "annotation": "str | None",
+          "required": false
+        },
+        "document_id": {
+          "annotation": "str | None",
+          "required": false
+        },
+        "marketing_campaign_id": {
+          "annotation": "str | None",
+          "required": false
+        },
+        "evidence": {
+          "annotation": "dict[str, Any] | None",
+          "required": false
+        }
+      }
+    }
+  ]
+}

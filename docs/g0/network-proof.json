@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "scope": "OS namespace isolation, documentation IP only, no real provider requests",
+  "interfaces": [
+    "lo"
+  ],
+  "checks": [
+    {
+      "channel": "email",
+      "blocked": true,
+      "errno": 101
+    },
+    {
+      "channel": "telegram",
+      "blocked": true,
+      "errno": 101
+    },
+    {
+      "channel": "payment",
+      "blocked": true,
+      "errno": 101
+    },
+    {
+      "channel": "lms",
+      "blocked": true,
+      "errno": 101
+    }
+  ]
+}

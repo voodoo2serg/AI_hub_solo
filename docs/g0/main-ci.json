@@ -1,0 +1,80 @@
+{
+  "AI_hub_solo": [
+    {
+      "id": 47059744408,
+      "event": "push",
+      "head_sha": "d28bd0ecfed04ece345964aeff8e50990e254805",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47059744408"
+    }
+  ],
+  "voronka": [
+    {
+      "id": 46982133915,
+      "event": "push",
+      "head_sha": "98e65d8152e0e8da52689d810bee70254e22ed64",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/voodoo2serg/voronka/actions/runs/46982133915"
+    }
+  ],
+  "signal": [
+    {
+      "id": 46982256595,
+      "event": "push",
+      "head_sha": "96992c959c0c42e298bce4a9eb8262598d95470b",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/voodoo2serg/signal/actions/runs/46982256595"
+    },
+    {
+      "id": 46982256561,
+      "event": "push",
+      "head_sha": "96992c959c0c42e298bce4a9eb8262598d95470b",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/voodoo2serg/signal/actions/runs/46982256561"
+    }
+  ],
+  "solo_pr": [
+    {
+      "id": 46982383829,
+      "event": "push",
+      "head_sha": "934c0f0c717c2d53348eddc20f50e4feee73dd70",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/voodoo2serg/solo_pr/actions/runs/46982383829"
+    }
+  ],
+  "lms_end": [
+    {
+      "id": 46982331762,
+      "event": "push",
+      "head_sha": "682151b6984a6898ef1d12ff6bfd497c510e15d5",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/voodoo2serg/lms_end/actions/runs/46982331762"
+    }
+  ],
+  "openolat-solo-pr": [
+    {
+      "id": 46633691279,
+      "event": "push",
+      "head_sha": "247c96cd57ac716e28f9efb318c04bd134287fb3",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/voodoo2serg/openolat-solo-pr/actions/runs/46633691279"
+    }
+  ],
+  "RAG_for_AI": [
+    {
+      "id": 44839204477,
+      "event": "push",
+      "head_sha": "b31feb646d291eaee08e413ce9129c1008d62cba",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/voodoo2serg/RAG_for_AI/actions/runs/44839204477"
+    }
+  ]
+}
