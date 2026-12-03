@@ -4,12 +4,13 @@ import re
 import time
 
 from fastapi import HTTPException
+from sqlalchemy import insert, select, update
+
 from hub.builder_spec import simulate, validate
 from hub.control import digest, lock, need, table
 from hub.db import jobs, messages, uid
 from hub.native_builder import NativeBuilder
 from hub.policy import clean
-from sqlalchemy import insert, select, update
 
 TERMINAL = {"SAVED", "CANCELLED", "COMPENSATED"}
 
