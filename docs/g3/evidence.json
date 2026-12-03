@@ -4,25 +4,50 @@
   "full_g3_gate": "IN_PROGRESS",
   "AIH_072_slice": "PASS",
   "offline_result": "docs/g3/offline-result.json",
-  "current_ci": "PENDING_FINAL_COMMIT",
-  "native_browser": {
+  "current_ci": {
+    "hub": {
+      "status": "PASS",
+      "source": "695404cf5c86cda40152c653c4aaedc01282b030",
+      "runtime_run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47194882564",
+      "plan_run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47194882613",
+      "g1_tests": 15,
+      "g2_tests": 19,
+      "g3_tests": 10,
+      "total": 44
+    },
     "signal": {
       "status": "PASS",
-      "run": "https://github.com/voodoo2serg/signal/actions/runs/47188038888",
-      "widths": [
-        1440,
-        390
-      ],
-      "model": "synthetic fixture"
+      "source": "b594aa5a5b98a92ad9eb6906950bc76e492e7ba9",
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47194987109"
     },
     "voronka": {
       "status": "PASS",
-      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47187871620",
+      "source": "f955f19ff2c127fe56cbe4ec8e46f67c49d8b45d",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47196046454"
+    }
+  },
+  "native_browser": {
+    "signal": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47194987463",
       "widths": [
         1440,
         390
       ],
-      "model": "synthetic fixture"
+      "model": "synthetic fixture",
+      "source": "b594aa5a5b98a92ad9eb6906950bc76e492e7ba9",
+      "hub_source": "695404cf5c86cda40152c653c4aaedc01282b030"
+    },
+    "voronka": {
+      "status": "PASS",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47196046385",
+      "widths": [
+        1440,
+        390
+      ],
+      "model": "synthetic fixture",
+      "source": "f955f19ff2c127fe56cbe4ec8e46f67c49d8b45d",
+      "hub_source": "695404cf5c86cda40152c653c4aaedc01282b030"
     }
   },
   "full_native_ci": {
