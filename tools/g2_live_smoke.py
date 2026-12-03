@@ -90,7 +90,12 @@ def main():
                 # Multipart body signed exactly, including fixture file bytes.
                 upload=client.build_request("POST","/v1/files",files={"file":("course.txt","Учебный курс".encode(),"text/plain")},data={"synthetic_confirmed":"true"})
                 raw=upload.read();upload.headers.update(sign_headers(key,"signal",principal,"POST","/v1/files",raw))
-                response=client.send(upload);assert response.status_code==200,response.text;fid=response.json()["id"]
+                response=client.send(upload)
+                if response.status_code!=200:
+                    detail=(root/"services.log").read_text()[-6000:]
+                    for value in [key,token,os.environ["G2_MINIO_SECRET"],os.environ["G2_MIGRATOR_URL"],os.environ["G2_RUNTIME_URL"],os.environ["G2_RAGA_DB_URL"]]:detail=detail.replace(value,"[redacted]")
+                    raise AssertionError(response.text+" "+detail)
+                fid=response.json()["id"]
                 assert response.json()["state"]=="READY"
                 body,name=request_file(client,key,principal,fid)
                 assert body=="Учебный курс".encode()

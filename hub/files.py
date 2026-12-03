@@ -83,7 +83,7 @@ class Files:
             if error.status_code!=422:raise
             state="QUARANTINED"
         with self.store.engine.begin() as db:
-            db.execute(update(table("files")).where(table("files").c.id==fid,table("files").c.state=="STAGED").values(state=state))
+            db.execute(update(table("files")).where(table("files").c.id==fid,table("files").c.state=="STAGED").values(state=state,reason=None if state=="READY" else "quarantined_file"))
             self.control.emit(db,p,"file.reconciled",fid)
         return {"id":fid,"state":state}
     def revoke(self,p,fid):
