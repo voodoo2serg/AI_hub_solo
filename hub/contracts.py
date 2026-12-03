@@ -16,6 +16,7 @@ class WorkspaceSpec(Strict):
     output_tokens: Literal[48]=48
     thresholds: list[int]=Field(default_factory=lambda:[60,75,85,95,100],min_length=5,max_length=5)
     memory: bool=True
+    default_agent_id: str | None=Field(default=None,pattern=r"^[0-9a-f-]{36}$")
     knowledge: bool=False
     enabled: bool=True
     @model_validator(mode="after")

@@ -44,7 +44,11 @@ def main():
     settings=Settings('sqlite:///'+str(private/'hub.sqlite'),str(private/'keys'),str(private/'hub-bindings'),str(private/'flags'),'sha256:'+'1'*64)
     hub=create_app(settings,FixtureProvider());hub.state.store.migrate()
     async def worker():
-        while True:await hub.state.runtime.once();await asyncio.sleep(.1)
+        while True:
+            await hub.state.workspace.knowledge.flush_one()
+            await hub.state.workspace.jobs.once()
+            await hub.state.runtime.once()
+            await asyncio.sleep(.1)
     threading.Thread(target=lambda:asyncio.run(worker()),daemon=True).start()
     threading.Thread(target=lambda:uvicorn.run(hub,host='127.0.0.1',port=8090,log_level='error',access_log=False),daemon=True).start()
     (private/'login.json').write_text(json.dumps({'email':'operator@example.test','password':password}),encoding='utf-8')

@@ -49,6 +49,7 @@ class Control:
         need(p,"hub.manage");spec=WorkspaceSpec.model_validate(data).model_dump()
         with self.store.engine.begin() as db:
             lock(db);old,_=self.config(db,p)
+            if spec.get("default_agent_id") and not db.scalar(select(table("agent_versions").c.id).where(table("agent_versions").c.id==spec["default_agent_id"],table("agent_versions").c.workspace==p.workspace)):raise HTTPException(404,"agent_not_found")
             if old["revision"]!=expected:raise HTTPException(409,"version_conflict")
             vid=uid();db.execute(insert(table("config_versions")).values(id=vid,workspace=p.workspace,revision=expected+1,actor=p.actor,spec=spec,created=time.time()))
             db.execute(update(table("workspace_heads")).where(table("workspace_heads").c.workspace==p.workspace).values(config_id=vid,epoch=table("workspace_heads").c.epoch+1))
@@ -135,7 +136,7 @@ class Control:
             self.bump(db,p);self.emit(db,p,"agent.published",vid)
         return {"id":vid,"revision":rev}
     def on_enqueue(self,db,p,jid,options):
-        self.ensure(db,p);options=options or {};agent_id=options.get("agent_id");draft=options.get("draft_id")
+        self.ensure(db,p);options=options or {};config,_=self.config(db,p);agent_id=options.get("agent_id") or config["spec"].get("default_agent_id");draft=options.get("draft_id")
         if draft:
             need(p,"hub.manage")
             row=db.execute(select(table("agent_drafts")).where(table("agent_drafts").c.id==draft,table("agent_drafts").c.workspace==p.workspace,table("agent_drafts").c.actor==p.actor)).mappings().first()

@@ -21,7 +21,7 @@ class Runtime:
         cid=uid()
         with self.store.engine.begin() as db:
             db.execute(insert(conversations).values(id=cid,workspace=p.workspace,actor=p.actor,scope=p.scope,version=0,created=time.time()))
-            self.store.log(db,'conversation.created',p,cid)
+            self.control.emit(db,p,'conversation.created',cid)
         return {'id':cid,'version':0}
     def listing(self,p):
         with self.store.engine.connect() as db:
@@ -60,7 +60,7 @@ class Runtime:
             db.execute(insert(messages).values(id=uid(),conversation_id=cid,seq=version+1,role='user',content=text,created=now))
             db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=self.settings.model,model_digest=self.settings.model_digest,profile='g2-local-synthetic-1',grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
             self.control.on_enqueue(db,p,jid,options)
-            db.execute(insert(events).values(id=uid(),job_id=jid,state='CREATED',created=now));self.store.log(db,'generation.queued',p,jid)
+            db.execute(insert(events).values(id=uid(),job_id=jid,state='CREATED',created=now));self.control.emit(db,p,'generation.queued',jid)
             return {'job_id':jid,'version':version+2,'duplicate':False}
     def cancel(self,cid,jid,p):
         with self.store.engine.begin() as db:
@@ -69,7 +69,7 @@ class Runtime:
             if not row:raise HTTPException(404,'job_not_found')
             changed=db.execute(update(jobs).where(jobs.c.id==jid,jobs.c.state.in_(PENDING)).values(state='CANCELLED',error='cancelled_by_user'))
             if changed.rowcount:
-                db.execute(insert(events).values(id=uid(),job_id=jid,state='CANCELLED',created=time.time()));self.store.log(db,'generation.cancelled',p,jid)
+                db.execute(insert(events).values(id=uid(),job_id=jid,state='CANCELLED',created=time.time()));self.control.emit(db,p,'generation.cancelled',jid)
             return {'state':'CANCELLED' if changed.rowcount else row['state']}
     async def once(self):
         if not self.settings.enabled():return False
@@ -132,7 +132,7 @@ class Runtime:
                     if not self.settings.enabled() or final['grant_until']<time.time() or (manifest and not self.context_engine.valid(job,manifest)):state='CANCELLED';error='authorization_or_feature_disabled'
                     db.execute(update(jobs).where(jobs.c.id==job['id'],jobs.c.worker==worker,jobs.c.state=='RUNNING').values(state=state,error=error,usage=json.dumps(usage),lease_until=0))
                     if state=='COMPLETED':db.execute(insert(messages).values(id=uid(),conversation_id=job['conversation_id'],seq=job['user_seq']+1,role='assistant',content=answer,created=time.time()))
-                    db.execute(insert(events).values(id=uid(),job_id=job['id'],state=state,created=time.time()));self.store.log(db,'generation.'+state.lower(),principal=SimpleNamespace(**db.execute(select(conversations.c.actor,conversations.c.workspace).where(conversations.c.id==job['conversation_id'])).mappings().one()),reference=job['id'])
+                    db.execute(insert(events).values(id=uid(),job_id=job['id'],state=state,created=time.time()));self.control.emit(db,SimpleNamespace(**db.execute(select(conversations.c.actor,conversations.c.workspace).where(conversations.c.id==job['conversation_id'])).mappings().one()),'generation.'+state.lower(),job['id'])
                 from hub.accounting import Ledger
                 Ledger(self.store).settle(db,job['id'],spent=0)
                 db.execute(update(slot).where(slot.c.id==1,slot.c.owner==worker).values(owner=None,until=0))
