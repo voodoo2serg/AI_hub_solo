@@ -60,7 +60,7 @@ def main():
         "model_quality_percent": None, "production_gate": "NOT_RUN",
         "cases": cases,
     }
-    out = ROOT / ".private/g4-evaluation.json"
+    out = ROOT / "test-results/g4-evaluation.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k != "cases"}))

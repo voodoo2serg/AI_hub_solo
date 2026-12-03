@@ -28,7 +28,7 @@ jobs:
         if: always()
         with:
           name: g4-evaluation
-          path: .private/g4-evaluation.json
+          path: test-results/g4-evaluation.json
           retention-days: 30
       - run: python -m compileall -q hub tools packages/host-bridge
       - run: node --input-type=module --check < packages/copilot-ui/copilot.js
