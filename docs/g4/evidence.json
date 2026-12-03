@@ -1,11 +1,45 @@
 {
   "date": "2026-12-04",
   "profile": "g4-pilot-preflight-1",
-  "development_delivery": "IN_PROGRESS",
+  "development_delivery": "IN_REVIEW",
+  "formal_full_g4": "IN_PROGRESS",
   "full_release_gate": "NOT_RUN",
   "live_pilot": "DEFERRED_AFTER_G5_AND_DEPLOYMENT",
   "production_deployment": "NOT_RUN",
-  "tests": "PENDING_FINAL_COMMIT",
+  "tests": {
+    "status": "PASS",
+    "source": "8f3b7ae07c04152829c231ec353335d5938997af",
+    "core": 63,
+    "postgres": 1,
+    "details": "docs/g4/test-results.json",
+    "run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47229484151"
+  },
+  "native_browser": {
+    "hub_source": "8f3b7ae07c04152829c231ec353335d5938997af",
+    "widths": [
+      1440,
+      390
+    ],
+    "signal": {
+      "source": "1006842d35dd39835a66ef9e3f1017acd227711d",
+      "run": "https://github.com/voodoo2serg/signal/actions/runs/47229553884",
+      "status": "PASS"
+    },
+    "voronka": {
+      "source": "fa4e1b6873abe302d02d5b4cfad6f71933b6aa4c",
+      "run": "https://github.com/voodoo2serg/voronka/actions/runs/47229585497",
+      "status": "PASS"
+    }
+  },
+  "native_regression_run_links": {
+    "signal": "https://github.com/voodoo2serg/signal/actions/runs/47229553840",
+    "voronka": "https://github.com/voodoo2serg/voronka/actions/runs/47229585600"
+  },
   "corpus_denominator": 100,
-  "model_quality_percent": null
+  "evaluator_passed": 19,
+  "evaluator_not_run": 81,
+  "postgres_case": "PASS separately",
+  "model_quality_percent": null,
+  "external_models": "NOT_RUN_NOT_AUTHORIZED",
+  "business_sends": 0
 }
