@@ -27,6 +27,7 @@ class Workspace:
         with self.store.engine.begin() as db:self.control.ensure(db,p)
         if op.startswith("builder."):
             b=self.builder
+            if op=="builder.list":return b.listing(p)
             if op=="builder.analyze":need(p,"builder.write");return b.analyze(data)
             if op=="builder.create":return b.create(p,data)
             if op=="builder.get":return await b.get(p,cmd.id)
