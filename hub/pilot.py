@@ -127,7 +127,7 @@ class Pilot:
             return check(service, "Signal" if service == "signal" else "CRM",
                          "PASS" if valid else "FAIL",
                          {"contract_matches": valid, "observation": "authenticated_capabilities"},
-                         None if valid else "Согласуйте версии Hub и сервиса.")
+                         None if valid else "Обновите подключённые сервисы до совместимых версий.")
         except HTTPException as error:
             category, action = CODES.get(str(error.detail),
                 ("version_or_policy_changed", "Обновите подключения и повторите проверку."))
@@ -255,7 +255,7 @@ class Pilot:
         for key, title, owner in DEFERRED:
             checks.append(check(key, title, "DEFERRED",
                 {"reason": "owner_decision_after_g5_and_deployment", "tested": False},
-                "Провести отдельно после G5 и согласованной выкладки.", owner))
+                "Проверить при запуске полного тестирования.", owner))
         statuses = Counter(x["status"] for x in checks)
         report = {"schema": 1, "profile": PROFILE, "started": now,
                   "finished": time.time(), "config_revision": config["revision"], "epoch": epoch,

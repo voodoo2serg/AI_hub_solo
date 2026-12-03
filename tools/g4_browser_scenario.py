@@ -16,7 +16,7 @@ def exercise_pilot(page, base, width, artifacts):
     assert ran.value.status == 200, ran.value.text()
     expect(page.get_by_text("Проверка завершена.", exact=True)).to_be_visible(timeout=50000)
     expect(page.get_by_role("heading", name="Есть незавершённые проверки", exact=True)).to_be_visible()
-    expect(page.get_by_text("После G5 и выкладки", exact=True)).to_have_count(7)
+    expect(page.get_by_text("Отложено", exact=True)).to_have_count(7)
     with page.expect_download() as downloaded:
         page.get_by_role("button", name="Скачать отчёт", exact=True).click()
     report = json.loads(Path(downloaded.value.path()).read_text())
