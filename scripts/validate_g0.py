@@ -38,7 +38,7 @@ def validate():
  assert network['status']=='PASS' and network['interfaces']==['lo']
  assert len(network['checks'])==4 and all(c['blocked'] for c in network['checks'])
  backlog=load('docs/backlog/tickets.json')
- assert all(t['status']=='IN_REVIEW' for t in backlog['tickets'][:5])
+ assert all(t['status']=='DONE' and 'https://github.com/voodoo2serg/AI_hub_solo/pull/74' in t['evidence']['pull_requests'] for t in backlog['tickets'][:5])
  assert all(x['status']=='NOT_RUN' for x in backlog['acceptance_results'].values())
  print(json.dumps({'status':'PASS','scope':'G0 foundation only','source_pins':len(services),'observed_operations':len(ops),'existing_contract_tests_passed':95,'future_acceptance_scenarios_NOT_RUN':100}))
 if __name__=='__main__':validate()

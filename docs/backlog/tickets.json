@@ -199,7 +199,7 @@
       "estimate": "M",
       "priority": "P0",
       "owner": "Архитектор / DevOps",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Нулевой аудит",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -218,7 +218,9 @@
       "evidence": {
         "status": "PASS",
         "manifest": "docs/g0/inventory.json",
-        "pull_requests": [],
+        "pull_requests": [
+          "https://github.com/voodoo2serg/AI_hub_solo/pull/74"
+        ],
         "reports": [
           "docs/g0/README.md",
           "docs/g0/contract-results.json",
@@ -272,7 +274,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Integration / QA",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Нулевой аудит",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -291,7 +293,9 @@
       "evidence": {
         "status": "PASS",
         "manifest": "docs/g0/inventory.json",
-        "pull_requests": [],
+        "pull_requests": [
+          "https://github.com/voodoo2serg/AI_hub_solo/pull/74"
+        ],
         "reports": [
           "docs/g0/README.md",
           "docs/g0/contract-results.json",
@@ -342,7 +346,7 @@
       "estimate": "M",
       "priority": "P0",
       "owner": "DevOps / ML",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Нулевой аудит",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -361,7 +365,9 @@
       "evidence": {
         "status": "PASS",
         "manifest": "docs/g0/inventory.json",
-        "pull_requests": [],
+        "pull_requests": [
+          "https://github.com/voodoo2serg/AI_hub_solo/pull/74"
+        ],
         "reports": [
           "docs/g0/README.md",
           "docs/g0/contract-results.json",
@@ -416,7 +422,7 @@
       "estimate": "M",
       "priority": "P0",
       "owner": "Архитектор / владелец данных",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Нулевой аудит",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -435,7 +441,9 @@
       "evidence": {
         "status": "PASS",
         "manifest": "docs/g0/inventory.json",
-        "pull_requests": [],
+        "pull_requests": [
+          "https://github.com/voodoo2serg/AI_hub_solo/pull/74"
+        ],
         "reports": [
           "docs/g0/README.md",
           "docs/g0/contract-results.json",
@@ -491,7 +499,7 @@
       "estimate": "M",
       "priority": "P0",
       "owner": "QA / DevOps",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Нулевой аудит",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -510,7 +518,9 @@
       "evidence": {
         "status": "PASS",
         "manifest": "docs/g0/inventory.json",
-        "pull_requests": [],
+        "pull_requests": [
+          "https://github.com/voodoo2serg/AI_hub_solo/pull/74"
+        ],
         "reports": [
           "docs/g0/README.md",
           "docs/g0/contract-results.json",
@@ -561,7 +571,7 @@
       "estimate": "M",
       "priority": "P0",
       "owner": "Backend / DevOps",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Ядро и надёжность",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -602,7 +612,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-006/README.md"
+      "evidence_path": "evidence/AIH-006/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-007",
@@ -638,7 +653,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Security / Backend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Ядро и надёжность",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -679,7 +694,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-007/README.md"
+      "evidence_path": "evidence/AIH-007/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-008",
@@ -707,7 +727,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Backend / DBA",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Ядро и надёжность",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -748,7 +768,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-008/README.md"
+      "evidence_path": "evidence/AIH-008/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-009",
@@ -849,7 +874,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Backend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Ядро и надёжность",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -890,7 +915,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-010/README.md"
+      "evidence_path": "evidence/AIH-010/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-011",
@@ -920,7 +950,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Backend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Ядро и надёжность",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -961,7 +991,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-011/README.md"
+      "evidence_path": "evidence/AIH-011/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-012",
@@ -1068,7 +1103,7 @@
       "estimate": "M",
       "priority": "P0",
       "owner": "Backend / DevOps",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Ядро и надёжность",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -1109,7 +1144,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-013/README.md"
+      "evidence_path": "evidence/AIH-013/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-014",
@@ -1140,7 +1180,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Backend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Модели, данные и контекст",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -1181,7 +1221,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-014/README.md"
+      "evidence_path": "evidence/AIH-014/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-015",
@@ -1210,7 +1255,7 @@
       "estimate": "M",
       "priority": "P0",
       "owner": "Backend / ML",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Модели, данные и контекст",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -1251,7 +1296,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-015/README.md"
+      "evidence_path": "evidence/AIH-015/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-016",
@@ -1282,7 +1332,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Security / Backend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Модели, данные и контекст",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -1323,7 +1373,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-016/README.md"
+      "evidence_path": "evidence/AIH-016/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-017",
@@ -1354,7 +1409,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Backend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Модели, данные и контекст",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -1395,7 +1450,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-017/README.md"
+      "evidence_path": "evidence/AIH-017/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-018",
@@ -2085,7 +2145,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Security / Backend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Знания, память и правила",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -2126,7 +2186,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-027/README.md"
+      "evidence_path": "evidence/AIH-027/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-028",
@@ -2305,7 +2370,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Integration / Frontend",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Контракты и адаптеры",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -2346,7 +2411,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-030/README.md"
+      "evidence_path": "evidence/AIH-030/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-031",
@@ -3424,7 +3494,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Frontend / UX",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Copilot и рабочие экраны",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -3465,7 +3535,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-045/README.md"
+      "evidence_path": "evidence/AIH-045/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-046",
@@ -3496,7 +3571,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Frontend / Signal / CRM",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "primary_repository": "signal",
       "stage_name": "Copilot и рабочие экраны",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -3537,7 +3612,12 @@
         }
       ],
       "milestone": "G1",
-      "evidence_path": "evidence/AIH-046/README.md"
+      "evidence_path": "evidence/AIH-046/README.md",
+      "partial_implementation": {
+        "profile": "g1-local-synthetic-1",
+        "report": "docs/g1/README.md",
+        "full_ticket_closed": false
+      }
     },
     {
       "id": "AIH-047",
@@ -4913,7 +4993,7 @@
       "estimate": "L",
       "priority": "P0",
       "owner": "Backend / Frontend",
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "primary_repository": "AI_hub_solo",
       "stage_name": "Изменения аудита v1.1",
       "release": "G0–G4 — основа и закрытый пилот",
@@ -6203,7 +6283,7 @@
       "ticket_count": 5,
       "earliest_wave": 4,
       "restriction": "Подтверждённая карта, контракты и ресурсы. Без новой рабочей нагрузки.",
-      "status": "IN_REVIEW"
+      "status": "DONE"
     },
     {
       "id": "G1",
@@ -6237,7 +6317,7 @@
       "ticket_count": 21,
       "earliest_wave": 10,
       "restriction": "Синтетические данные и локальная модель; без внешних API и бизнес-эффектов.",
-      "status": "NOT_RUN"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "G2",

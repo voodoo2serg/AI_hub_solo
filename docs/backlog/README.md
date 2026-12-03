@@ -1,6 +1,6 @@
 # Backlog v1.1
 
-72 уникальных AIH-ID. Статусы задач: IN_REVIEW: 5, TODO: 67. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
+72 уникальных AIH-ID. Статусы задач: DONE: 5, IN_PROGRESS: 14, IN_REVIEW: 1, TODO: 52. Функциональные AC остаются NOT_RUN до реализации. Приоритеты не запрещают параллельную работу; включение определяется зависимостями и gate.
 
 [План выпуска](../RELEASE_PLAN.md) · [Результат G0](../g0/README.md) · [Интерактивный индекс](index.html) · [JSON](tickets.json) · [Матрица AC](../ACCEPTANCE.md)
 
@@ -8,40 +8,40 @@
 
 Подтверждённая карта, контракты и ресурсы. Без новой рабочей нагрузки.
 
-Статус gate: IN_REVIEW.
+Статус gate: DONE.
 
 | Тикет | Задача | Приоритет | Статус | Зависимости |
 |---|---|---|---|---|
-| [AIH-001](issues/AIH-001.md) | Зафиксировать фактическую архитектуру и версии | P0 | IN_REVIEW | — |
-| [AIH-002](issues/AIH-002.md) | Проверить реальные операции и события сервисов | P0 | IN_REVIEW | [AIH-001](issues/AIH-001.md) |
-| [AIH-003](issues/AIH-003.md) | Проверить мощности и выбрать размещение | P0 | IN_REVIEW | [AIH-001](issues/AIH-001.md) |
-| [AIH-004](issues/AIH-004.md) | Утвердить границы данных, рабочие пространства и решения владельца | P0 | IN_REVIEW | [AIH-001](issues/AIH-001.md), [AIH-002](issues/AIH-002.md) |
-| [AIH-005](issues/AIH-005.md) | Подготовить тестовый контур и паспорт приёмки | P0 | IN_REVIEW | [AIH-002](issues/AIH-002.md), [AIH-004](issues/AIH-004.md) |
+| [AIH-001](issues/AIH-001.md) | Зафиксировать фактическую архитектуру и версии | P0 | DONE | — |
+| [AIH-002](issues/AIH-002.md) | Проверить реальные операции и события сервисов | P0 | DONE | [AIH-001](issues/AIH-001.md) |
+| [AIH-003](issues/AIH-003.md) | Проверить мощности и выбрать размещение | P0 | DONE | [AIH-001](issues/AIH-001.md) |
+| [AIH-004](issues/AIH-004.md) | Утвердить границы данных, рабочие пространства и решения владельца | P0 | DONE | [AIH-001](issues/AIH-001.md), [AIH-002](issues/AIH-002.md) |
+| [AIH-005](issues/AIH-005.md) | Подготовить тестовый контур и паспорт приёмки | P0 | DONE | [AIH-002](issues/AIH-002.md), [AIH-004](issues/AIH-004.md) |
 
 ## G1 — Первый живой Copilot
 
 Синтетические данные и локальная модель; без внешних API и бизнес-эффектов.
 
-Статус gate: NOT_RUN.
+Статус gate: IN_PROGRESS.
 
 | Тикет | Задача | Приоритет | Статус | Зависимости |
 |---|---|---|---|---|
-| [AIH-006](issues/AIH-006.md) | Создать модульный сервис AI Hub API и worker | P0 | TODO | [AIH-001](issues/AIH-001.md), [AIH-003](issues/AIH-003.md), [AIH-004](issues/AIH-004.md) |
-| [AIH-007](issues/AIH-007.md) | Реализовать вход и делегирование прав ассистента | P0 | TODO | [AIH-004](issues/AIH-004.md), [AIH-006](issues/AIH-006.md) |
-| [AIH-008](issues/AIH-008.md) | Создать версионируемую модель данных Hub | P0 | TODO | [AIH-004](issues/AIH-004.md), [AIH-006](issues/AIH-006.md) |
+| [AIH-006](issues/AIH-006.md) | Создать модульный сервис AI Hub API и worker | P0 | IN_PROGRESS | [AIH-001](issues/AIH-001.md), [AIH-003](issues/AIH-003.md), [AIH-004](issues/AIH-004.md) |
+| [AIH-007](issues/AIH-007.md) | Реализовать вход и делегирование прав ассистента | P0 | IN_PROGRESS | [AIH-004](issues/AIH-004.md), [AIH-006](issues/AIH-006.md) |
+| [AIH-008](issues/AIH-008.md) | Создать версионируемую модель данных Hub | P0 | IN_PROGRESS | [AIH-004](issues/AIH-004.md), [AIH-006](issues/AIH-006.md) |
 | [AIH-009](issues/AIH-009.md) | Подключить изолированное хранение вложений | P0 | TODO | [AIH-008](issues/AIH-008.md) |
-| [AIH-010](issues/AIH-010.md) | Сохранять переписку и выдавать поток статусов | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-009](issues/AIH-009.md) |
-| [AIH-011](issues/AIH-011.md) | Создать устойчивые задания и транзакционный outbox | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md) |
-| [AIH-013](issues/AIH-013.md) | Сделать независимое отключение и безопасный отказ | P0 | TODO | [AIH-006](issues/AIH-006.md), [AIH-011](issues/AIH-011.md) |
-| [AIH-014](issues/AIH-014.md) | Реализовать адаптеры моделей и безопасные подключения | P0 | TODO | [AIH-002](issues/AIH-002.md), [AIH-006](issues/AIH-006.md), [AIH-007](issues/AIH-007.md) |
-| [AIH-015](issues/AIH-015.md) | Создать актуальный каталог моделей | P0 | TODO | [AIH-003](issues/AIH-003.md), [AIH-014](issues/AIH-014.md) |
-| [AIH-016](issues/AIH-016.md) | Фильтровать контекст до отправки внешней модели | P0 | TODO | [AIH-004](issues/AIH-004.md), [AIH-007](issues/AIH-007.md), [AIH-009](issues/AIH-009.md), [AIH-014](issues/AIH-014.md) |
-| [AIH-017](issues/AIH-017.md) | Резервировать расходы без превышения бюджета | P0 | TODO | [AIH-008](issues/AIH-008.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-016](issues/AIH-016.md) |
-| [AIH-027](issues/AIH-027.md) | Исполнять обязательные правила кодом | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-016](issues/AIH-016.md) |
-| [AIH-030](issues/AIH-030.md) | Создать реестры действий и навигации по версии выпуска | P0 | TODO | [AIH-002](issues/AIH-002.md), [AIH-006](issues/AIH-006.md) |
-| [AIH-045](issues/AIH-045.md) | Создать общий Copilot UI для разных приложений | P0 | TODO | [AIH-007](issues/AIH-007.md), [AIH-010](issues/AIH-010.md), [AIH-013](issues/AIH-013.md) |
-| [AIH-046](issues/AIH-046.md) | Встроить Copilot сначала в Signal и CRM/Voronka | P0 | TODO | [AIH-030](issues/AIH-030.md), [AIH-045](issues/AIH-045.md) |
-| [AIH-064](issues/AIH-064.md) | Поставить первый локальный Copilot оператору | P0 | TODO | [AIH-005](issues/AIH-005.md), [AIH-010](issues/AIH-010.md), [AIH-013](issues/AIH-013.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-016](issues/AIH-016.md), [AIH-017](issues/AIH-017.md), [AIH-027](issues/AIH-027.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
+| [AIH-010](issues/AIH-010.md) | Сохранять переписку и выдавать поток статусов | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-009](issues/AIH-009.md) |
+| [AIH-011](issues/AIH-011.md) | Создать устойчивые задания и транзакционный outbox | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md) |
+| [AIH-013](issues/AIH-013.md) | Сделать независимое отключение и безопасный отказ | P0 | IN_PROGRESS | [AIH-006](issues/AIH-006.md), [AIH-011](issues/AIH-011.md) |
+| [AIH-014](issues/AIH-014.md) | Реализовать адаптеры моделей и безопасные подключения | P0 | IN_PROGRESS | [AIH-002](issues/AIH-002.md), [AIH-006](issues/AIH-006.md), [AIH-007](issues/AIH-007.md) |
+| [AIH-015](issues/AIH-015.md) | Создать актуальный каталог моделей | P0 | IN_PROGRESS | [AIH-003](issues/AIH-003.md), [AIH-014](issues/AIH-014.md) |
+| [AIH-016](issues/AIH-016.md) | Фильтровать контекст до отправки внешней модели | P0 | IN_PROGRESS | [AIH-004](issues/AIH-004.md), [AIH-007](issues/AIH-007.md), [AIH-009](issues/AIH-009.md), [AIH-014](issues/AIH-014.md) |
+| [AIH-017](issues/AIH-017.md) | Резервировать расходы без превышения бюджета | P0 | IN_PROGRESS | [AIH-008](issues/AIH-008.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-016](issues/AIH-016.md) |
+| [AIH-027](issues/AIH-027.md) | Исполнять обязательные правила кодом | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-008](issues/AIH-008.md), [AIH-016](issues/AIH-016.md) |
+| [AIH-030](issues/AIH-030.md) | Создать реестры действий и навигации по версии выпуска | P0 | IN_PROGRESS | [AIH-002](issues/AIH-002.md), [AIH-006](issues/AIH-006.md) |
+| [AIH-045](issues/AIH-045.md) | Создать общий Copilot UI для разных приложений | P0 | IN_PROGRESS | [AIH-007](issues/AIH-007.md), [AIH-010](issues/AIH-010.md), [AIH-013](issues/AIH-013.md) |
+| [AIH-046](issues/AIH-046.md) | Встроить Copilot сначала в Signal и CRM/Voronka | P0 | IN_PROGRESS | [AIH-030](issues/AIH-030.md), [AIH-045](issues/AIH-045.md) |
+| [AIH-064](issues/AIH-064.md) | Поставить первый локальный Copilot оператору | P0 | IN_REVIEW | [AIH-005](issues/AIH-005.md), [AIH-010](issues/AIH-010.md), [AIH-013](issues/AIH-013.md), [AIH-014](issues/AIH-014.md), [AIH-015](issues/AIH-015.md), [AIH-016](issues/AIH-016.md), [AIH-017](issues/AIH-017.md), [AIH-027](issues/AIH-027.md), [AIH-045](issues/AIH-045.md), [AIH-046](issues/AIH-046.md) |
 
 ## G2 — Интеллектуальное ядро и контроль
 
