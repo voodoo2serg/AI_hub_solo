@@ -120,8 +120,8 @@ class Pilot:
         try:
             if digest(self.builder.native.binding(p)) != binding_hash:
                 raise HTTPException(409, "plan_or_policy_changed")
-            result = await self.builder.native.call(
-                p, service, "capabilities", "preflight-" + uid(), "0" * 64, {})
+            result = await asyncio.wait_for(self.builder.native.call(
+                p, service, "capabilities", "preflight-" + uid(), "0" * 64, {}), timeout=11)
             valid = (isinstance(result, dict) and result.get("contract") == CONTRACT
                      and result.get("activate") is False and result.get("send") is False)
             return check(service, "Signal" if service == "signal" else "CRM",
@@ -133,7 +133,7 @@ class Pilot:
                 ("version_or_policy_changed", "Обновите подключения и повторите проверку."))
             return check(service, "Signal" if service == "signal" else "CRM", "BLOCKED",
                          {"category": category}, action)
-        except (ValueError, TypeError, KeyError, OSError):
+        except (ValueError, TypeError, KeyError, OSError, asyncio.TimeoutError):
             return check(service, "Signal" if service == "signal" else "CRM", "BLOCKED",
                          {"category": "invalid_configuration"}, "Проверьте подключение сервиса.")
 
@@ -234,14 +234,16 @@ class Pilot:
                 category = "not_saved"
                 if effect and binding_hash:
                     try:
-                        receipt = await self.builder.native.call(p, service, "lookup",
-                            effect["operation_key"], version["hash"], {})
+                        receipt = await asyncio.wait_for(self.builder.native.call(p, service, "lookup",
+                            effect["operation_key"], version["hash"], {}), timeout=11)
                         expected_state = "compensated" if item["state"] == "COMPENSATED" else "draft"
                         valid = (isinstance(receipt, dict) and
                                  receipt.get("operation_key") == effect["operation_key"] and
                                  receipt.get("plan_hash") == version["hash"] and
                                  receipt.get("state") == expected_state)
                         category = "native_readback" if valid else "receipt_mismatch"
+                    except asyncio.TimeoutError:
+                        category = "unavailable"
                     except HTTPException as error:
                         category = "foreign_edit_or_access" if error.status_code == 409 else "unavailable"
                 checks.append(check("object_" + service, "Черновик в " + ("CRM" if service == "voronka" else "Signal"),

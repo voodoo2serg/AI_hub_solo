@@ -1,10 +1,12 @@
 """Fixed-denominator corpus; test doubles never count as real delivery or model quality."""
 import json
 import os
+import sys
 from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 
 class Results(unittest.TextTestResult):
@@ -52,6 +54,9 @@ def main():
         "passed": sum(c["status"] == "PASS" for c in cases),
         "failed": sum(c["status"] == "FAIL" for c in cases),
         "not_run": sum(c["status"] == "NOT_RUN" for c in cases),
+        "runner_status": "PASS" if result.wasSuccessful() else "FAIL",
+        "runner_errors": len(result.errors), "runner_failures": len(result.failures),
+        "tests_run": result.testsRun,
         "model_quality_percent": None, "production_gate": "NOT_RUN",
         "cases": cases,
     }
