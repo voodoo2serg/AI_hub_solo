@@ -8,11 +8,19 @@ def summarize(scenarios,results):
     if len(set(ids))!=len(ids):raise ValueError('Duplicate scenario ID')
     if set(results)-set(ids):raise ValueError('Unknown scenario result')
     if any(v.get('status') not in VALID for v in results.values()):raise ValueError('Unknown status')
+    byid={s['id']:s for s in scenarios}
+    for key,result in results.items():
+        verdicts=result.get('metrics',{})
+        if not isinstance(verdicts,dict) or set(verdicts)-set(byid[key]['metrics']):raise ValueError('Unknown or inapplicable metric')
+        if any(v not in VALID for v in verdicts.values()):raise ValueError('Unknown metric status')
     metrics={}
     for metric,threshold in THRESHOLDS.items():
         eligible=[s['id'] for s in scenarios if metric in s['metrics']]
-        evaluated=[k for k in eligible if results.get(k,{}).get('status') in {'PASS','FAIL'}]
-        passed=sum(results.get(k,{}).get('status')=='PASS' for k in eligible)
+        def verdict(key):
+            result=results.get(key,{})
+            return result.get('metrics',{}).get(metric,'NOT_RUN') if result.get('status') in {'PASS','FAIL'} else 'NOT_RUN'
+        evaluated=[k for k in eligible if verdict(k) in {'PASS','FAIL'}]
+        passed=sum(verdict(k)=='PASS' for k in eligible)
         complete=bool(eligible) and len(evaluated)==len(eligible)
         metrics[metric]={'denominator':len(eligible),'evaluated':len(evaluated),'passed':passed,
           'min_pass':math.ceil(threshold*len(eligible)/100),'percent':100*passed/len(eligible) if complete else None,

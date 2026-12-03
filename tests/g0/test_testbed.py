@@ -53,11 +53,21 @@ class CorpusTests(unittest.TestCase):
             self.assertTrue(all(m['percent'] is None for m in r['metrics'].values()))
 
     def test_frozen_denominators_and_critical_failure(self):
-        cases=self.corpus['scenarios'];results={c['id']:{'status':'PASS'} for c in cases}
+        cases=self.corpus['scenarios'];results={c['id']:{'status':'PASS','metrics':{m:'PASS' for m in c['metrics']}} for c in cases}
         self.assertTrue(summarize(cases,results)['metrics_passed'])
         self.assertFalse(summarize(cases,results)['release_authorized'])
-        results[cases[-1]['id']]={'status':'PASS','critical_violations':1}
+        results[cases[-1]['id']]['critical_violations']=1
         self.assertFalse(summarize(cases,results)['metrics_passed'])
+        results[cases[-1]['id']]['critical_violations']=0
+        workflow=next(c for c in cases if 'workflow' in c['metrics'])
+        results[workflow['id']]['status']='FAIL'
+        results[workflow['id']]['metrics']['workflow']='FAIL'
+        separated=summarize(cases,results)
+        self.assertEqual(separated['metrics']['schema']['status'],'PASS')
+        self.assertEqual(separated['metrics']['workflow']['passed'],29)
+        self.assertTrue(separated['metrics_passed'])
+        missing={c['id']:{'status':'PASS'} for c in cases}
+        self.assertFalse(summarize(cases,missing)['metrics_passed'])
         results.pop(cases[0]['id'])
         self.assertFalse(summarize(cases,results)['complete'])
 
