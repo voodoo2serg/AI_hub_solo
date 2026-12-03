@@ -207,7 +207,6 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(HTTPException):asyncio.run(service.upload(p,b"Safe synthetic text","example.txt",True))
         with self.app.state.store.engine.connect() as db:
             self.assertEqual(db.scalar(select(table("files").c.state)),"STAGED")
-if __name__=="__main__":unittest.main()
 
 
     def test_draft_test_stops_when_elevated_rights_revoked(self):
@@ -234,3 +233,5 @@ if __name__=="__main__":unittest.main()
         row=self.op("files.list").json()["items"][0]
         self.assertIsNone(row["reason"])
         self.assertEqual(asyncio.run(files.read(p,fid))[0],b"Training material")
+
+if __name__=="__main__":unittest.main()
