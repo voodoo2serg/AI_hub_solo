@@ -16,7 +16,19 @@ def main():
     if os.getenv("G2_ISOLATED_ACCEPTANCE")!="1":raise SystemExit("Explicit isolated acceptance required")
     interfaces=[x.split(":",1)[0].strip() for x in pathlib.Path("/proc/net/dev").read_text().splitlines()[2:]]
     assert interfaces==["lo"],interfaces
+    import importlib.util
+    spec=importlib.util.spec_from_file_location("frozen_g1",pathlib.Path("tests/g2/fixtures/g1_db.py"))
+    legacy_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(legacy_module)
+    legacy=legacy_module.Store(os.environ["G2_MIGRATOR_URL"]);legacy.migrate()
+    from sqlalchemy import insert
+    old_cid=str(uuid.uuid4())
+    with legacy.engine.begin() as db:
+        db.execute(insert(legacy_module.conversations).values(id=old_cid,workspace="fixture-workspace",actor="previous-owner",scope="signal:fixture-brand",version=2,created=time.time()))
+        for seq,role,content in [(1,"user","Исходный вопрос"),(2,"assistant","Исходный ответ")]:
+            db.execute(insert(legacy_module.messages).values(id=str(uuid.uuid4()),conversation_id=old_cid,seq=seq,role=role,content=content,created=time.time()))
     migrate=Store(os.environ["G2_MIGRATOR_URL"]);migrate.migrate();migrate.migrate()
+    with migrate.engine.connect() as db:
+        assert list(db.scalars(select(messages.c.content).where(messages.c.conversation_id==old_cid).order_by(messages.c.seq)))==["Исходный вопрос","Исходный ответ"]
     runtime=Store(os.environ["G2_RUNTIME_URL"]);runtime.ready()
     from fastapi import FastAPI
     from app import models
@@ -167,7 +179,12 @@ def main():
                 except DBAPIError:immutable=True
                 else:raise AssertionError("Runtime could rewrite context")
                 with runtime.engine.connect() as db:assert db.scalar(select(func.sum(jobs.c.spent_minor)))==0
-                print(json.dumps({"status":"PASS","model_calls":3,"scope":"offline real PostgreSQL + MinIO + ClamAV + RAGA router + Ollama; synthetic fixtures only","ciphertext_verified":True,"av_signature_rejected":True,"knowledge_actual_http":True,"context_layers":["C4","C6"],"revocation_history_preserved":4,"immutable_context":immutable,"external_network_interfaces":interfaces,"paid_minor":0,"crypto_version":__import__("cryptography").__version__},ensure_ascii=False),flush=True)
+                (root/"flags").write_text('{"enabled":false}')
+                migrate.rollback_g1(str(root/"flags"));legacy.ready()
+                with legacy.engine.connect() as db:
+                    assert db.scalar(select(func.count()).select_from(legacy_module.messages))==8
+                migrate.migrate();migrate.ready();legacy.engine.dispose()
+                print(json.dumps({"status":"PASS","g1_postgresql_upgrade_and_compatibility_rollback":"PASS; original 2 messages and 6 new messages retained","model_calls":3,"scope":"offline real PostgreSQL + MinIO + ClamAV + RAGA router + Ollama; synthetic fixtures only","ciphertext_verified":True,"av_signature_rejected":True,"knowledge_actual_http":True,"context_layers":["C4","C6"],"revocation_history_preserved":4,"immutable_context":immutable,"external_network_interfaces":interfaces,"paid_minor":0,"crypto_version":__import__("cryptography").__version__},ensure_ascii=False),flush=True)
         finally:
             for process in [api,worker]:
                 if process and process.poll() is None:process.terminate();process.wait(timeout=15)

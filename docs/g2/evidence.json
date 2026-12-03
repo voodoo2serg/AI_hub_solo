@@ -29,10 +29,19 @@
     "database": "isolated PostgreSQL 16"
   },
   "hub_regressions": {
-    "status": "PENDING_CURRENT_HEAD"
+    "status": "PASS",
+    "run": "https://github.com/voodoo2serg/AI_hub_solo/actions/runs/47139908981",
+    "source": "5525bd6f784233da52785dce69546274857d7cf9",
+    "environment": "Python 3.12; locked Hub dependencies including cryptography 51.0.0",
+    "g1_tests": 15,
+    "g2_tests": 18
   },
   "offline_infrastructure": {
-    "status": "PENDING_CURRENT_HEAD"
+    "status": "PASS",
+    "report": "docs/g2/local-model-result.json",
+    "source": "5525bd6f784233da52785dce69546274857d7cf9",
+    "raga_source": "f6b521364178bf6fbdfad6c41f41b6b21dbc15a6",
+    "environment": "existing RAGA test image, cryptography 50.0.2; isolated PostgreSQL 16/MinIO/ClamAV/Ollama, loopback only"
   },
   "external_l2_l3": "NOT_RUN_NOT_AUTHORIZED",
   "interactive_keycloak": "NOT_RUN",

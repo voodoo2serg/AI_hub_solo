@@ -18,7 +18,7 @@
 
 ## Подтверждения
 
-Исходники тестов: `tests/g1`, `tests/g2`, `tools/g2_browser_scenario.py`, `tools/g2_live_smoke.py`; нативные browser tests находятся в PR Signal/CRM. [Сводка](evidence.json) отделяет выполненное от NOT_RUN. Итоговый live-результат будет добавлен после завершения проверки текущей версии.
+Исходники тестов: `tests/g1`, `tests/g2`, `tools/g2_browser_scenario.py`, `tools/g2_live_smoke.py`; нативные browser tests находятся в PR Signal/CRM. [Сводка](evidence.json) отделяет выполненное от NOT_RUN. [Реальная локальная проверка](local-model-result.json) прошла на Hub `5525bd6f784233da52785dce69546274857d7cf9` и RAGA `f6b521364178bf6fbdfad6c41f41b6b21dbc15a6`: три вызова Ollama, отдельные PostgreSQL runtime/migrator roles, настоящие MinIO/ClamAV/RAGA HTTP. Проверены ciphertext, безопасная AV-сигнатура, C4/C6 в конечном запросе, отзыв источников, сохранение четырёх исходных сообщений и запрет UPDATE immutable context. Внешний сетевой интерфейс отсутствовал, стоимость 0; временные контейнеры удалены. Минимальный запас RAM — около 3.49 GiB. Live-образ содержал cryptography 50.0.2; production lock Hub 51.0.0 отдельно проверен CI. Это разные подтверждения, не утверждение о тождестве окружений.
 
 Браузерные проверки проходят на настоящих нативных BFF и UI, на ширинах 1440/390 px; модель там синтетическая. CRM и Hub устанавливают свои production dependencies в отдельные окружения. Это не интерактивный Keycloak login и не live L3.
 

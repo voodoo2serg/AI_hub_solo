@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "model_calls": 3,
+  "scope": "offline real PostgreSQL + MinIO + ClamAV + RAGA router + Ollama; synthetic fixtures only",
+  "ciphertext_verified": true,
+  "av_signature_rejected": true,
+  "knowledge_actual_http": true,
+  "context_layers": [
+    "C4",
+    "C6"
+  ],
+  "revocation_history_preserved": 4,
+  "immutable_context": true,
+  "external_network_interfaces": [
+    "lo"
+  ],
+  "paid_minor": 0,
+  "crypto_version": "50.0.2",
+  "host_min_available_bytes": 3747565568,
+  "source_commit": "5525bd6f784233da52785dce69546274857d7cf9",
+  "raga_commit": "f6b521364178bf6fbdfad6c41f41b6b21dbc15a6",
+  "temporary_containers_removed": true,
+  "elapsed_seconds": 97.77,
+  "clamav_version": "1.1.2 existing image; upgrade required before production"
+}
