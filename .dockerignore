@@ -1,0 +1,10 @@
+.git
+.private
+.env
+**/__pycache__
+**/.pytest_cache
+node_modules
+work
+evidence
+docs
+tests

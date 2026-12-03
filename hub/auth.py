@@ -1,0 +1,41 @@
+import base64,hashlib,hmac,json,time,uuid
+from dataclasses import dataclass
+from fastapi import HTTPException,Request
+from sqlalchemy import insert
+from sqlalchemy.exc import IntegrityError
+from hub.db import nonces
+
+def packed(principal):return base64.urlsafe_b64encode(json.dumps(principal,sort_keys=True,separators=(',',':')).encode()).decode().rstrip('=')
+def signature(key,method,path,body,host,timestamp,nonce,principal):
+    text='\n'.join(['hub-bridge-v1',host,timestamp,nonce,method,path,hashlib.sha256(body).hexdigest(),principal])
+    return hmac.new(key.encode(),text.encode(),hashlib.sha256).hexdigest()
+
+def sign_headers(key,host,principal,method,path,body=b''):
+    stamp=str(int(time.time()));nonce=str(uuid.uuid4());value=packed(principal)
+    return {'x-hub-host':host,'x-hub-time':stamp,'x-hub-nonce':nonce,'x-hub-principal':value,'x-hub-signature':signature(key,method,path,body,host,stamp,nonce,value)}
+
+@dataclass(frozen=True)
+class Principal:
+    actor:str
+    workspace:str
+    scope:str
+    host:str
+
+async def authenticate(request:Request):
+    settings=request.app.state.settings;store=request.app.state.store
+    try:
+        host=request.headers['x-hub-host'];stamp=request.headers['x-hub-time'];nonce=request.headers['x-hub-nonce'];value=request.headers['x-hub-principal'];sig=request.headers['x-hub-signature']
+        if len(value)>1500 or str(uuid.UUID(nonce))!=nonce or abs(time.time()-int(stamp))>15:raise ValueError()
+        key=settings.keys()[host]
+        path=request.url.path+('?' + request.url.query if request.url.query else '')
+        expected=signature(key,request.method,path,await request.body(),host,stamp,nonce,value)
+        if not hmac.compare_digest(expected,sig):raise ValueError()
+        data=json.loads(base64.urlsafe_b64decode(value+'='*(-len(value)%4)))
+        if set(data)!={'actor','workspace','scope','audience','data_class'} or data['audience']!='solo-ai-hub' or data['data_class']!='synthetic':raise ValueError()
+        if any(not isinstance(data[k],str) or not 1<=len(data[k])<=100 for k in ['actor','workspace','scope']):raise ValueError()
+        if settings.mapping().get(host,{}).get(data['scope'])!=data['workspace']:raise ValueError()
+        p=Principal(data['actor'],data['workspace'],host+':'+data['scope'],host)
+        with store.engine.begin() as db:db.execute(insert(nonces).values(nonce=host+':'+nonce,host=host,created=time.time()))
+        return p
+    except (ValueError,KeyError,TypeError,IntegrityError,OSError):
+        raise HTTPException(401,'bridge_auth_failed') from None
