@@ -36,6 +36,6 @@ class Store:
         self.ready()
     def ready(self):
         with self.engine.connect() as db:
-            if db.scalar(select(versions.c.version))!=SCHEMA_VERSION:raise RuntimeError('Migration required')
+            if set(db.scalars(select(versions.c.version)))!={SCHEMA_VERSION}:raise RuntimeError('Migration required')
     def log(self,db,kind,principal=None,reference=None):
         db.execute(insert(audit).values(id=uid(),workspace=principal.workspace if principal else None,actor=principal.actor if principal else None,kind=kind,reference=reference,created=time.time()))

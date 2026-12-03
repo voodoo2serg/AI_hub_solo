@@ -30,7 +30,9 @@ class Settings:
         if not self.database_url.startswith(('sqlite:','postgresql+psycopg:','postgresql+psycopg2:')):raise ValueError('Unsupported database')
 
     def enabled(self):
-        try:return json.loads(pathlib.Path(self.flags_file).read_text(encoding='utf-8'))=={'enabled':True}
+        try:
+            data=json.loads(pathlib.Path(self.flags_file).read_text(encoding='utf-8'))
+            return isinstance(data,dict) and set(data)=={'enabled'} and data['enabled'] is True
         except (OSError,ValueError):return False
 
     def mapping(self):

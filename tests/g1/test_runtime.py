@@ -4,7 +4,7 @@ from sqlalchemy import select,update,insert,func
 from hub.api import create_app
 from hub.auth import sign_headers
 from hub.config import Settings
-from hub.db import jobs,messages,slot,uid
+from hub.db import jobs,messages,slot,uid,versions
 
 KEY='g1-unit-test-fixture-key-not-for-deployment-0001'
 DIGEST='sha256:'+'1'*64
@@ -64,6 +64,8 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.request('GET','/v1/conversations').status_code,503)
         self.assertEqual(self.client.get('/health/live').status_code,200)
         self.assertEqual(self.client.get('/health/ready').status_code,200)
+        (self.root/'flags').write_text('{"enabled":1}')
+        self.assertEqual(self.request('GET','/v1/conversations').status_code,503)
         (self.root/'flags').write_text('broken')
         self.assertEqual(self.request('GET','/v1/conversations').status_code,503)
     def test_stale_version_busy_and_context_bound(self):
@@ -130,5 +132,11 @@ class RuntimeTests(unittest.TestCase):
     def test_non_hex_model_digest_is_not_admitted(self):
         from dataclasses import replace
         with self.assertRaises(ValueError):replace(self.settings,model_digest='sha256:'+'z'*64).validate()
+    def test_unknown_schema_version_is_not_silently_admitted(self):
+        with self.app.state.store.engine.begin() as db:
+            db.execute(insert(versions).values(version='future_unsupported'))
+        self.assertEqual(self.client.get('/health/ready').status_code,503)
+        with self.assertRaises(RuntimeError):self.app.state.store.migrate()
 if __name__=='__main__':unittest.main()
+
 
