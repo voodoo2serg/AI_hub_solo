@@ -1,7 +1,7 @@
 import time,uuid
 from sqlalchemy import (create_engine,MetaData,Table,Column,String,Integer,Text,Float,ForeignKey,UniqueConstraint,select,insert)
 
-SCHEMA_VERSION='g1_0001'
+SCHEMA_VERSION='g2_0002'
 def uid():return str(uuid.uuid4())
 meta=MetaData()
 versions=Table('hub_schema_versions',meta,Column('version',String(40),primary_key=True))
@@ -13,6 +13,9 @@ nonces=Table('hub_bridge_nonces',meta,Column('nonce',String(80),primary_key=True
 audit=Table('hub_audit',meta,Column('id',String(36),primary_key=True),Column('workspace',String(100)),Column('actor',String(150)),Column('kind',String(80),nullable=False),Column('reference',String(100)),Column('created',Float,nullable=False))
 slot=Table('hub_runtime_slot',meta,Column('id',Integer,primary_key=True),Column('owner',String(36)),Column('until',Float,nullable=False,default=0))
 
+from hub.schema_v2 import extend
+extend(meta)
+
 class Store:
     def __init__(self,url):
         self.engine=create_engine(url,**({'connect_args':{'check_same_thread':False,'timeout':10}} if url.startswith('sqlite:') else {'pool_pre_ping':True}))
@@ -22,10 +25,16 @@ class Store:
             def sqlite_fk(dbapi,record):dbapi.execute('PRAGMA foreign_keys=ON')
     def migrate(self):
         from sqlalchemy import inspect,text
-        if inspect(self.engine).has_table(versions.name):self.ready()
+        if inspect(self.engine).has_table(versions.name):
+            with self.engine.connect() as db:
+                current=set(db.scalars(select(versions.c.version)))
+            if current not in ({'g1_0001'},{SCHEMA_VERSION}):raise RuntimeError('Unknown schema version')
         meta.create_all(self.engine)
         with self.engine.begin() as db:
             if not db.scalar(select(versions.c.version)):db.execute(insert(versions).values(version=SCHEMA_VERSION))
+            elif db.scalar(select(versions.c.version))=='g1_0001':
+                from sqlalchemy import update
+                db.execute(update(versions).where(versions.c.version=='g1_0001').values(version=SCHEMA_VERSION))
             if db.scalar(select(slot.c.id).where(slot.c.id==1)) is None:db.execute(insert(slot).values(id=1,until=0))
             if self.engine.dialect.name=='postgresql':
                 db.execute(text('GRANT USAGE ON SCHEMA public TO hub_runtime'))
@@ -33,6 +42,10 @@ class Store:
                 db.execute(text('GRANT INSERT, UPDATE ON hub_conversations, hub_jobs TO hub_runtime'))
                 db.execute(text('GRANT INSERT ON hub_messages, hub_job_events, hub_audit, hub_bridge_nonces TO hub_runtime'))
                 db.execute(text('GRANT UPDATE ON hub_runtime_slot TO hub_runtime'))
+                immutable=['config_versions','agent_versions','memory_versions','knowledge_versions','run_requests','run_contexts','step_results','summaries','connection_versions','event_receipts']
+                mutable=['workspace_heads','agent_drafts','memory_items','files','knowledge_items','outbox','job_steps','operation_keys','budgets','reservations']
+                for name in immutable:db.execute(text('GRANT INSERT ON hub_'+name+' TO hub_runtime'))
+                for name in mutable:db.execute(text('GRANT INSERT, UPDATE ON hub_'+name+' TO hub_runtime'))
         self.ready()
     def ready(self):
         with self.engine.connect() as db:

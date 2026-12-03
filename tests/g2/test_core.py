@@ -1,0 +1,158 @@
+import asyncio
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+from sqlalchemy import select, insert, update, func
+from hub.api import create_app
+from hub.auth import sign_headers
+from hub.config import Settings
+from hub.control import table, digest
+from hub.contracts import DEFAULT_AGENT
+from hub.db import messages, jobs, versions
+
+KEY="synthetic-g2-bridge-fixture-key-never-use-in-production"
+CAPS=["chat","history.export","memory.write","memory.review","knowledge.manage","hub.manage","inspect"]
+class Provider:
+    def __init__(self):self.calls=[];self.delay=0;self.answer="Учебный ответ"
+    async def chat(self,rows):
+        self.calls.append(rows);await asyncio.sleep(self.delay)
+        return self.answer,{"prompt_eval_count":50,"eval_count":5}
+class MemoryObjects:
+    def __init__(self):self.values={}
+    async def put(self,key,data):self.values[key]=data
+    async def get(self,key):return self.values[key]
+class Scanner:
+    async def scan(self,data):return None
+
+class CoreTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
+        for name,value in [("keys",{"signal":KEY}),("bindings",{"signal":{"brand":"workspace"}}),("flags",{"enabled":True}),("keyring",{"current":"fixture","keys":{"fixture":base64.b64encode(b"a"*32).decode()}})]:
+            p=self.root/name;p.write_text(json.dumps(value));p.chmod(0o600)
+        self.env=patch.dict(os.environ,{"HUB_KEYRING_FILE":str(self.root/"keyring")});self.env.start()
+        self.s=Settings("sqlite:///"+str(self.root/"db.sqlite"),str(self.root/"keys"),str(self.root/"bindings"),str(self.root/"flags"),"sha256:"+"1"*64)
+        self.provider=Provider();self.app=create_app(self.s,self.provider);self.app.state.store.migrate();self.client=TestClient(self.app)
+        self.p={"actor":"owner","workspace":"workspace","scope":"brand","audience":"solo-ai-hub","data_class":"synthetic","caps":CAPS}
+    def tearDown(self):
+        self.client.close();self.app.state.store.engine.dispose();self.env.stop();self.tmp.cleanup()
+    def req(self,method,path,body=None,p=None):
+        raw=json.dumps(body).encode() if body is not None else b""
+        return self.client.request(method,path,content=raw,headers={**sign_headers(KEY,"signal",p or self.p,method,path,raw),"content-type":"application/json"})
+    def op(self,op,data=None,id=None,rev=None,p=None):
+        return self.req("POST","/v1/workspace",{"op":op,"data":data or {},"id":id,"expected_revision":rev},p)
+    def create(self):return self.req("POST","/v1/conversations",{}).json()["id"]
+    def turn(self,cid,text="Привет",version=0,key="fixture-request-key"):
+        return self.req("POST",f"/v1/conversations/{cid}/messages",{"text":text,"version":version,"request_key":key,"synthetic_confirmed":True})
+    def history(self,cid):return self.req("GET","/v1/conversations/"+cid).json()
+    def memory(self,text="Кратко",visibility="personal",kind="preference"):
+        r=self.op("memory.propose",{"text":text,"kind":kind,"visibility":visibility,"source":{"kind":"manual"},"synthetic_confirmed":True});self.assertEqual(r.status_code,200,r.text);row=r.json()
+        row=self.op("memory.review",id=row["id"],rev=row["revision"]).json()
+        row=self.op("memory.approve",id=row["id"],rev=row["revision"]).json()
+        return row
+    def test_role_intersection_and_no_client_escalation(self):
+        ordinary={**self.p,"caps":["chat","memory.write"]}
+        self.assertEqual(self.op("status",p=ordinary).status_code,200)
+        for op in ["settings.get","trace.get","connections.status"]:
+            self.assertEqual(self.op(op,id="missing",p=ordinary).status_code,403)
+        forged={**self.p,"caps":["chat","superuser"]}
+        self.assertEqual(self.op("status",p=forged).status_code,401)
+        self.assertEqual(self.op("settings.save",{"external_enabled":True},rev=1).status_code,422)
+        self.assertEqual(self.op("settings.save",{"paid_enabled":True},rev=1).status_code,422)
+    def test_memory_candidate_approval_revoke_and_preserved_versions(self):
+        candidate=self.op("memory.propose",{"text":"Кратко","source":{"kind":"manual"},"synthetic_confirmed":True}).json()
+        cid=self.create();self.turn(cid);asyncio.run(self.app.state.runtime.once())
+        self.assertNotIn("Approved reference note",str(self.provider.calls[-1]))
+        self.assertEqual(self.op("memory.approve",id=candidate["id"],rev=1).status_code,409)
+        self.op("memory.review",id=candidate["id"],rev=1);self.op("memory.approve",id=candidate["id"],rev=2)
+        cid=self.create();self.turn(cid);asyncio.run(self.app.state.runtime.once());self.assertIn("Кратко",str(self.provider.calls[-1]))
+        self.assertEqual(self.op("memory.revoke",id=candidate["id"],rev=2).status_code,409)
+        self.op("memory.revoke",id=candidate["id"],rev=3)
+        cid=self.create();self.turn(cid);asyncio.run(self.app.state.runtime.once());self.assertNotIn("Кратко",str(self.provider.calls[-1]))
+        with self.app.state.store.engine.connect() as db:self.assertEqual(db.scalar(select(func.count()).select_from(table("memory_versions"))),4)
+    def test_private_memory_never_crosses_actor(self):
+        self.memory()
+        other={**self.p,"actor":"other"}
+        self.assertEqual(self.op("memory.list",p=other).json()["items"],[])
+        ordinary={**self.p,"caps":["chat","memory.write"]}
+        w=self.op("memory.propose",{"text":"Общее","visibility":"workspace","synthetic_confirmed":True},p=ordinary).json()
+        self.assertEqual(self.op("memory.review",id=w["id"],rev=1,p=ordinary).status_code,403)
+    def test_settings_versions_and_running_generation_revocation(self):
+        self.memory();cid=self.create();self.turn(cid);self.provider.delay=1
+        async def run():
+            work=asyncio.create_task(self.app.state.runtime.once())
+            while not self.provider.calls:await asyncio.sleep(.01)
+            item=self.op("memory.list").json()["items"][0]
+            self.op("memory.revoke",id=item["id"],rev=item["revision"])
+            await work
+        asyncio.run(run())
+        self.assertEqual(len(self.history(cid)["messages"]),1)
+        self.assertEqual(self.history(cid)["jobs"][0]["state"],"CANCELLED")
+    def test_payload_hash_tokens_and_inspector_acl(self):
+        cid=self.create();jid=self.turn(cid).json()["job_id"];asyncio.run(self.app.state.runtime.once())
+        trace=self.op("trace.get",{"include_payload":True},id=jid).json()
+        self.assertEqual(set(trace["context"]["manifest"]["layers"]),{f"C{i}" for i in range(1,8)})
+        from hub.provider import payload_bytes
+        raw=payload_bytes(self.s,self.provider.calls[-1])
+        self.assertEqual(trace["context"]["hash"],hashlib.sha256(raw).hexdigest())
+        limits=trace["context"]["manifest"]["context"]
+        self.assertLessEqual(limits["conservative_input"]+limits["reserved_output"]+limits["safety_margin"],limits["effective_window"])
+        self.assertEqual(trace["reservation"]["state"],"SETTLED")
+        self.assertEqual(self.op("trace.get",id=jid,p={**self.p,"caps":["chat"]}).status_code,403)
+    def test_agent_requires_actual_test_of_current_draft(self):
+        spec={**DEFAULT_AGENT,"name":"Автор"}
+        draft=self.op("agents.save",spec).json()
+        self.assertEqual(self.op("agents.publish",id=draft["id"],rev=1).status_code,409)
+        test=self.op("agents.test",id=draft["id"]).json();asyncio.run(self.app.state.runtime.once())
+        self.assertEqual(self.history(test["conversation_id"])["jobs"][0]["state"],"COMPLETED")
+        published=self.op("agents.publish",id=draft["id"],rev=1);self.assertEqual(published.status_code,200,published.text)
+        self.op("agents.save",{**spec,"instructions":"Пиши кратко"},id=draft["id"],rev=1)
+        self.assertEqual(self.op("agents.publish",id=draft["id"],rev=2).status_code,409)
+    def test_encrypted_secret_never_returns_or_enters_model(self):
+        secret="fixture-raga-secret-token-for-tests-only"
+        r=self.op("connections.save",{"kind":"raga","token":secret})
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertNotIn(secret,self.op("connections.status").text)
+        with self.app.state.store.engine.connect() as db:
+            row=db.execute(select(table("connection_versions"))).mappings().one()
+            self.assertNotIn(secret.encode(),row["cipher"])
+        cid=self.create();self.turn(cid);asyncio.run(self.app.state.runtime.once())
+        self.assertNotIn(secret,str(self.provider.calls))
+    def test_private_encrypted_files_and_reconciliation(self):
+        from hub.auth import Principal
+        p=Principal("owner","workspace","signal:brand","signal",tuple(CAPS))
+        service=self.app.state.workspace.files;objects=MemoryObjects();service.backend=objects;service.scanner=Scanner()
+        row=asyncio.run(service.upload(p,"Учебный документ".encode(),"guide.txt",True))
+        self.assertEqual(row["state"],"READY")
+        self.assertNotIn("Учебный документ".encode(),next(iter(objects.values.values())))
+        data,name=asyncio.run(service.read(p,row["id"]));self.assertEqual(data,"Учебный документ".encode())
+        with self.assertRaises(HTTPException):asyncio.run(service.read(Principal("other","foreign","signal:foreign","signal",tuple(CAPS)),row["id"]))
+        bad=asyncio.run(service.upload(p,b"<script>bad</script>","unsafe.html",True));self.assertEqual(bad["state"],"QUARANTINED")
+    def test_readonly_dag_uses_one_runtime_and_outbox(self):
+        cid=self.create();body={"conversation_id":cid,"operation_key":"workflow-fixture-key","steps":[{"key":"hello","operation":"agent.invoke","input":{"text":"Привет"},"depends_on":[]}]}
+        result=self.op("jobs.create",body);self.assertEqual(result.status_code,200,result.text);jid=result.json()["id"]
+        self.assertTrue(self.op("jobs.create",body).json()["duplicate"])
+        state="CREATED"
+        for _ in range(4):
+            result=self.op("jobs.advance",{"expected_state":state},id=jid);self.assertEqual(result.status_code,200,result.text);state=result.json()["state"]
+        self.assertEqual(state,"RUNNING")
+        engine=self.app.state.workspace.jobs
+        asyncio.run(engine.once());asyncio.run(self.app.state.runtime.once());asyncio.run(engine.once());asyncio.run(engine.once())
+        state=self.op("jobs.list").json()["items"][0]["state"]
+        self.assertEqual(state,"COMPLETED");self.assertEqual(len(self.provider.calls),1)
+        with self.app.state.store.engine.connect() as db:self.assertGreater(db.scalar(select(func.count()).select_from(table("outbox"))),0)
+    def test_forbidden_operation_and_history_export_scope(self):
+        cid=self.create()
+        bad=self.op("jobs.create",{"conversation_id":cid,"operation_key":"bad-operation-key","steps":[{"key":"payment","operation":"payment.send","input":{"text":"x"},"depends_on":[]}]})
+        self.assertEqual(bad.status_code,422)
+        self.turn(cid);asyncio.run(self.app.state.runtime.once())
+        self.assertEqual(len(self.op("history.export",{"conversation_id":cid}).json()["items"]),2)
+        self.assertEqual(self.op("history.export",{"conversation_id":cid},p={**self.p,"actor":"other"}).status_code,404)
+if __name__=="__main__":unittest.main()

@@ -2,7 +2,10 @@ import json,uuid
 from fastapi import FastAPI,Depends,HTTPException,Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse,StreamingResponse
-from pydantic import BaseModel,ConfigDict,Field,StrictBool
+from pydantic import BaseModel,ConfigDict,Field,StrictBool,ValidationError
+from fastapi import UploadFile,File,Form
+from fastapi.responses import Response
+from hub.workspace import Workspace
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from hub.auth import authenticate
@@ -17,18 +20,20 @@ class Turn(BaseModel):
     request_key:str=Field(min_length=8,max_length=100,pattern=r'^[A-Za-z0-9_-]+$')
     version:int=Field(ge=0,strict=True)
     synthetic_confirmed:StrictBool
+    agent_id:uuid.UUID|None=None
+    page:dict=Field(default_factory=dict)
 
 def create_app(settings=None,provider=None):
     s=settings or Settings.environment();s.validate();store=Store(s.database_url)
     app=FastAPI(title='Соло-PR AI Hub',version='0.1.0',docs_url=None,redoc_url=None)
-    app.state.settings=s;app.state.store=store;app.state.runtime=Runtime(store,s,provider or Ollama(s))
+    app.state.settings=s;app.state.store=store;app.state.runtime=Runtime(store,s,provider or Ollama(s));app.state.workspace=Workspace(app.state.runtime)
     def failure(status,code,correlation):return JSONResponse(status_code=status,content={'code':code,'message':'Запрос не выполнен. Проверьте ввод или попробуйте позже.','correlation_id':correlation,'retryable':status in {429,503}})
     @app.middleware('http')
     async def bounded(request,call_next):
         request.state.correlation=str(uuid.uuid4());body=bytearray()
         async for part in request.stream():
             body.extend(part)
-            if len(body)>8192:return failure(413,'request_too_large',request.state.correlation)
+            if len(body)>(2*1024*1024+16384 if request.url.path=='/v1/files' else 8192):return failure(413,'request_too_large',request.state.correlation)
         request._body=bytes(body)
         if request.url.path.startswith('/v1') and not s.enabled():return failure(503,'hub_disabled',request.state.correlation)
         response=await call_next(request)
@@ -38,6 +43,8 @@ def create_app(settings=None,provider=None):
     async def expected(request,error):return failure(error.status_code,str(error.detail),request.state.correlation)
     @app.exception_handler(RequestValidationError)
     async def invalid(request,error):return failure(422,'invalid_request',request.state.correlation)
+    @app.exception_handler(ValidationError)
+    async def invalid_contract(request,error):return failure(422,'invalid_request',request.state.correlation)
     @app.exception_handler(IntegrityError)
     async def conflict(request,error):return failure(409,'concurrent_change',request.state.correlation)
     @app.exception_handler(Exception)
@@ -56,11 +63,24 @@ def create_app(settings=None,provider=None):
     @app.get('/v1/conversations/{cid}')
     def history(cid:uuid.UUID,after:int=0,p=Depends(authenticate)):
         if after<0:raise HTTPException(422,'invalid_cursor')
-        return app.state.runtime.history(str(cid),p,after)
+        @app.post('/v1/workspace')
+    async def workspace(request:Request,p=Depends(authenticate)):
+        try:body=json.loads(await request.body())
+        except ValueError:raise HTTPException(422,'invalid_request') from None
+        return await app.state.workspace.execute(p,body)
+    @app.post('/v1/files')
+    async def upload(file:UploadFile=File(...),synthetic_confirmed:bool=Form(...),p=Depends(authenticate)):
+        return await app.state.workspace.files.upload(p,await file.read(2*1024*1024+1),file.filename,synthetic_confirmed)
+    @app.get('/v1/files/{fid}')
+    async def download(fid:uuid.UUID,p=Depends(authenticate)):
+        data,name=await app.state.workspace.files.read(p,str(fid))
+        from urllib.parse import quote
+        return Response(data,media_type='application/octet-stream',headers={'Content-Disposition':"attachment; filename*=UTF-8''"+quote(name),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+    return app.state.runtime.history(str(cid),p,after)
     @app.post('/v1/conversations/{cid}/messages')
     def message(cid:uuid.UUID,body:Turn,p=Depends(authenticate)):
         if not body.synthetic_confirmed:raise HTTPException(422,'synthetic_confirmation_required')
-        return app.state.runtime.enqueue(str(cid),p,body.text,body.request_key,body.version)
+        return app.state.runtime.enqueue(str(cid),p,body.text,body.request_key,body.version,{'agent_id':str(body.agent_id) if body.agent_id else None,'page':body.page})
     @app.post('/v1/conversations/{cid}/jobs/{jid}/cancel')
     def cancel(cid:uuid.UUID,jid:uuid.UUID,p=Depends(authenticate)):return app.state.runtime.cancel(str(cid),str(jid),p)
     @app.get('/v1/conversations/{cid}/events')
