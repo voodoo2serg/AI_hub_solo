@@ -58,6 +58,8 @@ class OpenRouterTests(unittest.TestCase):
                 with self.assertRaises(CostUnverified):asyncio.run(OpenRouter(self.remote).chat([{'role':'user','content':'Привет'}]))
     def test_external_route_requires_current_model_and_explicit_confirmation(self):
         self.remote_spec();cid=self.create()
+        automation=self.op('jobs.create',{'conversation_id':cid,'operation_key':'remote-workflow-1','steps':[{'key':'reply','operation':'agent.invoke','input':{'text':'Привет'},'depends_on':[]}]})
+        self.assertEqual(automation.status_code,422)
         turn={'text':'Привет','version':0,'request_key':'remote-test-1','synthetic_confirmed':True}
         path='/v1/conversations/'+cid+'/messages'
         self.assertEqual(self.req('POST',path,turn).status_code,422)
