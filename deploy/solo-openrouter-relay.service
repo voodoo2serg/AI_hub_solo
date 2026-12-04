@@ -1,0 +1,31 @@
+[Unit]
+Description=Solo-PR private OpenRouter relay
+After=network-online.target tailscaled.service
+Wants=network-online.target
+Requires=tailscaled.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=/etc/solo-openrouter/relay.env
+LoadCredential=openrouter_key_hash:/etc/solo-openrouter/key.sha256
+ExecStart=/usr/bin/python3 -B /opt/solo-openrouter/openrouter_us_gateway.py
+Restart=on-failure
+RestartSec=3
+MemoryMax=128M
+TasksMax=32
+CPUQuota=30%
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

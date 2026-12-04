@@ -177,7 +177,8 @@ class Pilot:
         checks.append(check("database", "База Hub", "PASS",
                             {"schema": "g4_0004", "observation": "schema_read"}))
         spec = config["spec"]
-        policy_ok = ((spec.get("local_only") is True and spec.get("external_enabled") is False or spec.get("fixed_model")=="google/gemma-4-31b-it:free" and spec.get("external_enabled") is True and spec.get("mode")=="free-only" and spec.get("local_only") is False) and spec.get("paid_enabled") is False
+        from hub.openrouter import MODELS
+        policy_ok = ((spec.get("local_only") is True and spec.get("external_enabled") is False or spec.get("fixed_model") in MODELS and spec.get("external_enabled") is True and spec.get("mode")=="free-only" and spec.get("local_only") is False) and spec.get("paid_enabled") is False
                      and spec.get("budget_minor") == 0)
         checks.append(check("policy", "Разрешённые модели без платных вызовов",
                             "PASS" if policy_ok else "FAIL",
