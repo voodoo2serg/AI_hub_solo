@@ -49,7 +49,7 @@ class Store:
                 db.execute(text('GRANT INSERT ON hub_messages, hub_job_events, hub_audit, hub_bridge_nonces TO hub_runtime'))
                 db.execute(text('GRANT UPDATE ON hub_runtime_slot TO hub_runtime'))
                 immutable=['config_versions','agent_versions','memory_versions','knowledge_versions','run_requests','run_contexts','step_results','summaries','connection_versions','event_receipts','builder_versions','builder_decisions','pilot_reports','authoring_requests']
-                mutable=['workspace_heads','agent_drafts','memory_items','files','knowledge_items','outbox','job_steps','operation_keys','budgets','reservations','builder_items','builder_effects','pilot_slots']
+                mutable=['workspace_heads','agent_drafts','memory_items','files','knowledge_items','outbox','job_steps','operation_keys','budgets','reservations','builder_items','builder_effects','pilot_slots','worker_health']
                 for name in immutable:db.execute(text('GRANT INSERT ON hub_'+name+' TO hub_runtime'))
                 for name in mutable:db.execute(text('GRANT INSERT, UPDATE ON hub_'+name+' TO hub_runtime'))
         self.ready()

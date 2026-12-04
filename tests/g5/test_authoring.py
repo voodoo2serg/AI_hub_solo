@@ -106,3 +106,15 @@ class AuthoringTests(unittest.TestCase):
             r=self.op(op,id=pub['id']);self.assertEqual(r.status_code,200,r.text)
             self.assertTrue(r.json()['test_required']);self.assertFalse(r.json()['published'])
         self.assertEqual(len(self.op('agents.list').json()['published']),1)
+
+    def test_restore_requires_test_then_publishes_new_version(self):
+        pub=self.op('agents.list').json()['published'][0]
+        draft=self.op('agents.restore',id=pub['id']).json()
+        test=self.op('agents.test',{'text':'Привет'},id=draft['id'])
+        self.assertEqual(test.status_code,200,test.text)
+        asyncio.run(self.app.state.runtime.once())
+        published=self.op('agents.publish',id=draft['id'],rev=1)
+        self.assertEqual(published.status_code,200,published.text)
+        self.assertEqual(published.json()['revision'],2)
+        rows=self.op('agents.list').json()['published']
+        self.assertEqual(len(rows),2);self.assertTrue(any(x['id']==pub['id'] for x in rows))

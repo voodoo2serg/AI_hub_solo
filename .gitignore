@@ -7,3 +7,6 @@ __pycache__/
 *.key
 .private/
 artifacts/private/
+
+.recovery/
+test-results/

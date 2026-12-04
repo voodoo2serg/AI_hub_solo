@@ -34,14 +34,18 @@ jobs:
       - run: python -m compileall -q hub tools packages/host-bridge
       - run: node --input-type=module --check < packages/copilot-ui/copilot.js
       - run: node --input-type=module --check < packages/control-ui/control.js
-      - run: python scripts/prepare_g3.py
+      - run: node --input-type=module --check < packages/writer-ui/writer.js
+      - run: python scripts/prepare_g5.py
       - name: Validate isolated deployment configuration
         env:
           HUB_MODEL_DIGEST: sha256:1111111111111111111111111111111111111111111111111111111111111111
           HUB_OLLAMA_IMAGE: ollama/ollama:fixture
           HUB_MODELS_DIRECTORY: /tmp/fixture-models
         run: docker compose --profile g1 config --quiet
-      - run: docker build -t solo-ai-hub:g1 .
+      - name: Build pinned-source image
+        env:
+          HUB_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: docker build --build-arg HUB_BUILD_SHA="$HUB_SOURCE_SHA" -t solo-ai-hub:g5 .
 
   g4-postgres:
     runs-on: ubuntu-latest
@@ -69,3 +73,8 @@ jobs:
           G4_PG_ADMIN_URL: postgresql+psycopg://postgres:synthetic-ci-admin@127.0.0.1:5432/hub_g4_ci
           G4_PG_RUNTIME_URL: postgresql+psycopg://hub_runtime:synthetic-ci-only@127.0.0.1:5432/hub_g4_ci
         run: python -B -m unittest discover -s tests/g4 -p test_postgres.py -v
+      - name: Encrypted pg_dump/pg_restore acceptance
+        env:
+          G5_PG_RESTORE_TEST: '1'
+          G5_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: python -B -m unittest discover -s tests/g5 -p test_postgres_restore.py -v

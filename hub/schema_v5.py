@@ -4,6 +4,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 
 def extend(meta):
+    Table('hub_worker_health',meta,
+          C('id',S(40),primary_key=True),C('seen',F,nullable=False),
+          C('state',S(30),nullable=False))
     Table('hub_authoring_requests', meta,
           C('job_id', FK('hub_jobs.id'), primary_key=True),
           C('workspace', S(100), nullable=False, index=True),
