@@ -46,7 +46,7 @@ class Workspace:
             if op=="builder.cancel":return b.cancel(p,cmd.id)
         if op=="status":
             with self.store.engine.begin() as db:current,_=self.control.config(db,p)
-            return {"capabilities":list(p.caps),"profile":"local-synthetic-1","model":current["spec"]["fixed_model"],"external_enabled":False,"paid_enabled":False,"retention":"until_deletion_request"}
+            return {"capabilities":list(p.caps),"profile":"synthetic-free-1" if current["spec"]["external_enabled"] else "local-synthetic-1","model":current["spec"]["fixed_model"],"external_enabled":current["spec"]["external_enabled"],"paid_enabled":False,"retention":"until_deletion_request"}
         if op=="settings.get":
             need(p,"hub.manage")
             with self.store.engine.begin() as db:row,epoch=self.control.config(db,p)
@@ -54,7 +54,7 @@ class Workspace:
         if op=="settings.save":return self.control.settings_save(p,data,cmd.expected_revision)
         if op=="models.list":
             need(p,"hub.manage");s=self.runtime.settings
-            return {"items":[{"name":name,"digest":pin,"context":s.context_tokens,"output":s.output_tokens,"price_minor":0,"currency":"RUB","admission":"local-cpu-short-profile","external":False,"enabled":True} for name,pin in sorted(s.admitted_models().items())],"sync":"operator_admission_manifest","unknown_prices_blocked":True}
+            return {"items":[{"name":name,"digest":pin,"context":s.context_tokens,"output":s.output_tokens,"price_minor":0,"currency":"RUB","admission":"openrouter-free-text" if name.startswith("google/") else "local-cpu-short-profile","external":name.startswith("google/"),"enabled":True} for name,pin in sorted(s.admitted_models().items())],"sync":"operator_admission_manifest","unknown_prices_blocked":True}
         if op=="agents.list":
             with self.store.engine.connect() as db:
                 published=[dict(x) for x in db.execute(select(table("agent_versions")).where(table("agent_versions").c.workspace==p.workspace).order_by(table("agent_versions").c.created.desc())).mappings()]

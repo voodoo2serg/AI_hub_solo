@@ -62,12 +62,14 @@ class Runtime:
             if recent>=10 or pending>=5:raise HTTPException(429,'capacity_limit')
             # Reject an oversized mandatory current turn before writing any message.
             route=self.control.route(db,p,options)
+            if (options or {}).get('expected_model') not in {None,route.model}:raise HTTPException(409,'model_selection_changed')
+            if route.external and ((options or {}).get('expected_model')!=route.model or (options or {}).get('external_confirmed') is not True):raise HTTPException(422,'external_confirmation_required')
             context([{'role':'user','content':text}],route)
             changed=db.execute(update(conversations).where(conversations.c.id==cid,conversations.c.version==version).values(version=version+2))
             if changed.rowcount!=1:raise HTTPException(409,'version_conflict')
             jid=uid();now=time.time()
             db.execute(insert(messages).values(id=uid(),conversation_id=cid,seq=version+1,role='user',content=text,created=now))
-            db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=route.model,model_digest=route.model_digest,profile='g2-local-synthetic-1',grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
+            db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=route.model,model_digest=route.model_digest,profile='g2-free-synthetic-1' if route.external else 'g2-local-synthetic-1',grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
             self.control.on_enqueue(db,p,jid,options)
             db.execute(insert(events).values(id=uid(),job_id=jid,state='CREATED',created=now));self.control.emit(db,p,'generation.queued',jid)
             return {'job_id':jid,'version':version+2,'duplicate':False}
@@ -99,8 +101,11 @@ class Runtime:
             if not job:return False
             try:route=self.settings.for_model(job['model'])
             except (OSError,ValueError,TypeError):route=None
-            if route is None or job['model_digest']!=route.model_digest or job['profile'] not in {'g1-local-synthetic-1','g2-local-synthetic-1'}:
+            if route is None or job['model_digest']!=route.model_digest or job['profile'] not in {'g1-local-synthetic-1','g2-local-synthetic-1','g2-free-synthetic-1'}:
                 db.execute(update(jobs).where(jobs.c.id==job['id'],jobs.c.state=='CREATED').values(state='FAILED',error='profile_changed'))
+                db.execute(insert(events).values(id=uid(),job_id=job['id'],state='FAILED',created=now));return True
+            if route.external and db.scalar(select(jobs.c.id).where(jobs.c.error=='provider_cost_unverified').limit(1)):
+                db.execute(update(jobs).where(jobs.c.id==job['id']).values(state='FAILED',error='external_cost_check_required'))
                 db.execute(insert(events).values(id=uid(),job_id=job['id'],state='FAILED',created=now));return True
             if job['grant_until']<now:
                 db.execute(update(jobs).where(jobs.c.id==job['id'],jobs.c.state=='CREATED').values(state='FAILED',error='authorization_expired'))
@@ -132,7 +137,11 @@ class Runtime:
             # Do not publish a result when the worker is shutting down.
             error='worker_interrupted';state='FAILED'
         except HTTPException as failure:error='output_filtered' if failure.detail=='synthetic_text_only' else str(failure.detail)[:80]
-        except Exception:error='provider_unavailable'
+        except Exception as failure:
+            from hub.openrouter import CostUnverified
+            if isinstance(failure,CostUnverified):
+                error='provider_cost_unverified';usage={'provider':'openrouter','cost_state':'UNKNOWN','provider_reported_cost_usd':failure.cost}
+            else:error='provider_unavailable'
         finally:
             if task and not task.done():
                 task.cancel()
@@ -147,6 +156,6 @@ class Runtime:
                     if state=='COMPLETED':db.execute(insert(messages).values(id=uid(),conversation_id=job['conversation_id'],seq=job['user_seq']+1,role='assistant',content=answer,created=time.time()))
                     db.execute(insert(events).values(id=uid(),job_id=job['id'],state=state,created=time.time()));self.control.emit(db,SimpleNamespace(**db.execute(select(conversations.c.actor,conversations.c.workspace).where(conversations.c.id==job['conversation_id'])).mappings().one()),'generation.'+state.lower(),job['id'])
                 from hub.accounting import Ledger
-                Ledger(self.store).settle(db,job['id'],spent=0)
+                Ledger(self.store).settle(db,job['id'],spent=0,unknown=error=='provider_cost_unverified')
                 db.execute(update(slot).where(slot.c.id==1,slot.c.owner==worker).values(owner=None,until=0))
         return True

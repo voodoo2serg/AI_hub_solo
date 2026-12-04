@@ -19,6 +19,8 @@ class Turn(BaseModel):
     text:str=Field(min_length=1,max_length=500)
     request_key:str=Field(min_length=8,max_length=100,pattern=r'^[A-Za-z0-9_-]+$')
     version:int=Field(ge=0,strict=True)
+    expected_model:str|None=Field(default=None,max_length=100)
+    external_confirmed:StrictBool=False
     synthetic_confirmed:StrictBool
     agent_id:uuid.UUID|None=None
     page:dict=Field(default_factory=dict)
@@ -67,7 +69,7 @@ def create_app(settings=None,provider=None):
     @app.post('/v1/conversations/{cid}/messages')
     def message(cid:uuid.UUID,body:Turn,p=Depends(authenticate)):
         if not body.synthetic_confirmed:raise HTTPException(422,'synthetic_confirmation_required')
-        return app.state.runtime.enqueue(str(cid),p,body.text,body.request_key,body.version,{'agent_id':str(body.agent_id) if body.agent_id else None,'page':body.page})
+        return app.state.runtime.enqueue(str(cid),p,body.text,body.request_key,body.version,{'agent_id':str(body.agent_id) if body.agent_id else None,'page':body.page,'expected_model':body.expected_model,'external_confirmed':body.external_confirmed})
     @app.post('/v1/conversations/{cid}/jobs/{jid}/cancel')
     def cancel(cid:uuid.UUID,jid:uuid.UUID,p=Depends(authenticate)):return app.state.runtime.cancel(str(cid),str(jid),p)
     @app.get('/v1/conversations/{cid}/events')

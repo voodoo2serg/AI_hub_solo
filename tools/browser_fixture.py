@@ -46,6 +46,11 @@ def main():
         catalog=private/"local-models.json"
         catalog.write_text(json.dumps({"llama3.2:1b":"sha256:"+"1"*64,"llama3.2:3b":"sha256:"+"2"*64}))
         os.environ["HUB_MODEL_CATALOG_FILE"]=str(catalog)
+    if os.getenv("G1_FIXTURE_OPENROUTER")=="1":
+        (private/"or-key").write_text("sk-or-v1-"+"fixture"*10)
+        (private/"or-flags").write_text(json.dumps({"enabled":True}))
+        os.environ["HUB_OPENROUTER_KEY_FILE"]=str(private/"or-key")
+        os.environ["HUB_OPENROUTER_FLAGS_FILE"]=str(private/"or-flags")
     hub=create_app(settings,FixtureProvider());hub.state.store.migrate()
     async def worker():
         while True:

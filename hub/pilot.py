@@ -177,9 +177,9 @@ class Pilot:
         checks.append(check("database", "База Hub", "PASS",
                             {"schema": "g4_0004", "observation": "schema_read"}))
         spec = config["spec"]
-        policy_ok = (spec.get("local_only") is True and spec.get("paid_enabled") is False
-                     and spec.get("external_enabled") is False and spec.get("budget_minor") == 0)
-        checks.append(check("policy", "Режим без внешних моделей и платных вызовов",
+        policy_ok = ((spec.get("local_only") is True and spec.get("external_enabled") is False or spec.get("fixed_model")=="google/gemma-4-31b-it:free" and spec.get("external_enabled") is True and spec.get("mode")=="free-only" and spec.get("local_only") is False) and spec.get("paid_enabled") is False
+                     and spec.get("budget_minor") == 0)
+        checks.append(check("policy", "Разрешённые модели без платных вызовов",
                             "PASS" if policy_ok else "FAIL",
                             {"local_only": policy_ok}, None if policy_ok else "Остановите пилот. Проверьте настройки."))
         checks.append(check("workspace", "Помощник включён для проекта",
@@ -187,8 +187,12 @@ class Pilot:
                             {"enabled": spec.get("enabled") is True},
                             None if spec.get("enabled") is True else "Включите помощника в настройках проекта."))
         try:
-            admitted = await asyncio.wait_for(self.model_probe(self.runtime.settings.for_model(spec['fixed_model'])), timeout=5)
-            checks.append(check("model", "Локальная модель",
+            route=self.runtime.settings.for_model(spec['fixed_model'])
+            if route.external:
+                from hub.openrouter import check as probe
+            else:probe=self.model_probe
+            admitted = await asyncio.wait_for(probe(route), timeout=5)
+            checks.append(check("model", "Выбранная модель",
                                 "PASS" if admitted is True else "FAIL",
                                 {"digest_matches": admitted is True, "generation_tested": False},
                                 None if admitted is True else "Проверьте установленную версию модели."))
@@ -264,7 +268,7 @@ class Pilot:
                   "release_gate": "NOT_RUN", "release_authorized": False,
                   "counts": dict(statuses), "checks": checks,
                   "limits": {"model_generation_tested": False, "business_sends": 0,
-                             "external_models": False, "retention": "until_deletion_request",
+                             "external_models": spec.get("external_enabled") is True, "retention": "until_deletion_request",
                              "live_pilot": "deferred_after_g5_and_deployment"}}
         rid = uid()
         with self.store.engine.begin() as db:
