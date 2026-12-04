@@ -1,0 +1,20 @@
+# Optional; layer after openrouter.override.yaml only after operator approval.
+# No key or cloud activation is included in this file.
+services:
+  hub-api:
+    environment:
+      HUB_OPENROUTER_DATA_POLICY_FILE: /run/secrets/openrouter_data_policy
+    volumes:
+      - ./.private/openrouter-data-policy.json:/run/secrets/openrouter_data_policy:ro
+  worker:
+    environment:
+      HUB_OPENROUTER_DATA_POLICY_FILE: /run/secrets/openrouter_data_policy
+    volumes:
+      - ./.private/openrouter-data-policy.json:/run/secrets/openrouter_data_policy:ro
+  openrouter-egress:
+    environment:
+      HUB_OPENROUTER_DATA_POLICY_FILE: /run/secrets/openrouter_data_policy
+      HUB_OPENROUTER_UPSTREAM_FILE: /run/secrets/openrouter_private_upstream
+    volumes:
+      - ./.private/openrouter-data-policy.json:/run/secrets/openrouter_data_policy:ro
+      - ./.private/openrouter-private-upstream.json:/run/secrets/openrouter_private_upstream:ro

@@ -54,7 +54,8 @@ class Workspace:
         if op=="settings.save":return self.control.settings_save(p,data,cmd.expected_revision)
         if op=="models.list":
             need(p,"hub.manage");s=self.runtime.settings
-            return {"items":[{"name":name,"digest":pin,"context":s.context_tokens,"output":s.output_tokens,"price_minor":0,"currency":"RUB","admission":"openrouter-free-text" if name.startswith("google/") else "local-cpu-short-profile","external":name.startswith("google/"),"enabled":True} for name,pin in sorted(s.admitted_models().items())],"sync":"operator_admission_manifest","unknown_prices_blocked":True}
+            from hub.openrouter import MODELS
+            return {"items":[{"name":name,"digest":pin,"context":s.context_tokens,"output":s.output_tokens,"price_minor":0,"currency":"RUB","admission":"openrouter-free-text" if name in MODELS else "local-cpu-short-profile","external":name in MODELS,"enabled":True} for name,pin in sorted(s.admitted_models().items())],"sync":"operator_admission_manifest","unknown_prices_blocked":True}
         if op=="agents.list":
             with self.store.engine.connect() as db:
                 published=[dict(x) for x in db.execute(select(table("agent_versions")).where(table("agent_versions").c.workspace==p.workspace).order_by(table("agent_versions").c.created.desc())).mappings()]

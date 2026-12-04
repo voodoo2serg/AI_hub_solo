@@ -1,5 +1,5 @@
 """Optional internal egress service: two fixed OpenRouter routes, no public port."""
-import json,os,re
+import ipaddress,json,os,re
 from pathlib import Path
 from types import SimpleNamespace
 import httpx
@@ -7,6 +7,18 @@ from fastapi import FastAPI,Request
 from fastapi.responses import JSONResponse
 from hub.openrouter import bounded,wire
 from hub.policy import clean
+from urllib.parse import urlsplit
+
+def upstream():
+    file=os.getenv('HUB_OPENROUTER_UPSTREAM_FILE')
+    if not file:return 'https://openrouter.ai/api/v1'
+    value=json.loads(Path(file).read_text())
+    if not isinstance(value,dict) or set(value)!={'base_url','tailnet_peer'}:raise ValueError('invalid_private_upstream')
+    u=urlsplit(value['base_url'])
+    address=ipaddress.ip_address(value['tailnet_peer'])
+    if address not in ipaddress.ip_network('100.64.0.0/10') or u.hostname!=str(address) or u.scheme!='http' or u.port!=18089 or u.path!='/api/v1' or u.username or u.password or u.query or u.fragment:
+        raise ValueError('invalid_private_upstream')
+    return value['base_url']
 
 def create_app():
     app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
@@ -31,12 +43,13 @@ def create_app():
                 for m in messages:
                     if set(m)!={'role','content'} or m['role'] not in {'user','assistant','system'} or not isinstance(m['content'],str) or len(m['content'])>1000:raise ValueError()
                     clean(m['content'])
-                if data!=wire(SimpleNamespace(output_tokens=48),messages):raise ValueError()
+                expected=wire(SimpleNamespace(model=data.get('model'),output_tokens=48),messages)
+                if json.dumps(data,sort_keys=True,separators=(',',':'))!=json.dumps(expected,sort_keys=True,separators=(',',':')):raise ValueError()
             except Exception:return JSONResponse({'error':'invalid_request'},status_code=422)
             headers={'Authorization':auth,'Content-Type':'application/json'};kwargs={'content':bytes(raw),'headers':headers}
         target='/models' if request.method=='GET' else '/chat/completions'
         try:
-            async with httpx.AsyncClient(base_url='https://openrouter.ai/api/v1',trust_env=False,follow_redirects=False,timeout=httpx.Timeout(45,connect=3,pool=3,write=5)) as client:
+            async with httpx.AsyncClient(base_url=upstream(),trust_env=False,follow_redirects=False,timeout=httpx.Timeout(45,connect=3,pool=3,write=5)) as client:
                 data=await bounded(client,request.method,target,**kwargs)
             return JSONResponse(data,headers={'Cache-Control':'no-store'})
         except httpx.HTTPStatusError as e:
