@@ -1,4 +1,7 @@
 FROM python:3.12-slim
+ARG HUB_BUILD_SHA=unknown
+LABEL org.opencontainers.image.revision=$HUB_BUILD_SHA
+ENV HUB_BUILD_SHA=$HUB_BUILD_SHA
 WORKDIR /service
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --create-home hub

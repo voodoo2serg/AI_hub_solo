@@ -200,3 +200,17 @@ def admin_html(base, home):
             '<title>Помощник · Соло-PR</title><body>'
             '<script type="module" src="' + base + '/control.js" data-hub-control data-base="'
             + base + '" data-home="' + home + '"></script></body></html>')
+
+
+def hub_manages_scope(scope_id):
+    """Ownership survives disabled Hub. Missing assigned config never revives legacy AI."""
+    name = os.getenv("AI_HUB_BINDINGS_FILE")
+    if not name:
+        return os.getenv("AI_HUB_ENABLED", "0") == "1"
+    try:
+        mapping = json.loads(pathlib.Path(name).read_text())
+        if not isinstance(mapping, dict):
+            return True
+        return str(scope_id) in mapping
+    except (OSError, ValueError, TypeError):
+        return True

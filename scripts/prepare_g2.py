@@ -5,9 +5,9 @@ import os
 from pathlib import Path
 from prepare_g1 import main as prepare_base
 
-def main():
-    prepare_base()
-    root=Path(__file__).resolve().parents[1]/".private"
+def main(root=None):
+    prepare_base(root)
+    root=(Path(root) if root is not None else Path(__file__).resolve().parents[1])/".private"
     files={"keyring.json":{"current":"g2-1","keys":{"g2-1":base64.b64encode(os.urandom(32)).decode()}},"scope-aliases.json":[]}
     for name,value in files.items():
         path=root/name

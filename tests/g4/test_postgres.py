@@ -27,6 +27,10 @@ class PostgresTests(unittest.TestCase):
             runtime = create_engine(runtime_url)
             try:
                 with runtime.begin() as db:
+                    self.assertTrue(db.scalar(text("SELECT has_table_privilege(current_user,'hub_authoring_requests','INSERT')")))
+                    self.assertFalse(db.scalar(text("SELECT has_table_privilege(current_user,'hub_authoring_requests','UPDATE')")))
+                    self.assertFalse(db.scalar(text("SELECT has_table_privilege(current_user,'hub_authoring_requests','DELETE')")))
+                    self.assertTrue(db.scalar(text("SELECT has_table_privilege(current_user,'hub_worker_health','UPDATE')")))
                     db.execute(text("INSERT INTO hub_pilot_reports(id,workspace,actor,scope,created,report,hash) VALUES('report','test','owner','signal:brand',1,'{}','fixture')"))
                     db.execute(text("INSERT INTO hub_pilot_slots(workspace,actor,scope,next_allowed) VALUES('test','owner','signal:brand',60)"))
                     db.execute(text("UPDATE hub_pilot_slots SET next_allowed=0"))

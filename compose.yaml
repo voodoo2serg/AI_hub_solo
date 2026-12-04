@@ -64,6 +64,11 @@ services:
   worker:
     <<: *hub
     command: [python,-m,hub.worker]
+    healthcheck:
+      test: [CMD,python,-m,hub.worker_health]
+      interval: 20s
+      timeout: 5s
+      retries: 3
     depends_on:
       migrate: {condition: service_completed_successfully}
   ollama:

@@ -51,11 +51,19 @@ def create_app(settings=None,provider=None):
     async def unexpected(request,error):return failure(503,'service_unavailable',getattr(request.state,'correlation','unknown'))
     @app.get('/health/live')
     def alive():return {'status':'ok'}
+    @app.get('/health/worker')
+    def worker_health():
+        from hub.worker_health import status
+        try:result=status(store)
+        except Exception:raise HTTPException(503,'worker_or_database_unavailable') from None
+        if result['status'] not in {'ready','disabled'}:raise HTTPException(503,'worker_unavailable')
+        return result
     @app.get('/health/ready')
     def ready():
         try:store.ready()
         except Exception:raise HTTPException(503,'migration_or_database_unavailable') from None
-        return {'status':'ready','profile':'g1-local-synthetic','enabled':s.enabled()}
+        from hub.db import SCHEMA_VERSION
+        return {'status':'ready','profile':'g5-local-synthetic','schema':SCHEMA_VERSION,'enabled':s.enabled()}
     @app.get('/v1/conversations')
     def listing(p=Depends(authenticate)):return {'items':app.state.runtime.listing(p)}
     @app.post('/v1/conversations')

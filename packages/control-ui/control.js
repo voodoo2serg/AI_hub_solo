@@ -7,7 +7,7 @@ document.body.append(root);
 const shadow = root.attachShadow({mode:'open'});
 let meta, caps=[], scope, tab='memory', epoch=0, timer, builderId=null;
 const labels={GENERATING:'Подготовка',DRAFT:'Черновик',SIMULATED:'Проверено',APPROVED:'Согласовано',SAVED:'Сохранено',COMPENSATED:'Отменено',candidate:'Предложено',review:'На проверке',approved:'Утверждено',rejected:'Отклонено',revoked:'Не используется',READY:'Готов',QUARANTINED:'Не прошёл проверку',STAGED:'Ожидает проверки',PENDING:'Публикуется',ACTIVE:'Опубликован',REVOKED:'Не используется',CREATED:'Создано',PLANNING:'Подготовка',VALIDATING:'Проверка',SIMULATING:'Предпросмотр',APPROVAL:'Ждёт подтверждения',RUNNING:'Выполняется',VERIFYING:'Проверка результата',COMPLETED:'Готово',FAILED:'Ошибка',BLOCKED:'Приостановлено',PARTIAL:'Выполнено частично',CANCELLED:'Остановлено'};
-const errors={pilot_report_not_found:'Отчёт не найден или недоступен.',pilot_report_integrity:'Не удалось подтвердить целостность отчёта. Обратитесь к администратору.',pilot_check_too_frequent:'Проверка уже выполняется или только что завершилась. Повторите через минуту.',builder_connections_required:'Администратору нужно подключить тестовые проекты CRM и Signal.',simulate_current_plan:'Сначала проверьте текущий план.',approval_stale:'Настройки изменились. Нужно повторное согласование.',plan_or_policy_changed:'План или настройки изменились. Подготовьте новый черновик.',native_builder_denied:'Не удалось подтвердить права или версию черновика в CRM/Signal.',approval_required:'Сначала согласуйте текущий план.',only_inactive_email_draft_supported:'Сейчас доступны только учебные email-цепочки без отправки.',builder_busy:'Дождитесь подготовки предыдущего черновика.',capability_required:'Недостаточно прав.',version_conflict:'Данные изменились. Обновите список.',agent_test_required:'Сначала завершите проверку этой версии помощника.',knowledge_not_configured:'Подключите сервис знаний в настройках.',storage_probe_failed:'Не удалось проверить доступ к хранилищу.',knowledge_probe_failed:'Не удалось проверить сервис знаний.',storage_not_configured:'Подключите хранилище в настройках.',encryption_not_configured:'Администратору сервера нужно подключить защиту данных.',scanner_not_configured:'Проверка файлов ещё не подключена.',scanner_unavailable:'Проверка файлов временно недоступна.',context_limit:'Для текущей модели нужно сократить вопрос или обязательные заметки.',knowledge_not_ready:'Материалы ещё не готовы к использованию.',invalid_request:'Проверьте заполненные поля.',parent_not_running:'Задание уже остановлено.'};
+const errors={writer_variables_changed:'Помощник изменил переменные. Вариант не сохранён.',writer_unverified_price:'В ответе появилась непроверенная цена. Вариант не сохранён.',output_not_allowed:'Ответ не прошёл проверку формата.',writer_not_found:'Вариант не найден или недоступен.',invalid_agent_bundle:'Некорректный файл помощника.',invalid_agent_hash:'Содержимое файла не совпадает с его контрольной суммой.',pilot_report_not_found:'Отчёт не найден или недоступен.',pilot_report_integrity:'Не удалось подтвердить целостность отчёта. Обратитесь к администратору.',pilot_check_too_frequent:'Проверка уже выполняется или только что завершилась. Повторите через минуту.',builder_connections_required:'Администратору нужно подключить тестовые проекты CRM и Signal.',simulate_current_plan:'Сначала проверьте текущий план.',approval_stale:'Настройки изменились. Нужно повторное согласование.',plan_or_policy_changed:'План или настройки изменились. Подготовьте новый черновик.',native_builder_denied:'Не удалось подтвердить права или версию черновика в CRM/Signal.',approval_required:'Сначала согласуйте текущий план.',only_inactive_email_draft_supported:'Сейчас доступны только учебные email-цепочки без отправки.',builder_busy:'Дождитесь подготовки предыдущего черновика.',capability_required:'Недостаточно прав.',version_conflict:'Данные изменились. Обновите список.',agent_test_required:'Сначала завершите проверку этой версии помощника.',knowledge_not_configured:'Подключите сервис знаний в настройках.',storage_probe_failed:'Не удалось проверить доступ к хранилищу.',knowledge_probe_failed:'Не удалось проверить сервис знаний.',storage_not_configured:'Подключите хранилище в настройках.',encryption_not_configured:'Администратору сервера нужно подключить защиту данных.',scanner_not_configured:'Проверка файлов ещё не подключена.',scanner_unavailable:'Проверка файлов временно недоступна.',context_limit:'Для текущей модели нужно сократить вопрос или обязательные заметки.',knowledge_not_ready:'Материалы ещё не готовы к использованию.',invalid_request:'Проверьте заполненные поля.',parent_not_running:'Задание уже остановлено.'};
 function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
 function field(label,type='text',value=''){const wrap=el('label',label);const input=type==='textarea'?el('textarea'):el('input');if(type!=='textarea')input.type=type;input.value=value;wrap.append(input);return [wrap,input];}
 let actionBusy=false;
@@ -59,7 +59,7 @@ function shell(){
  shadow.getElementById('home').href=home||'/';
  const [wrap,project]=select('Проект',meta.scopes.map(x=>[x.id,x.name]),scope);shadow.getElementById('project').append(wrap);
  project.onchange=async()=>{scope=project.value;builderId=null;epoch++;clearTimeout(timer);shadow.getElementById('content').replaceChildren();shadow.querySelector('nav').replaceChildren();try{caps=(await call('status')).capabilities;tab='memory';shell();await render();}catch(e){notify(e.message,true);}};
- const tabs=[['memory','Заметки'],['history','Переписка'],['jobs','Задания']];
+ const tabs=[['help','Справка'],['writer','Работа с текстом'],['memory','Заметки'],['history','Переписка'],['jobs','Задания']];
  if(caps.includes('builder.write'))tabs.unshift(['builder','Конструктор']);
  if(caps.includes('knowledge.manage'))tabs.push(['knowledge','Материалы']);
  if(caps.includes('hub.manage'))tabs.push(['agents','Помощники'],['settings','Настройки']);
@@ -71,7 +71,7 @@ async function render(){
  clearTimeout(timer);notify('');const content=shadow.getElementById('content');content.replaceChildren();
  for(const b of shadow.querySelectorAll('nav button'))b.classList.toggle('active',b.dataset.tab===tab);
  const target=el('div');content.append(target);
- try{await ({pilot,builder,memory,history,jobs,knowledge,agents,settings,inspect}[tab]||memory)(target);}catch(e){notify(e.message,true);}
+ try{await ({help,writer,pilot,builder,memory,history,jobs,knowledge,agents,settings,inspect}[tab]||memory)(target);}catch(e){notify(e.message,true);}
 }
 async function memory(target){
  target.append(el('h2','Заметки для следующих ответов'));
@@ -102,7 +102,7 @@ async function memory(target){
 async function settings(target){
  target.append(el('h2','Настройки'));
  const current=await call('settings.get'),available=await call('agents.list');const spec=current.spec;
- const [mLabel,mode]=select('Режим',[['local-only','Локальная модель'],['free-only','Без платных вызовов'],['adaptive','Автоматический выбор'],['quality-priority','Приоритет качества'],['fixed-model','Закреплённая модель']],spec.mode);
+ const [mLabel,mode]=select('Режим',[['local-only','Локальная модель']],'local-only');
  const [aLabel,agent]=select('Помощник по умолчанию',[['','Стандартный'],...available.published.filter(x=>x.agent_key!=='default').map(x=>[x.id,x.spec.name+' · версия '+x.revision])],spec.default_agent_id||'');
  const [memLabel,mem]=check('Использовать утверждённые заметки',spec.memory),[knLabel,kn]=check('Использовать опубликованные материалы',spec.knowledge),[enLabel,en]=check('Помощник включён в этом проекте',spec.enabled);
  const thresholds=spec.thresholds.map((v,i)=>{const [w,n]=field('Порог '+(i+1)+' (%)','number',v);n.min='1';n.max='100';n.step='1';return [w,n];});
@@ -152,6 +152,10 @@ async function knowledge(target){
 async function agents(target){
  target.append(el('h2','Помощники'));
  const data=await call('agents.list');const form=el('div',undefined,'panel');
+ const [importLabel,importFile]=field('Импорт помощника','file');importFile.accept='.json';
+ target.append(importLabel,button('Импортировать как черновик',async()=>{const f=importFile.files[0];if(!f||f.size>12000)throw Error('Выберите JSON-файл помощника до 12 КБ.');let value;try{value=JSON.parse(await f.text());}catch{throw Error('Файл должен содержать JSON.');}await call('agents.import',value);await render();}));
+ const [mdLabel,markdown]=field('Инструкции из Markdown','file');markdown.accept='.md,.txt';
+ target.append(mdLabel,button('Создать из Markdown',async()=>{const f=markdown.files[0];if(!f||f.size>1200)throw Error('Выберите короткие инструкции в Markdown.');await call('agents.markdown',{name:f.name.replace(/\.[^.]+$/,''),kind:'ASSISTANT',markdown:await f.text()});await render();}));
  const [nLabel,name]=field('Название'),[iLabel,instructions]=field('Как должен отвечать помощник','textarea');
  instructions.maxLength=300;
  const [kLabel,kind]=select('Назначение',[['ASSISTANT','Помощник'],['WRITER','Автор текстов'],['HELP','Справка'],['DIAGNOSTIC','Диагностика'],['BUILDER','Конструктор'],['DIALOG','Диалог']]);
@@ -166,7 +170,7 @@ async function agents(target){
  }
  for(const a of data.published){
   const node=card(a.spec.name,'Опубликован · версия '+a.revision);
-  node.append(button('Создать копию',async()=>{editing=null;name.value=a.spec.name+' — копия';instructions.value=a.spec.instructions;kind.value=a.spec.kind;mem.checked=a.spec.memory;kn.checked=a.spec.knowledge;name.focus();}));target.append(node);
+  node.append(button('Создать копию',async()=>{await call('agents.clone',{},a.id);await render();}),button('Восстановить как черновик',async()=>{await call('agents.restore',{},a.id);await render();}),button('Экспортировать',async()=>{downloadJson(await call('agents.export',{},a.id),'solo-pr-agent.json');}));target.append(node);
  }
 }
 async function history(target){
@@ -306,4 +310,30 @@ function showPilotReport(target,result){
   if(item.status!=='PASS')block.append(el('p','Ответственный: '+item.owner,'muted'));
   target.append(block);
  }
+}
+
+function downloadJson(value,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+ const a=el('a');a.href=url;a.download=name;shadow.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function help(target){
+ target.append(el('h2','Справка'));
+ const [wrap,query]=field('Что нужно сделать?');query.maxLength=200;
+ const results=el('section');
+ async function search(){const data=await call('help.ask',{query:query.value});results.replaceChildren();if(!data.found)results.append(el('p',data.unknown));for(const item of data.items){const block=card(item.title,item.text);const pages=new Set(['memory','knowledge','builder','writer','agents','settings','pilot','history']);if(pages.has(item.navigation.page))block.append(button('Открыть раздел',async()=>{tab=item.navigation.page;await render();}));results.append(block);}}
+ target.append(wrap,button('Найти',search),results);await search();
+}
+async function writer(target){
+ target.append(el('h2','Работа с текстом'));
+ const [wrap,text]=field('Учебный текст или задача','textarea');text.maxLength=1200;
+ const [ow,operation]=select('Действие',[['create','Написать'],['rewrite','Перефразировать'],['shorten','Сократить'],['expand','Дополнить'],['tone','Изменить тон']]);
+ const [tw,tone]=select('Тон',[['neutral','Нейтральный'],['warm','Доброжелательный'],['formal','Официальный']]);
+ const [cw,confirm]=check('Это учебный текст без персональных данных');const result=el('section');
+ target.append(wrap,ow,tw,cw,button('Подготовить вариант',async()=>{
+  if(!confirm.checked)throw Error('Подтвердите, что текст учебный.');
+  const created=await call('writer.create',{operation:operation.value,tone:tone.value,text:text.value,document_revision:'1',request_key:crypto.randomUUID(),synthetic_confirmed:true});
+  notify('Готовим вариант…');
+  async function poll(){if(!target.isConnected||tab!=='writer')return;const answer=await call('writer.get',{},created.job_id);if(!target.isConnected||tab!=='writer')return;if(['COMPLETED','FAILED','CANCELLED'].includes(answer.state)){notify(answer.state==='COMPLETED'?'Вариант готов.':(errors[answer.error]||'Вариант не подготовлен.'),answer.state!=='COMPLETED');if(answer.text){const [rw,preview]=field('Вариант','textarea',answer.text);preview.readOnly=true;result.replaceChildren(rw,button('Скачать текст',async()=>{const url=URL.createObjectURL(new Blob([preview.value],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download='solo-pr-text.txt';shadow.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));}return;}timer=setTimeout(()=>poll().catch(e=>{if(target.isConnected)notify(e.message,true);}),1500);}
+  await poll();
+ },'accent'),result);
 }

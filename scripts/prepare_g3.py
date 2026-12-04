@@ -2,9 +2,9 @@
 import json,os
 from pathlib import Path
 from prepare_g2 import main as prepare_base
-def main():
-    prepare_base()
-    path=Path(__file__).resolve().parents[1]/".private"/"builder-bindings.json"
+def main(root=None):
+    prepare_base(root)
+    path=(Path(root) if root is not None else Path(__file__).resolve().parents[1])/".private"/"builder-bindings.json"
     if path.exists():return
     fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,"w",encoding="utf-8") as file:json.dump({},file)

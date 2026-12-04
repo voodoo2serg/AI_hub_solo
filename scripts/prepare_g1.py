@@ -1,8 +1,8 @@
 """Generate private G1 credentials, disabled flags, and empty explicit bindings."""
 import json,os,pathlib,secrets
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-def main():
-    target=ROOT/'.private'
+def main(root=None):
+    target=(pathlib.Path(root) if root is not None else ROOT)/'.private'
     target.mkdir(mode=0o700,exist_ok=True)
     if any(target.iterdir()):raise SystemExit('Refusing to overwrite an existing private configuration')
     def write(name,text):

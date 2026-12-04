@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from sqlalchemy import insert, select, update
 
 from hub.control import digest, lock, need, table
-from hub.db import conversations, jobs, uid
+from hub.db import conversations, jobs, uid, SCHEMA_VERSION
 
 PROFILE = "g4-pilot-preflight-1"
 CONTRACT = "g3-inactive-email-1"
@@ -175,7 +175,7 @@ class Pilot:
         checks = []
         self.store.ready()
         checks.append(check("database", "База Hub", "PASS",
-                            {"schema": "g4_0004", "observation": "schema_read"}))
+                            {"schema": SCHEMA_VERSION, "observation": "schema_read"}))
         spec = config["spec"]
         policy_ok = (spec.get("local_only") is True and spec.get("paid_enabled") is False
                      and spec.get("external_enabled") is False and spec.get("budget_minor") == 0)
