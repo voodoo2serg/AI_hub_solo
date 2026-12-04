@@ -33,9 +33,9 @@ class Control:
         row=db.execute(select(table("workspace_heads")).where(table("workspace_heads").c.workspace==p.workspace)).mappings().first()
         if row:return row
         cid=uid()
-        db.execute(insert(table("config_versions")).values(id=cid,workspace=p.workspace,revision=1,actor=p.actor,spec=WorkspaceSpec().model_dump(),created=time.time()))
+        db.execute(insert(table("config_versions")).values(id=cid,workspace=p.workspace,revision=1,actor=p.actor,spec=WorkspaceSpec(fixed_model=self.settings.model).model_dump(),created=time.time()))
         db.execute(insert(table("workspace_heads")).values(workspace=p.workspace,config_id=cid,epoch=1))
-        db.execute(insert(table("agent_versions")).values(id=uid(),workspace=p.workspace,agent_key="default",revision=1,spec=DEFAULT_AGENT,hash=digest(DEFAULT_AGENT),actor=p.actor,created=time.time()))
+        db.execute(insert(table("agent_versions")).values(id=uid(),workspace=p.workspace,agent_key="default",revision=1,spec={**DEFAULT_AGENT,"model":self.settings.model},hash=digest({**DEFAULT_AGENT,"model":self.settings.model}),actor=p.actor,created=time.time()))
         self.emit(db,p,"workspace.initialized",cid)
         return {"workspace":p.workspace,"config_id":cid,"epoch":1}
     def config(self,db,p):

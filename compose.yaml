@@ -20,6 +20,7 @@ x-hub: &hub
     HUB_KEYRING_FILE: /run/secrets/keyring
     HUB_SCOPE_ALIASES_FILE: /run/secrets/scope_aliases
     HUB_BUILDER_BINDINGS_FILE: /run/secrets/builder_bindings
+    HUB_MODEL: ${HUB_MODEL:-llama3.2:1b}
     HUB_MODEL_DIGEST: ${HUB_MODEL_DIGEST:?Set the digest of the installed admitted model}
     HUB_OLLAMA_URL: http://ollama:11434
   secrets: [runtime_url,bridge_keys,bindings,flags,keyring,scope_aliases,builder_bindings]
