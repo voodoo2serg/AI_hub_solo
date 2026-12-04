@@ -25,7 +25,7 @@ class Settings:
         u=urlsplit(self.ollama_url)
         if u.scheme!='http' or u.hostname not in {'ollama','raga-ollama','127.0.0.1','localhost'} or u.port!=11434 or u.username or u.password or u.query or u.fragment or u.path not in {'','/'}:
             raise ValueError('Only the fixed local Ollama endpoint is supported')
-        if self.model not in {'llama3.2:1b','gemma4:e4b'} or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
+        if self.model not in {'llama3.2:1b','llama3.2:3b','gemma4:e4b'} or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
         if self.context_tokens!=1024 or self.output_tokens!=48 or self.lease_seconds!=30:raise ValueError('Unadmitted capacity profile')
         if not self.database_url.startswith(('sqlite:','postgresql+psycopg:','postgresql+psycopg2:')):raise ValueError('Unsupported database')
 
