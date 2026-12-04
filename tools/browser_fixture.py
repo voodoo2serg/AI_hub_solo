@@ -42,6 +42,10 @@ def main():
             await asyncio.sleep(.8)
             return 'Добро пожаловать на учебный курс!',{'prompt_eval_count':35,'eval_count':12}
     settings=Settings('sqlite:///'+str(private/'hub.sqlite'),str(private/'keys'),str(private/'hub-bindings'),str(private/'flags'),'sha256:'+'1'*64,model=os.getenv('G1_FIXTURE_MODEL','llama3.2:1b'))
+    if os.getenv("G1_FIXTURE_CATALOG")=="1":
+        catalog=private/"local-models.json"
+        catalog.write_text(json.dumps({"llama3.2:1b":"sha256:"+"1"*64,"llama3.2:3b":"sha256:"+"2"*64}))
+        os.environ["HUB_MODEL_CATALOG_FILE"]=str(catalog)
     hub=create_app(settings,FixtureProvider());hub.state.store.migrate()
     async def worker():
         while True:

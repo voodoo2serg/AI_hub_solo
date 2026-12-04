@@ -213,6 +213,7 @@ class Builder:
         with self.store.engine.begin() as db:
             lock(db)
             head = self.control.ensure(db, p)
+            route = self.control.route(db, p)
             prior = (
                 db.execute(
                     select(table("operation_keys")).where(
@@ -262,8 +263,8 @@ class Builder:
                     request_hash=digest(spec),
                     state="RUNNING",
                     user_seq=0,
-                    model=self.runtime.settings.model,
-                    model_digest=self.runtime.settings.model_digest,
+                    model=route.model,
+                    model_digest=route.model_digest,
                     profile="g3-inactive-builder-1",
                     grant_until=now + 30,
                     lease_until=0,

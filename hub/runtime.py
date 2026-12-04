@@ -61,12 +61,13 @@ class Runtime:
             pending=db.scalar(select(func.count()).select_from(jobs).where(jobs.c.kind=='chat',jobs.c.state.in_(PENDING)))
             if recent>=10 or pending>=5:raise HTTPException(429,'capacity_limit')
             # Reject an oversized mandatory current turn before writing any message.
-            context([{'role':'user','content':text}],self.settings)
+            route=self.control.route(db,p,options)
+            context([{'role':'user','content':text}],route)
             changed=db.execute(update(conversations).where(conversations.c.id==cid,conversations.c.version==version).values(version=version+2))
             if changed.rowcount!=1:raise HTTPException(409,'version_conflict')
             jid=uid();now=time.time()
             db.execute(insert(messages).values(id=uid(),conversation_id=cid,seq=version+1,role='user',content=text,created=now))
-            db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=self.settings.model,model_digest=self.settings.model_digest,profile='g2-local-synthetic-1',grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
+            db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=route.model,model_digest=route.model_digest,profile='g2-local-synthetic-1',grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
             self.control.on_enqueue(db,p,jid,options)
             db.execute(insert(events).values(id=uid(),job_id=jid,state='CREATED',created=now));self.control.emit(db,p,'generation.queued',jid)
             return {'job_id':jid,'version':version+2,'duplicate':False}
@@ -96,7 +97,9 @@ class Runtime:
             if current['until']>now:return False
             job=db.execute(select(jobs).where(jobs.c.state=='CREATED',jobs.c.kind=='chat').order_by(jobs.c.created).with_for_update(skip_locked=True).limit(1)).mappings().first()
             if not job:return False
-            if job['model']!=self.settings.model or job['model_digest']!=self.settings.model_digest or job['profile'] not in {'g1-local-synthetic-1','g2-local-synthetic-1'}:
+            try:route=self.settings.for_model(job['model'])
+            except (OSError,ValueError,TypeError):route=None
+            if route is None or job['model_digest']!=route.model_digest or job['profile'] not in {'g1-local-synthetic-1','g2-local-synthetic-1'}:
                 db.execute(update(jobs).where(jobs.c.id==job['id'],jobs.c.state=='CREATED').values(state='FAILED',error='profile_changed'))
                 db.execute(insert(events).values(id=uid(),job_id=job['id'],state='FAILED',created=now));return True
             if job['grant_until']<now:
@@ -112,7 +115,9 @@ class Runtime:
         task=None;state='FAILED';error='provider_unavailable';answer=None;usage={};manifest={}
         try:
             rows,manifest=await self.context_engine.build(job,history)
-            task=asyncio.create_task(self.provider.chat(rows));started=time.monotonic()
+            from hub.provider import Ollama
+            provider=Ollama(route) if isinstance(self.provider,Ollama) else self.provider
+            task=asyncio.create_task(provider.chat(rows));started=time.monotonic()
             while not task.done():
                 await asyncio.sleep(.2)
                 with self.store.engine.connect() as db:check=db.execute(select(jobs).where(jobs.c.id==job['id'])).mappings().one()

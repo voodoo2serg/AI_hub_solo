@@ -51,6 +51,15 @@ class Control:
             lock(db);old,_=self.config(db,p)
             if spec.get("default_agent_id") and not db.scalar(select(table("agent_versions").c.id).where(table("agent_versions").c.id==spec["default_agent_id"],table("agent_versions").c.workspace==p.workspace)):raise HTTPException(404,"agent_not_found")
             if old["revision"]!=expected:raise HTTPException(409,"version_conflict")
+            try:self.settings.for_model(spec["fixed_model"])
+            except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None
+            if old["spec"]["fixed_model"]!=spec["fixed_model"]:
+                versions=table("agent_versions")
+                rev=(db.scalar(select(func.max(versions.c.revision)).where(versions.c.workspace==p.workspace,versions.c.agent_key=="default")) or 0)+1
+                agent_spec={**DEFAULT_AGENT,"model":spec["fixed_model"]};aid=uid()
+                db.execute(insert(versions).values(id=aid,workspace=p.workspace,agent_key="default",revision=rev,spec=agent_spec,hash=digest(agent_spec),actor=p.actor,created=time.time()))
+                spec["default_agent_id"]=aid
+                self.emit(db,p,"model.selected",aid,{"model":spec["fixed_model"]})
             vid=uid();db.execute(insert(table("config_versions")).values(id=vid,workspace=p.workspace,revision=expected+1,actor=p.actor,spec=spec,created=time.time()))
             db.execute(update(table("workspace_heads")).where(table("workspace_heads").c.workspace==p.workspace).values(config_id=vid,epoch=table("workspace_heads").c.epoch+1))
             self.emit(db,p,"settings.published",vid)
@@ -161,3 +170,14 @@ class Control:
         page=options.get("page") or {}
         if set(page)-{"service","page","locale","app_version"} or page.get("service",p.host)!=p.host or any(not isinstance(v,str) or len(v)>100 for v in page.values()):raise HTTPException(422,"invalid_page_context")
         db.execute(insert(table("run_requests")).values(job_id=jid,actor=p.actor,workspace=p.workspace,agent_id=agent_id,draft_spec=spec,draft_hash=draft_hash,purpose="agent_test" if draft else "chat",parent_job=parent,page=page))
+
+    def route(self,db,p,options=None):
+        config,_=self.config(db,p);name=config["spec"]["fixed_model"]
+        draft=(options or {}).get("draft_id")
+        if draft:
+            need(p,"hub.manage")
+            row=db.execute(select(table("agent_drafts")).where(table("agent_drafts").c.id==draft,table("agent_drafts").c.workspace==p.workspace,table("agent_drafts").c.actor==p.actor)).mappings().first()
+            if not row:raise HTTPException(404,"agent_not_found")
+            name=row["spec"]["model"]
+        try:return self.settings.for_model(name)
+        except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None

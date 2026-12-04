@@ -187,12 +187,12 @@ class Pilot:
                             {"enabled": spec.get("enabled") is True},
                             None if spec.get("enabled") is True else "Включите помощника в настройках проекта."))
         try:
-            admitted = await asyncio.wait_for(self.model_probe(self.runtime.settings), timeout=5)
+            admitted = await asyncio.wait_for(self.model_probe(self.runtime.settings.for_model(spec['fixed_model'])), timeout=5)
             checks.append(check("model", "Локальная модель",
                                 "PASS" if admitted is True else "FAIL",
                                 {"digest_matches": admitted is True, "generation_tested": False},
                                 None if admitted is True else "Проверьте установленную версию модели."))
-        except (httpx.HTTPError, ValueError, TypeError, KeyError, asyncio.TimeoutError):
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, OSError, asyncio.TimeoutError):
             checks.append(check("model", "Локальная модель", "BLOCKED",
                                 {"category": "manifest_unavailable", "generation_tested": False},
                                 "Проверьте локальный сервис модели. Повторите проверку."))

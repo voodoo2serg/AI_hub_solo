@@ -45,7 +45,8 @@ class Workspace:
             if op=="builder.compensate":return await b.execute(p,cmd.id,cmd.expected_revision,True)
             if op=="builder.cancel":return b.cancel(p,cmd.id)
         if op=="status":
-            return {"capabilities":list(p.caps),"profile":"local-synthetic-1","model":self.runtime.settings.model,"external_enabled":False,"paid_enabled":False,"retention":"until_deletion_request"}
+            with self.store.engine.begin() as db:current,_=self.control.config(db,p)
+            return {"capabilities":list(p.caps),"profile":"local-synthetic-1","model":current["spec"]["fixed_model"],"external_enabled":False,"paid_enabled":False,"retention":"until_deletion_request"}
         if op=="settings.get":
             need(p,"hub.manage")
             with self.store.engine.begin() as db:row,epoch=self.control.config(db,p)
@@ -53,7 +54,7 @@ class Workspace:
         if op=="settings.save":return self.control.settings_save(p,data,cmd.expected_revision)
         if op=="models.list":
             need(p,"hub.manage");s=self.runtime.settings
-            return {"items":[{"name":s.model,"digest":s.model_digest,"context":s.context_tokens,"output":s.output_tokens,"price_minor":0,"currency":"RUB","admission":"local-cpu-short-profile","external":False,"enabled":True}],"sync":"operator_admission_manifest","unknown_prices_blocked":True}
+            return {"items":[{"name":name,"digest":pin,"context":s.context_tokens,"output":s.output_tokens,"price_minor":0,"currency":"RUB","admission":"local-cpu-short-profile","external":False,"enabled":True} for name,pin in sorted(s.admitted_models().items())],"sync":"operator_admission_manifest","unknown_prices_blocked":True}
         if op=="agents.list":
             with self.store.engine.connect() as db:
                 published=[dict(x) for x in db.execute(select(table("agent_versions")).where(table("agent_versions").c.workspace==p.workspace).order_by(table("agent_versions").c.created.desc())).mappings()]

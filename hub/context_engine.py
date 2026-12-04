@@ -35,9 +35,13 @@ class ContextEngine:
                 agent=db.execute(select(table("agent_versions")).where(table("agent_versions").c.id==request["agent_id"])).mappings().one()
                 spec=agent["spec"];agent_hash=agent["hash"]
             memories=self.control.memory_list(db,p,True) if config["spec"]["memory"] and spec["memory"] else []
-        # Every route remains constrained by code to the admitted local model.
+        try:settings=self.settings.for_model(job["model"])
+        except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None
+        if settings.model_digest!=job["model_digest"]:raise HTTPException(409,"model_not_admitted")
+        if not request["draft_spec"] and config["spec"]["fixed_model"]!=job["model"]:raise HTTPException(409,"model_not_admitted")
+        # Every route remains constrained to the server-owned pinned local catalog.
         mode=config["spec"]["mode"]
-        if spec["model"]!=self.settings.model:raise HTTPException(409,"model_not_admitted")
+        if spec["model"]!=settings.model:raise HTTPException(409,"model_not_admitted")
         hits=[]
         if spec["knowledge"]:
             if not config["spec"]["knowledge"]:raise HTTPException(503,"knowledge_disabled")
@@ -58,14 +62,14 @@ class ContextEngine:
         if hits:mandatory.append({"role":"user","content":"Reference source data: "+hits[0]["text"]})
         current={key:history[-1][key] for key in ["role","content"]};mandatory.append(current)
         margin=128
-        def size(rows):return len(payload_bytes(self.settings,rows))+self.settings.output_tokens+margin
-        if size(mandatory)>self.settings.context_tokens:raise HTTPException(422,"context_limit")
+        def size(rows):return len(payload_bytes(settings,rows))+settings.output_tokens+margin
+        if size(mandatory)>settings.context_tokens:raise HTTPException(422,"context_limit")
         rows=mandatory;omitted=[]
         for m in memories:
             if m["kind"]=="decision":continue
             addition={"role":"user","content":"Approved reference note: "+m["text"]}
             candidate=[*rows[:-1],addition,current]
-            if size(candidate)<=self.settings.context_tokens:rows=candidate
+            if size(candidate)<=settings.context_tokens:rows=candidate
             else:omitted.append(m["head_id"])
         # Whole prior turns only. Canonical rows are never rewritten or replaced.
         with self.store.engine.connect() as db:active_versions=set(self.gateway.active_sources(db,p))
@@ -81,19 +85,22 @@ class ContextEngine:
                         omitted.append("history:"+str(pair[0].get("seq")));continue
             pair=[{key:x[key] for key in ["role","content"]} for x in pair]
             candidate=[rows[0],*pair,*rows[1:]]
-            if size(candidate)<=self.settings.context_tokens:rows=candidate
+            if size(candidate)<=settings.context_tokens:rows=candidate
             else:break
         for row in rows:clean(row["content"])
-        raw=payload_bytes(self.settings,rows);sha=hashlib.sha256(raw).hexdigest();cid=uid()
-        manifest={"scopes":list(p.grants or (p.scope,)),"profile":"g2-local-synthetic-1","layers":layers,"route":{"mode":mode,"chosen":self.settings.model,"digest":self.settings.model_digest,"reason":"intersection_of_local_only_policy_and_admitted_catalog","external":False,"paid":False},"context":{"conservative_input":len(raw),"reserved_output":self.settings.output_tokens,"safety_margin":margin,"effective_window":self.settings.context_tokens,"omitted_optional_memory":omitted,"thresholds":config["spec"]["thresholds"]},"payload_hash":sha,"data_transfer":{"class":"synthetic","recipient":"local-only","privacy_policy":"g2-privacy-1","redaction":"blocked_secrets_and_contact_patterns"}}
+        raw=payload_bytes(settings,rows);sha=hashlib.sha256(raw).hexdigest();cid=uid()
+        manifest={"scopes":list(p.grants or (p.scope,)),"profile":"g2-local-synthetic-1","layers":layers,"route":{"mode":mode,"chosen":settings.model,"digest":settings.model_digest,"reason":"intersection_of_local_only_policy_and_admitted_catalog","external":False,"paid":False},"context":{"conservative_input":len(raw),"reserved_output":settings.output_tokens,"safety_margin":margin,"effective_window":settings.context_tokens,"omitted_optional_memory":omitted,"thresholds":config["spec"]["thresholds"]},"payload_hash":sha,"data_transfer":{"class":"synthetic","recipient":"local-only","privacy_policy":"g2-privacy-1","redaction":"blocked_secrets_and_contact_patterns"}}
         with self.store.engine.begin() as db:
             lock(db);head=self.control.ensure(db,p)
             if head["epoch"]!=epoch:raise HTTPException(409,"context_changed")
             db.execute(insert(table("run_contexts")).values(id=cid,job_id=job["id"],config_id=config["id"],agent_id=request["agent_id"],epoch=epoch,manifest=manifest,payload={"messages":rows,"wire_hash":sha},hash=sha,created=time.time()))
-            Ledger(self.store).reserve(db,p.workspace,request["agent_id"] or request["draft_hash"],job["id"],cid,0,{"currency":"RUB","version":"local-zero-1","expires":time.time()+300,"input_ceiling":len(raw),"output_ceiling":self.settings.output_tokens,"retries":0})
+            Ledger(self.store).reserve(db,p.workspace,request["agent_id"] or request["draft_hash"],job["id"],cid,0,{"currency":"RUB","version":"local-zero-1","expires":time.time()+300,"input_ceiling":len(raw),"output_ceiling":settings.output_tokens,"retries":0})
             self.control.emit(db,p,"context.built",cid,{"job_id":job["id"],"hash":sha,"cost_ceiling_minor":0})
-        return rows,{"context_id":cid,"context_hash":sha,"conservative_tokens":size(rows),"model_digest":self.settings.model_digest,"cost_minor":0}
+        return rows,{"context_id":cid,"context_hash":sha,"conservative_tokens":size(rows),"model_digest":settings.model_digest,"cost_minor":0}
     def valid(self,job,manifest):
+        try:
+            if self.settings.for_model(job["model"]).model_digest!=job["model_digest"]:return False
+        except (OSError,ValueError,TypeError):return False
         cid=manifest.get("context_id")
         if not cid:return False
         with self.store.engine.connect() as db:
