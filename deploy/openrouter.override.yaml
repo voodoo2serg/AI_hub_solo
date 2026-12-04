@@ -1,0 +1,36 @@
+# Optional: apply only after manual merge and permitted connectivity validation.
+services:
+  hub-api:
+    environment: &openrouter_env
+      HUB_OPENROUTER_URL: http://openrouter-egress:8080/api/v1
+      HUB_OPENROUTER_KEY_FILE: /run/secrets/openrouter_key
+      HUB_OPENROUTER_FLAGS_FILE: /run/secrets/openrouter_flags
+    volumes:
+      - ./.private/openrouter-key:/run/secrets/openrouter_key:ro
+      - ./.private/openrouter-flags.json:/run/secrets/openrouter_flags:ro
+  worker:
+    environment: *openrouter_env
+    volumes:
+      - ./.private/openrouter-key:/run/secrets/openrouter_key:ro
+      - ./.private/openrouter-flags.json:/run/secrets/openrouter_flags:ro
+  openrouter-egress:
+    image: ${HUB_RELEASE_IMAGE:?Set the merged tested Hub image}
+    profiles: [openrouter]
+    command: [uvicorn,hub.openrouter_gateway:create_app,--factory,--host,0.0.0.0,--port,"8080",--no-access-log]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 0.25
+    pids_limit: 64
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    environment:
+      HUB_OPENROUTER_FLAGS_FILE: /run/secrets/openrouter_flags
+    volumes:
+      - ./.private/openrouter-flags.json:/run/secrets/openrouter_flags:ro
+    networks: [hub,openrouter_egress]
+networks:
+  openrouter_egress:
+    name: solo-ai-hub-openrouter-egress
