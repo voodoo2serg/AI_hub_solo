@@ -77,3 +77,13 @@ class OpenRouterTests(unittest.TestCase):
         with self.app.state.store.engine.connect() as db:self.assertEqual(db.scalar(select(table('reservations').c.state)),'UNKNOWN')
         body.update(version=2,request_key='unknown-cost-2')
         self.assertEqual(self.req('POST','/v1/conversations/'+cid+'/messages',body).status_code,503)
+
+    def test_cloud_preflight_does_not_claim_local_only_or_generate(self):
+        self.remote_spec();calls,mock=self.mock()
+        with mock:r=self.op('pilot.run')
+        self.assertEqual(r.status_code,200,r.text)
+        checks={x['key']:x for x in r.json()['report']['checks']}
+        self.assertFalse(checks['policy']['evidence']['local_only'])
+        self.assertTrue(checks['policy']['evidence']['external_enabled'])
+        self.assertEqual(checks['model']['status'],'PASS')
+        self.assertEqual(len(calls),1)

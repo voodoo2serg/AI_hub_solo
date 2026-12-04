@@ -181,7 +181,7 @@ class Pilot:
                      and spec.get("budget_minor") == 0)
         checks.append(check("policy", "Разрешённые модели без платных вызовов",
                             "PASS" if policy_ok else "FAIL",
-                            {"local_only": policy_ok}, None if policy_ok else "Остановите пилот. Проверьте настройки."))
+                            {"local_only": spec.get("local_only") is True,"external_enabled":spec.get("external_enabled") is True,"zero_budget":spec.get("budget_minor")==0}, None if policy_ok else "Остановите пилот. Проверьте настройки."))
         checks.append(check("workspace", "Помощник включён для проекта",
                             "PASS" if spec.get("enabled") is True else "BLOCKED",
                             {"enabled": spec.get("enabled") is True},
