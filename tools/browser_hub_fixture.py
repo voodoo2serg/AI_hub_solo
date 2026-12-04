@@ -18,7 +18,7 @@ def main():
         async def chat(self,rows):
             await asyncio.sleep(.2)
             return "Добро пожаловать на учебный курс!",{"prompt_eval_count":35,"eval_count":12}
-    settings=Settings("sqlite:///"+str(root/"hub.sqlite"),str(root/"keys"),str(root/"bindings"),str(root/"flags"),"sha256:"+"1"*64)
+    settings=Settings("sqlite:///"+str(root/"hub.sqlite"),str(root/"keys"),str(root/"bindings"),str(root/"flags"),"sha256:"+"1"*64,model=os.getenv("G1_FIXTURE_MODEL","llama3.2:1b"))
     hub=create_app(settings,Provider());hub.state.store.migrate()
     async def work():
         while True:

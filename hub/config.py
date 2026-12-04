@@ -19,13 +19,13 @@ class Settings:
     def environment(cls):
         data={k:os.environ['HUB_'+k.upper()] for k in ['keys_file','bindings_file','flags_file','model_digest']}
         data['database_url']=os.environ.get('HUB_DATABASE_URL') or pathlib.Path(os.environ['HUB_DATABASE_URL_FILE']).read_text().strip()
-        return cls(**data,ollama_url=os.getenv('HUB_OLLAMA_URL','http://ollama:11434'))
+        return cls(**data,ollama_url=os.getenv('HUB_OLLAMA_URL','http://ollama:11434'),model=os.getenv('HUB_MODEL','llama3.2:1b'))
 
     def validate(self):
         u=urlsplit(self.ollama_url)
-        if u.scheme!='http' or u.hostname not in {'ollama','127.0.0.1','localhost'} or u.port!=11434 or u.username or u.password or u.query or u.fragment or u.path not in {'','/'}:
+        if u.scheme!='http' or u.hostname not in {'ollama','raga-ollama','127.0.0.1','localhost'} or u.port!=11434 or u.username or u.password or u.query or u.fragment or u.path not in {'','/'}:
             raise ValueError('Only the fixed local Ollama endpoint is supported')
-        if self.model!='llama3.2:1b' or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
+        if self.model not in {'llama3.2:1b','gemma4:e4b'} or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
         if self.context_tokens!=1024 or self.output_tokens!=48 or self.lease_seconds!=30:raise ValueError('Unadmitted capacity profile')
         if not self.database_url.startswith(('sqlite:','postgresql+psycopg:','postgresql+psycopg2:')):raise ValueError('Unsupported database')
 

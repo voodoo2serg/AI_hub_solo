@@ -11,7 +11,7 @@ class WorkspaceSpec(Strict):
     paid_enabled: Literal[False]=False
     budget_minor: Literal[0]=0
     mode: Literal["local-only","free-only","adaptive","quality-priority","fixed-model"]="local-only"
-    fixed_model: Literal["llama3.2:1b"]="llama3.2:1b"
+    fixed_model: Literal["llama3.2:1b","gemma4:e4b"]="llama3.2:1b"
     context_tokens: Literal[1024]=1024
     output_tokens: Literal[48]=48
     thresholds: list[int]=Field(default_factory=lambda:[60,75,85,95,100],min_length=5,max_length=5)
@@ -29,7 +29,7 @@ class AgentSpec(Strict):
     name: str=Field(min_length=1,max_length=80)
     kind: Literal["HELP","WRITER","BUILDER","DIAGNOSTIC","DIALOG","ASSISTANT"]="ASSISTANT"
     instructions: str=Field(min_length=1,max_length=300)
-    model: Literal["llama3.2:1b"]="llama3.2:1b"
+    model: Literal["llama3.2:1b","gemma4:e4b"]="llama3.2:1b"
     autonomy: Literal[1]=1
     tools: list[str]=Field(default_factory=list,max_length=0)
     knowledge: bool=False
