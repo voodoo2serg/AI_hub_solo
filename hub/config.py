@@ -1,5 +1,5 @@
 import json,os,pathlib,re
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 from urllib.parse import urlsplit
 
 @dataclass(frozen=True)
@@ -56,3 +56,19 @@ class Settings:
             host,source=alias.split(':',1)
             if self.mapping().get(host,{}).get(source)!=workspace:raise ValueError('Cross-workspace alias forbidden')
         return tuple(sorted(set(aliases)))
+
+    def admitted_models(self):
+        path=os.getenv('HUB_MODEL_CATALOG_FILE')
+        if not path:return {self.model:self.model_digest}
+        data=json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
+        if not isinstance(data,dict) or not data or set(data)-{'llama3.2:1b','llama3.2:3b'}:
+            raise ValueError('Invalid local model catalog')
+        if any(not isinstance(v,str) or not re.fullmatch(r'sha256:[0-9a-f]{64}',v) for v in data.values()):
+            raise ValueError('Invalid pinned digest')
+        return data
+
+    def for_model(self,name):
+        digest=self.admitted_models().get(name)
+        if not digest:raise ValueError('Model not admitted')
+        route=replace(self,model=name,model_digest=digest);route.validate()
+        return route

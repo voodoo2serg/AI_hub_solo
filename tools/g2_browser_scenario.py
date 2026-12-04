@@ -1,4 +1,5 @@
 """Human-visible acceptance of the shared control page on real native hosts."""
+import os
 from pathlib import Path
 from playwright.sync_api import expect
 
@@ -16,6 +17,20 @@ def exercise_control(page,base,width,artifacts):
     row.get_by_role("button",name="Не использовать",exact=True).click()
     expect(row.get_by_text("Не используется",exact=True)).to_be_visible()
     page.get_by_role("button",name="Настройки",exact=True).click()
+    if os.getenv("G1_FIXTURE_CATALOG")=="1":
+        model=page.get_by_label("Модель",exact=True)
+        initial=model.input_value()
+        other="llama3.2:3b" if initial=="llama3.2:1b" else "llama3.2:1b"
+        model.select_option(other)
+        page.get_by_role("button",name="Сохранить",exact=True).click()
+        expect(page.get_by_role("status")).to_contain_text("Настройки сохранены")
+        expect(page.get_by_label("Модель",exact=True)).to_have_value(other)
+        page.reload()
+        page.get_by_role("button",name="Настройки",exact=True).click()
+        expect(page.get_by_label("Модель",exact=True)).to_have_value(other)
+        page.get_by_label("Модель",exact=True).select_option(initial)
+        page.get_by_role("button",name="Сохранить",exact=True).click()
+        expect(page.get_by_role("status")).to_contain_text("Настройки сохранены")
     page.get_by_label("Режим",exact=True).select_option("local-only")
     page.get_by_role("button",name="Сохранить",exact=True).click()
     expect(page.get_by_role("status")).to_contain_text("Настройки сохранены")
