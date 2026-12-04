@@ -102,7 +102,7 @@ async function memory(target){
 async function settings(target){
  target.append(el('h2','Настройки'));
  const current=await call('settings.get'),available=await call('agents.list');const spec=current.spec;
- const [mLabel,mode]=select('Режим',[['local-only','Локальная модель'],['free-only','Без платных вызовов'],['adaptive','Автоматический выбор'],['quality-priority','Приоритет качества'],['fixed-model','Закреплённая модель']],spec.mode);
+ const [mLabel,mode]=select('Режим',[['local-only','Локальная модель']],'local-only');
  const [aLabel,agent]=select('Помощник по умолчанию',[['','Стандартный'],...available.published.filter(x=>x.agent_key!=='default').map(x=>[x.id,x.spec.name+' · версия '+x.revision])],spec.default_agent_id||'');
  const [memLabel,mem]=check('Использовать утверждённые заметки',spec.memory),[knLabel,kn]=check('Использовать опубликованные материалы',spec.knowledge),[enLabel,en]=check('Помощник включён в этом проекте',spec.enabled);
  const thresholds=spec.thresholds.map((v,i)=>{const [w,n]=field('Порог '+(i+1)+' (%)','number',v);n.min='1';n.max='100';n.step='1';return [w,n];});

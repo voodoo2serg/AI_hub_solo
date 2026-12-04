@@ -61,6 +61,7 @@ def main():
         open_tasks=[t['id'] for t in plan['tickets'] if t['id']!='AIH-056' and t['status']!='DONE']
         errors+=['open_required_task:'+x for x in open_tasks]
         errors+=['unpassed_acceptance:'+k for k,v in plan['acceptance_results'].items() if v['status']!='PASS']
+        errors+=['owner_decision_pending:'+d['id'] for d in plan['owner_decisions'] if d['status'] not in {'APPROVED','APPROVED_LIMITED'}]
     if args.live and not errors:errors+=live_checks(value)
     print(json.dumps({'status':'BLOCKED' if errors else 'PASS','scope':'full_release' if args.full_release else 'closed_profile_package','errors':errors,'activation_performed':False,'deployment_performed':False},ensure_ascii=True))
     raise SystemExit(1 if errors else 0)
