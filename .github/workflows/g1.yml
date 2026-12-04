@@ -20,6 +20,7 @@ jobs:
       - run: python -B -m unittest discover -s tests/g1 -v
       - run: python -B -m unittest discover -s tests/g2 -v
       - run: python -B -m unittest discover -s tests/g3 -v
+      - run: python -B -m unittest discover -s tests/g5 -v
       - name: G4 fixed-corpus automated subset
         env:
           G4_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

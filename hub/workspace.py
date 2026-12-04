@@ -18,6 +18,10 @@ class Workspace:
         self.builder=Builder(runtime)
         from hub.pilot import Pilot
         self.pilot=Pilot(runtime,self.builder)
+        from hub.authoring import Authoring
+        self.authoring=Authoring(runtime)
+        from hub.agent_io import AgentIO
+        self.agent_io=AgentIO(self.control)
     def sources_for_history(self,db,cid,through):
         contexts=table("run_contexts");refs=set()
         for row in db.execute(select(contexts.c.manifest).join(jobs,jobs.c.id==contexts.c.job_id).where(jobs.c.conversation_id==cid,jobs.c.user_seq<through)).mappings():
@@ -27,6 +31,20 @@ class Workspace:
         cmd=Command.model_validate(body);op=cmd.op;data=cmd.data
         need(p,"chat")
         with self.store.engine.begin() as db:self.control.ensure(db,p)
+        if op=="help.ask":
+            from hub.help import ask
+            return ask(p,data)
+        if op.startswith("agents.") and op in {"agents.export","agents.import","agents.clone","agents.restore","agents.markdown"}:
+            if op in {"agents.export","agents.clone","agents.restore"}:
+                if data:raise HTTPException(422,"invalid_request")
+                if op=="agents.export":return self.agent_io.export(p,cmd.id)
+                return self.agent_io.copy(p,cmd.id,op=="agents.restore")
+            if op=="agents.import":return self.agent_io.import_spec(p,data)
+            return self.agent_io.markdown(p,data)
+        if op=="writer.create":return self.authoring.create(p,data)
+        if op=="writer.get":
+            if data:raise HTTPException(422,"invalid_request")
+            return self.authoring.get(p,cmd.id)
         if op.startswith("pilot."):
             if cmd.expected_revision is not None:raise HTTPException(422,"invalid_request")
             if op=="pilot.run":return await self.pilot.run(p,data)

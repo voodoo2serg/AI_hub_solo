@@ -45,15 +45,19 @@ class Runtime:
             if not after:rows.reverse()
             work=[dict(x) for x in db.execute(select(jobs.c.id,jobs.c.state,jobs.c.error,jobs.c.created).where(jobs.c.conversation_id==cid,jobs.c.kind=='chat').order_by(jobs.c.created.desc()).limit(10)).mappings()]
             return {'id':cid,'version':c['version'],'messages':rows,'jobs':work,'next_after':rows[-1]['seq'] if rows else after,'has_more':len(rows)==200}
-    def enqueue(self,cid,p,text,key,version,options=None):
+    def enqueue(self,cid,p,text,key,version,options=None,*,new=False,record=None):
         clean(text);digest=hashlib.sha256(text.encode()).hexdigest()
         with self.store.engine.begin() as db:
             db.execute(update(slot).where(slot.c.id==1).values(until=slot.c.until))
+            if new and not db.scalar(select(conversations.c.id).where(conversations.c.id==cid)):
+                db.execute(insert(conversations).values(id=cid,workspace=p.workspace,actor=p.actor,scope=p.scope,version=0,created=time.time()))
+                self.control.emit(db,p,'conversation.created',cid)
             c=db.execute(select(conversations).where(conversations.c.id==cid,conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,conversations.c.scope.in_(p.grants or (p.scope,))).with_for_update()).mappings().first()
             if not c:raise HTTPException(404,'conversation_not_found')
             prior=db.execute(select(jobs).where(jobs.c.conversation_id==cid,jobs.c.request_key==key)).mappings().first()
             if prior:
                 if prior['request_hash']!=digest:raise HTTPException(409,'idempotency_conflict')
+                if record:record(db,prior['id'])
                 return {'job_id':prior['id'],'version':c['version'],'duplicate':True}
             if c['version']!=version:raise HTTPException(409,'version_conflict')
             if db.scalar(select(jobs.c.id).where(jobs.c.conversation_id==cid,jobs.c.kind=='chat',jobs.c.state.in_(PENDING)).limit(1)):raise HTTPException(409,'conversation_busy')
@@ -68,6 +72,7 @@ class Runtime:
             db.execute(insert(messages).values(id=uid(),conversation_id=cid,seq=version+1,role='user',content=text,created=now))
             db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=self.settings.model,model_digest=self.settings.model_digest,profile='g2-local-synthetic-1',grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
             self.control.on_enqueue(db,p,jid,options)
+            if record:record(db,jid)
             db.execute(insert(events).values(id=uid(),job_id=jid,state='CREATED',created=now));self.control.emit(db,p,'generation.queued',jid)
             return {'job_id':jid,'version':version+2,'duplicate':False}
     def cancel(self,cid,jid,p):
@@ -120,7 +125,10 @@ class Runtime:
                     state='CANCELLED';error='authorization_or_feature_disabled';task.cancel();break
                 if time.monotonic()-started>60:task.cancel();error='generation_timeout';break
             if task.done() and not task.cancelled():
-                answer,usage=await task;clean(answer);state='COMPLETED';error=None
+                answer,usage=await task
+                from hub.output_validator import validate
+                with self.store.engine.connect() as db:validate(db,job['id'],answer)
+                state='COMPLETED';error=None
                 usage={**usage,**manifest,'model_digest':job['model_digest'],'cost_minor':0}
         except asyncio.CancelledError:
             if task:task.cancel()
