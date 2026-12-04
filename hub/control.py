@@ -179,5 +179,10 @@ class Control:
             row=db.execute(select(table("agent_drafts")).where(table("agent_drafts").c.id==draft,table("agent_drafts").c.workspace==p.workspace,table("agent_drafts").c.actor==p.actor)).mappings().first()
             if not row:raise HTTPException(404,"agent_not_found")
             name=row["spec"]["model"]
-        try:return self.settings.for_model(name)
+        try:
+            route=self.settings.for_model(name)
+            if route.external and db.scalar(select(jobs.c.id).where(jobs.c.error=="provider_cost_unverified").limit(1)):raise HTTPException(503,"external_cost_check_required")
+            if route.external and (options or {}).get("expected_model") not in {None,route.model}:raise HTTPException(409,"model_selection_changed")
+            if route.external and ((options or {}).get("expected_model")!=route.model or (options or {}).get("external_confirmed") is not True):raise HTTPException(422,"external_confirmation_required")
+            return route
         except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None

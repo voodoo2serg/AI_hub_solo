@@ -25,7 +25,10 @@ class Settings:
         u=urlsplit(self.ollama_url)
         if u.scheme!='http' or u.hostname not in {'ollama','raga-ollama','127.0.0.1','localhost'} or u.port!=11434 or u.username or u.password or u.query or u.fragment or u.path not in {'','/'}:
             raise ValueError('Only the fixed local Ollama endpoint is supported')
-        if self.model not in {'llama3.2:1b','llama3.2:3b','gemma4:e4b'} or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
+        if self.model not in {'llama3.2:1b','llama3.2:3b','gemma4:e4b','google/gemma-4-31b-it:free'} or not re.fullmatch(r'sha256:[0-9a-f]{64}',self.model_digest):raise ValueError('A pinned admitted local model is required')
+        if self.external:
+            from hub.openrouter import enabled,PIN
+            if not enabled() or self.model_digest!=PIN:raise ValueError('External model not admitted')
         if self.context_tokens!=1024 or self.output_tokens!=48 or self.lease_seconds!=30:raise ValueError('Unadmitted capacity profile')
         if not self.database_url.startswith(('sqlite:','postgresql+psycopg:','postgresql+psycopg2:')):raise ValueError('Unsupported database')
 
@@ -59,13 +62,18 @@ class Settings:
 
     def admitted_models(self):
         path=os.getenv('HUB_MODEL_CATALOG_FILE')
-        if not path:return {self.model:self.model_digest}
-        data=json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
-        if not isinstance(data,dict) or not data or set(data)-{'llama3.2:1b','llama3.2:3b'}:
+        if not path:data={self.model:self.model_digest}
+        else:data=json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
+        if not isinstance(data,dict) or not data or set(data)-({'llama3.2:1b','llama3.2:3b'} if path else {self.model}):
             raise ValueError('Invalid local model catalog')
         if any(not isinstance(v,str) or not re.fullmatch(r'sha256:[0-9a-f]{64}',v) for v in data.values()):
             raise ValueError('Invalid pinned digest')
+        from hub.openrouter import enabled,MODEL,PIN
+        if enabled():data={**data,MODEL:PIN}
         return data
+
+    @property
+    def external(self):return self.model=='google/gemma-4-31b-it:free'
 
     def for_model(self,name):
         digest=self.admitted_models().get(name)
