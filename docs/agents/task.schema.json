@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "solo-pr/agents/task/v1",
+  "title": "Canonical server-owned TaskSpec (proposal)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "state",
+    "actor_ref",
+    "workspace_ref",
+    "environment",
+    "goal",
+    "project_ref",
+    "channel",
+    "audience_ref",
+    "content_revision_refs",
+    "approval_ref"
+  ],
+  "properties": {
+    "version": {
+      "const": "organizer-task/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "state": {
+      "enum": [
+        "REQUESTED",
+        "RESOLVING",
+        "WAITING_INPUT",
+        "READY_TO_PREPARE",
+        "PREPARING",
+        "PREVIEW_READY",
+        "WAITING_APPROVAL",
+        "APPROVED",
+        "QUEUED",
+        "RUNNING",
+        "COMPLETED",
+        "PARTIAL",
+        "PAUSED",
+        "CANCELLED",
+        "BLOCKED",
+        "UNKNOWN"
+      ]
+    },
+    "actor_ref": {
+      "type": "string",
+      "readOnly": true
+    },
+    "workspace_ref": {
+      "type": "string",
+      "readOnly": true
+    },
+    "environment": {
+      "enum": [
+        "synthetic",
+        "production"
+      ],
+      "readOnly": true
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "project_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "brand_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "channel": {
+      "enum": [
+        "email",
+        "telegram"
+      ]
+    },
+    "audience_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "audience_mode": {
+      "enum": [
+        "snapshot",
+        "event_policy"
+      ]
+    },
+    "sender_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "content_revision_refs": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "start_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "termination_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "max_recipients": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "max_messages": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "per_day_limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "expires_at",
+        "max_recipients",
+        "max_messages"
+      ]
+    },
+    "execution_backend": {
+      "enum": [
+        "signal_message_set",
+        "signal_segment_campaign",
+        null
+      ]
+    },
+    "approval_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "readOnly": true
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_schema": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "task_schema",
+        "policy",
+        "capabilities",
+        "template"
+      ]
+    }
+  },
+  "$defs": {
+    "CreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal"
+      ],
+      "properties": {
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "project_ref": {
+          "type": "string"
+        },
+        "channel": {
+          "enum": [
+            "email",
+            "telegram"
+          ]
+        },
+        "audience_ref": {
+          "type": "string"
+        },
+        "content_revision_refs": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string"
+          }
+        },
+        "start_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      }
+    },
+    "ReadinessItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "state",
+        "reason",
+        "checked_at",
+        "source_ref"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "ready",
+            "missing",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner_role": {
+          "type": "string"
+        },
+        "navigation_action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "$comment": "Design only. Native request uses $defs/CreateRequest. readOnly is an annotation, not authorization: server derives identity/environment/approval; READY/LAUNCH validators additionally require all readiness and limits."
+}

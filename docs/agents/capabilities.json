@@ -1,0 +1,315 @@
+{
+  "version": "proposal-0.1",
+  "active": false,
+  "reviewed_date": "2026-12-04",
+  "capabilities": [
+    {
+      "id": "crm.project.list",
+      "effect": "READ",
+      "endpoint": "GET /api/crm/home/projects",
+      "description": "Список доступных проектов",
+      "status": "native exists; new scoped adapter required",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "voronka",
+        "commit": "b4edcc9d09e028201fdb80eca0d18503da4ea518",
+        "path": "app/crm_routers/projects_board.py",
+        "url": "https://github.com/voodoo2serg/voronka/blob/b4edcc9d09e028201fdb80eca0d18503da4ea518/app/crm_routers/projects_board.py"
+      }
+    },
+    {
+      "id": "crm.audience.summary",
+      "effect": "READ",
+      "endpoint": "GET /api/crm/m2m/projects/{pid}/segments/export",
+      "description": "Только агрегаты и ссылки; адреса остаются в сервисах",
+      "status": "client call verified; adapter must enforce only_sendable=true",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/services/voronka/client.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/services/voronka/client.py"
+      }
+    },
+    {
+      "id": "crm.import.preview",
+      "effect": "PREPARE",
+      "endpoint": "POST /api/crm/projects/{pid}/audience-imports/dry-run",
+      "description": "Парсинг создаёт batch/audit; не считать чистым чтением",
+      "status": "human upload; no model-supplied CSV URL",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "voronka",
+        "commit": "b4edcc9d09e028201fdb80eca0d18503da4ea518",
+        "path": "app/crm_routers/audience_import.py",
+        "url": "https://github.com/voodoo2serg/voronka/blob/b4edcc9d09e028201fdb80eca0d18503da4ea518/app/crm_routers/audience_import.py"
+      }
+    },
+    {
+      "id": "crm.import.commit",
+      "effect": "HUMAN_ONLY",
+      "endpoint": "POST /api/crm/audience-imports/{bid}/commit",
+      "description": "Загрузку и основания согласия подтверждает пользователь",
+      "status": "guide/resume only",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "voronka",
+        "commit": "b4edcc9d09e028201fdb80eca0d18503da4ea518",
+        "path": "app/crm_routers/audience_import.py",
+        "url": "https://github.com/voodoo2serg/voronka/blob/b4edcc9d09e028201fdb80eca0d18503da4ea518/app/crm_routers/audience_import.py"
+      }
+    },
+    {
+      "id": "signal.documents.list",
+      "effect": "READ",
+      "endpoint": "GET /api/v1/documents",
+      "description": "Найти материалы и их текущие версии",
+      "status": "native exists; metadata-only adapter required",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/documents.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/documents.py"
+      }
+    },
+    {
+      "id": "signal.content.approve",
+      "effect": "HUMAN_ONLY",
+      "endpoint": "POST /api/v1/documents/{id}/approve",
+      "description": "Утверждение пользовательского содержания",
+      "status": "no agent auto-approval",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/documents.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/documents.py"
+      }
+    },
+    {
+      "id": "signal.series.create",
+      "effect": "PREPARE",
+      "endpoint": "POST /api/v1/message-sets",
+      "description": "Собрать черновик набора",
+      "status": "new idempotent M2M wrapper and receipt required",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/message_sets.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/message_sets.py"
+      }
+    },
+    {
+      "id": "signal.series.steps",
+      "effect": "PREPARE",
+      "endpoint": "PUT /api/v1/message-sets/{id}/steps",
+      "description": "Связать шаги с существующими approved revision refs",
+      "status": "must add immutable revision binding/validation",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/message_sets.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/message_sets.py"
+      }
+    },
+    {
+      "id": "signal.series.plan",
+      "effect": "PREPARE_HELD",
+      "endpoint": "POST /api/v1/message-sets/{id}/plan-segment",
+      "description": "Создаёт удержанные задания без SMTP",
+      "status": "requires idempotency/replan tests",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/message_sets.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/message_sets.py"
+      }
+    },
+    {
+      "id": "signal.series.test",
+      "effect": "TEST_SEND",
+      "endpoint": "POST /api/v1/message-sets/{id}/runs",
+      "description": "Реальная пробная отправка",
+      "status": "explicit recipient-bound approval; synthetic G3 guards preserved",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/message_sets.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/message_sets.py"
+      }
+    },
+    {
+      "id": "signal.series.launch",
+      "effect": "LAUNCH",
+      "endpoint": "POST /api/v1/message-sets/{id}/release-production",
+      "description": "Перевод удержанных заданий в очередь",
+      "status": "blocked until native launch ACL + signed approval adapter",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/message_sets.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/message_sets.py"
+      }
+    },
+    {
+      "id": "signal.segment.plan",
+      "effect": "PREPARE_HELD",
+      "endpoint": "POST /api/v1/segment-campaigns/{id}/plan",
+      "description": "Альтернативный план одиночного письма",
+      "status": "do not combine with MessageSet backend for one plan",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/segment_campaigns.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/segment_campaigns.py"
+      }
+    },
+    {
+      "id": "signal.segment.launch",
+      "effect": "LAUNCH",
+      "endpoint": "POST /api/v1/segment-campaigns/{id}/release-production",
+      "description": "Альтернативный запуск",
+      "status": "same launch ACL/approval prerequisite",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/segment_campaigns.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/segment_campaigns.py"
+      }
+    },
+    {
+      "id": "signal.segment.cancel",
+      "effect": "STOP",
+      "endpoint": "POST /api/v1/segment-campaigns/{id}/cancel",
+      "description": "Отмена ещё не отправленных заданий",
+      "status": "verify processing/SMTP-unknown semantics",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/segment_campaigns.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/segment_campaigns.py"
+      }
+    },
+    {
+      "id": "signal.series.stop",
+      "effect": "STOP",
+      "endpoint": "PLANNED: native batch pause/cancel and readback",
+      "description": "Нужная остановка серии пока не представлена отдельным маршрутом",
+      "status": "implementation required before series production",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/message_sets.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/message_sets.py"
+      }
+    },
+    {
+      "id": "signal.delivery.read",
+      "effect": "READ",
+      "endpoint": "GET /api/v1/email/queue/{job_id}",
+      "description": "Прочитать фактическое состояние задания",
+      "status": "SMTP accepted is not delivery proof",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/email_queue.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/email_queue.py"
+      }
+    },
+    {
+      "id": "crm.chain.test",
+      "effect": "TEST_SEND",
+      "endpoint": "POST /api/crm/action-chains/{id}/dry-run",
+      "description": "Реально вызывает SMTP/TG",
+      "status": "never register as SIMULATE",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "voronka",
+        "commit": "b4edcc9d09e028201fdb80eca0d18503da4ea518",
+        "path": "app/crm_routers/action_chains.py",
+        "url": "https://github.com/voodoo2serg/voronka/blob/b4edcc9d09e028201fdb80eca0d18503da4ea518/app/crm_routers/action_chains.py"
+      }
+    },
+    {
+      "id": "crm.campaign.preflight",
+      "effect": "PREPARE",
+      "endpoint": "POST /api/crm/campaigns/{id}/preflight",
+      "description": "Может обновить asset reference и обращаться к медиареестру",
+      "status": "not pure read; separate legacy backend",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "voronka",
+        "commit": "b4edcc9d09e028201fdb80eca0d18503da4ea518",
+        "path": "app/crm_routers/campaigns.py",
+        "url": "https://github.com/voodoo2serg/voronka/blob/b4edcc9d09e028201fdb80eca0d18503da4ea518/app/crm_routers/campaigns.py"
+      }
+    },
+    {
+      "id": "signal.legacy.email-intent",
+      "effect": "FORBIDDEN_FOR_EMAIL",
+      "endpoint": "POST /api/v1/campaign-intents/{id}/launch",
+      "description": "Email в этом старом пути не реализован",
+      "status": "preflight explicitly blocks email",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "signal",
+        "commit": "aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711",
+        "path": "apps/api/app/routers/campaigns.py",
+        "url": "https://github.com/voodoo2serg/signal/blob/aa4ab80dbb61102b35fa4dafe8a9ca4f06f64711/apps/api/app/routers/campaigns.py"
+      }
+    },
+    {
+      "id": "hub.g3.native-builder",
+      "effect": "PREPARE_SYNTHETIC",
+      "endpoint": "POST /internal/ai-hub/builder",
+      "description": "Текущий подписанный контракт только для неактивных учебных черновиков",
+      "status": "not configured on VPS; Signal3020 missing from allowlist",
+      "agent_adapter_enabled_now": false,
+      "evidence": {
+        "repo": "AI_hub_solo",
+        "commit": "46ef3c41d3c15cdf94ebcf89935629289f2962f7",
+        "path": "hub/native_builder.py",
+        "url": "https://github.com/voodoo2serg/AI_hub_solo/blob/46ef3c41d3c15cdf94ebcf89935629289f2962f7/hub/native_builder.py"
+      }
+    }
+  ],
+  "navigation": {
+    "crm_clients": {
+      "url": "https://crm.solo-pr.ru/crm/?project={project_ref}&section=contacts",
+      "manual_step": "Клиенты → импорт",
+      "verified_by": [
+        "web/app/crm/Workspace.tsx",
+        "web/app/crm/constants.ts"
+      ],
+      "browser_acceptance_required": true
+    },
+    "crm_connections": {
+      "url": "https://crm.solo-pr.ru/crm/?project={project_ref}&section=connections",
+      "browser_acceptance_required": true
+    },
+    "signal_content": {
+      "url": "https://signal.vodopetov.ru/?view=content&project={project_ref}",
+      "browser_acceptance_required": true
+    },
+    "signal_document": {
+      "url": "https://signal.vodopetov.ru/?view=content&project={project_ref}&doc={document_ref}",
+      "browser_acceptance_required": true
+    },
+    "signal_sets": {
+      "url": "https://signal.vodopetov.ru/?view=sets&project={project_ref}",
+      "browser_acceptance_required": true
+    }
+  },
+  "boundary": "Existing native staff routes are evidence, not permission to call them using model-provided URLs. Add versioned scoped adapters and native ACL checks."
+}
