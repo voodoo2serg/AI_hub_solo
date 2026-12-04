@@ -92,7 +92,12 @@ class OpenRouter:
         async with client() as c:
             await manifest(c,s.model)
             try:
-                result=await bounded(c,'POST','/chat/completions',content=json.dumps(wire(s,messages),ensure_ascii=False,separators=(',',':')).encode(),headers={'Authorization':'Bearer '+key(),'Content-Type':'application/json'})
+                body=json.dumps(wire(s,messages),ensure_ascii=False,separators=(',',':')).encode()
+                headers={'Authorization':'Bearer '+key(),'Content-Type':'application/json'}
+                if getattr(s,'production_scope',None):
+                    from hub.working_mode import sign
+                    headers['X-Hub-Working-Grant']=sign(key(),s.production_scope,s.production_workspace,body)
+                result=await bounded(c,'POST','/chat/completions',content=body,headers=headers)
             except httpx.HTTPStatusError as error:
                 if error.response.status_code in {400,401,402,403,404,413,422,429}:raise ValueError('provider_request_rejected') from None
                 raise CostUnverified() from None

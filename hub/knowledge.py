@@ -12,8 +12,10 @@ class Knowledge:
     async def publish(self,p,data,iid,expected):
         need(p,"knowledge.manage")
         if set(data)!={"file_id","title"} or not isinstance(data["title"],str) or not 1<=len(data["title"])<=150:raise HTTPException(422,"invalid_document")
-        clean(data["title"]);raw,name=await self.files.read(p,data["file_id"])
-        await self.files.scanner.scan(raw);text=self.files.extract(raw,name);sha=hashlib.sha256(text.encode()).hexdigest()
+        clean(data["title"],self.control.settings.production(p));raw,name=await self.files.read(p,data["file_id"])
+        await self.files.scanner.scan(raw)
+        text=self.files.extract(raw,name,True) if self.control.settings.production(p) else self.files.extract(raw,name)
+        sha=hashlib.sha256(text.encode()).hexdigest()
         with self.store.engine.begin() as db:
             lock(db);self.control.ensure(db,p);items=table("knowledge_items");vers=table("knowledge_versions")
             if iid:

@@ -30,7 +30,7 @@ class JobEngine:
         db.execute(insert(events).values(id=uid(),job_id=row["id"],state=state,created=time.time()))
         self.control.emit(db,p,"job."+state.lower(),row["id"],{"previous":row["state"]})
         return {**row,"state":state}
-    def validate(self,steps):
+    def validate(self,steps,production=False):
         if not isinstance(steps,list) or not 1<=len(steps)<=8:raise HTTPException(422,"invalid_job_spec")
         keys=set()
         for step in steps:
@@ -38,12 +38,12 @@ class JobEngine:
             if not isinstance(step["depends_on"],list) or not set(step["depends_on"])<=keys:raise HTTPException(422,"invalid_dag")
             if not isinstance(step["input"],dict) or set(step["input"])!={"text"} or not isinstance(step["input"]["text"],str) or not 1<=len(step["input"]["text"])<=200:raise HTTPException(422,"invalid_step_input")
             from hub.policy import clean
-            clean(step["input"]["text"]);keys.add(step["key"])
+            clean(step["input"]["text"],production);keys.add(step["key"])
         return steps
     def create(self,p,data):
         need(p,"chat")
         if set(data)!={"conversation_id","operation_key","steps"}:raise HTTPException(422,"invalid_job_spec")
-        steps=self.validate(data["steps"]);key=data["operation_key"]
+        steps=self.validate(data["steps"],self.runtime.settings.production(p));key=data["operation_key"]
         if not isinstance(key,str) or not 8<=len(key)<=100:raise HTTPException(422,"invalid_operation_key")
         sha=digest(data);now=time.time()
         with self.store.engine.begin() as db:
@@ -54,7 +54,7 @@ class JobEngine:
                 self.owned(db,p,old["job_id"]);return {"id":old["job_id"],"duplicate":True}
             if db.scalar(select(func.count()).select_from(jobs.join(conversations)).where(conversations.c.workspace==p.workspace,jobs.c.kind=="workflow",jobs.c.state.in_(["CREATED","PLANNING","VALIDATING","SIMULATING","APPROVAL","RUNNING","BLOCKED"])))>=10:raise HTTPException(429,"capacity_limit")
             jid=uid();route=self.control.route(db,p)
-            db.execute(insert(jobs).values(id=jid,kind="workflow",conversation_id=data["conversation_id"],request_key="workflow:"+key,request_hash=sha,state="CREATED",user_seq=0,model=route.model,model_digest=route.model_digest,profile="g2-readonly-dag-1",grant_until=now+30,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
+            db.execute(insert(jobs).values(id=jid,kind="workflow",conversation_id=data["conversation_id"],request_key="workflow:"+key,request_hash=sha,state="CREATED",user_seq=0,model=route.model,model_digest=route.model_digest,profile="g3-readonly-production-1" if self.runtime.settings.production(p) else "g2-readonly-dag-1",grant_until=now+30,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
             db.execute(insert(keys).values(workspace=p.workspace,key=key,job_id=jid,hash=sha))
             for step in steps:db.execute(insert(table("job_steps")).values(id=uid(),job_id=jid,step_key=step["key"],operation=step["operation"],input=step["input"],dependencies=step["depends_on"],state="PENDING",lease_until=0))
             db.execute(insert(events).values(id=uid(),job_id=jid,state="CREATED",created=now));self.control.emit(db,p,"job.created",jid)
@@ -111,7 +111,7 @@ class JobEngine:
             lock(db)
             row=db.execute(select(jobs,conversations.c.actor,conversations.c.workspace,conversations.c.scope).join(conversations).where(jobs.c.kind=="workflow",jobs.c.state=="RUNNING").order_by(jobs.c.created).limit(1)).mappings().first()
             if not row:return False
-            p=Principal(row["actor"],row["workspace"],row["scope"],row["scope"].split(":")[0],("chat",),self.runtime.settings.scope_grants(row["scope"],row["workspace"]))
+            p=Principal(row["actor"],row["workspace"],row["scope"],row["scope"].split(":")[0],("chat",),self.runtime.settings.scope_grants(row["scope"],row["workspace"]),'production' if row['profile']=='g3-readonly-production-1' else 'synthetic')
             if row["grant_until"]<time.time():
                 self.transition(db,p,row,"BLOCKED");return True
             config,_=self.control.config(db,p)

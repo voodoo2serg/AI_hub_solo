@@ -14,6 +14,8 @@ class Settings:
     context_tokens:int=1024
     output_tokens:int=48
     lease_seconds:int=30
+    production_scope:str|None=None
+    production_workspace:str|None=None
 
     @classmethod
     def environment(cls):
@@ -30,7 +32,9 @@ class Settings:
         if self.external:
             from hub.openrouter import enabled,PINS
             if not enabled() or self.model_digest!=PINS.get(self.model):raise ValueError('External model not admitted')
-        if self.context_tokens!=1024 or self.output_tokens!=48 or self.lease_seconds!=30:raise ValueError('Unadmitted capacity profile')
+        capacity=(self.context_tokens,self.output_tokens)
+        expected=(4096,256) if self.production_scope and self.production_allowed(self.production_scope,self.production_workspace) else (1024,48)
+        if capacity!=expected or self.lease_seconds!=30:raise ValueError('Unadmitted capacity profile')
         if not self.database_url.startswith(('sqlite:','postgresql+psycopg:','postgresql+psycopg2:')):raise ValueError('Unsupported database')
 
     def enabled(self):
@@ -43,6 +47,23 @@ class Settings:
         data=json.loads(pathlib.Path(self.bindings_file).read_text(encoding='utf-8'))
         if not isinstance(data,dict):raise ValueError('Invalid bindings')
         return data
+
+    def production_allowed(self,scope,workspace):
+        # A browser setting, a signed data_class or a workspace name cannot opt in.
+        try:
+            from hub.working_mode import allowed
+            host,source=scope.split(':',1)
+            return allowed(scope,workspace) and self.mapping().get(host,{}).get(source)==workspace
+        except (OSError,ValueError,TypeError,KeyError,AttributeError):return False
+
+    def production(self,p):
+        return getattr(p,'data_class','synthetic')=='production' and self.production_allowed(p.scope,p.workspace)
+
+    def for_principal(self,p):
+        allowed=self.production_allowed(p.scope,p.workspace)
+        if (getattr(p,'data_class','synthetic')=='production')!=allowed:raise ValueError('Project data policy changed')
+        route=replace(self,context_tokens=4096 if allowed else 1024,output_tokens=256 if allowed else 48,production_scope=p.scope if allowed else None,production_workspace=p.workspace if allowed else None)
+        route.validate();return route
 
     def keys(self):
         data=json.loads(pathlib.Path(self.keys_file).read_text(encoding='utf-8'))

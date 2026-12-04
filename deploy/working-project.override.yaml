@@ -1,0 +1,17 @@
+# Explicit opt-in; the file contains only authorized project/workspace IDs.
+services:
+  hub-api:
+    environment:
+      HUB_WORKING_SCOPES_FILE: /run/hub/working-scopes.json
+    volumes:
+      - ./.private/working-scopes.json:/run/hub/working-scopes.json:ro
+  worker:
+    environment:
+      HUB_WORKING_SCOPES_FILE: /run/hub/working-scopes.json
+    volumes:
+      - ./.private/working-scopes.json:/run/hub/working-scopes.json:ro
+  openrouter-egress:
+    environment:
+      HUB_WORKING_SCOPES_FILE: /run/hub/working-scopes.json
+    volumes:
+      - ./.private/working-scopes.json:/run/hub/working-scopes.json:ro

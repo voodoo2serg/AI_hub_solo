@@ -13,16 +13,18 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MODELS=frozenset({'google/gemma-4-31b-it:free','nvidia/nemotron-3.5-lightning:free'})
-LIMIT=8192
+LIMIT=32768
 CONCURRENCY=threading.BoundedSemaphore(4)
 
 def validate_request(data,allow_data_use=False):
     if not isinstance(data,dict) or data.get('model') not in MODELS:return False
     messages=data.get('messages')
+    tokens=data.get('max_tokens')
+    if type(tokens) is not int or tokens not in {48,256}:return False
     if not isinstance(messages,list) or not 1<=len(messages)<=40:return False
     for m in messages:
-        if not isinstance(m,dict) or set(m)!={'role','content'} or m['role'] not in {'user','assistant','system'} or not isinstance(m['content'],str) or len(m['content'])>1000:return False
-    expected={'model':data['model'],'messages':messages,'stream':False,'max_tokens':48,'temperature':0,
+        if not isinstance(m,dict) or set(m)!={'role','content'} or m['role'] not in {'user','assistant','system'} or not isinstance(m['content'],str) or len(m['content'])>(4000 if tokens==256 else 1000):return False
+    expected={'model':data['model'],'messages':messages,'stream':False,'max_tokens':tokens,'temperature':0,
               'reasoning':{'enabled':False,'exclude':True},
               'provider':{'allow_fallbacks':False,'require_parameters':True,
                           'data_collection':'allow' if allow_data_use else 'deny',

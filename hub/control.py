@@ -55,11 +55,16 @@ class Control:
             except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None
             if old["spec"]["fixed_model"]!=spec["fixed_model"]:
                 versions=table("agent_versions")
+                # Model changes retain the selected assistant's published rules.
+                source=select(versions).where(versions.c.workspace==p.workspace)
+                if old['spec'].get('default_agent_id'):source=source.where(versions.c.id==old['spec']['default_agent_id'])
+                else:source=source.where(versions.c.agent_key=='default').order_by(versions.c.revision.desc())
+                previous=db.execute(source).mappings().first()
                 rev=(db.scalar(select(func.max(versions.c.revision)).where(versions.c.workspace==p.workspace,versions.c.agent_key=="default")) or 0)+1
-                agent_spec={**DEFAULT_AGENT,"model":spec["fixed_model"]};aid=uid()
+                agent_spec=AgentSpec.model_validate({**(previous['spec'] if previous else DEFAULT_AGENT),"model":spec["fixed_model"]}).model_dump();aid=uid()
                 db.execute(insert(versions).values(id=aid,workspace=p.workspace,agent_key="default",revision=rev,spec=agent_spec,hash=digest(agent_spec),actor=p.actor,created=time.time()))
                 spec["default_agent_id"]=aid
-                self.emit(db,p,"model.selected",aid,{"model":spec["fixed_model"]})
+                self.emit(db,p,"model.selected",aid,{"model":spec["fixed_model"],"source_agent_id":previous['id'] if previous else None})
             vid=uid();db.execute(insert(table("config_versions")).values(id=vid,workspace=p.workspace,revision=expected+1,actor=p.actor,spec=spec,created=time.time()))
             db.execute(update(table("workspace_heads")).where(table("workspace_heads").c.workspace==p.workspace).values(config_id=vid,epoch=table("workspace_heads").c.epoch+1))
             self.emit(db,p,"settings.published",vid)
@@ -86,7 +91,9 @@ class Control:
             out.append(dict(r))
         return out
     def memory_propose(self,p,data):
-        need(p,"memory.write");body=MemoryProposal.model_validate(data);clean(body.text)
+        need(p,"memory.write");body=MemoryProposal.model_validate(data)
+        if not self.settings.production(p) and not body.synthetic_confirmed:raise HTTPException(422,"synthetic_confirmation_required")
+        clean(body.text,self.settings.production(p))
         with self.store.engine.begin() as db:
             lock(db);self.ensure(db,p);self.source_valid(db,p,body.source.model_dump())
             iid=uid();vid=uid()
@@ -107,7 +114,7 @@ class Control:
             if item["revision"]!=expected:raise HTTPException(409,"version_conflict")
             old=db.execute(select(vers).where(vers.c.id==item["head_id"])).mappings().one()
             if old["state"] not in allowed[action]:raise HTTPException(409,"invalid_transition")
-            text=data.get("text",old["text"]);clean(text)
+            text=data.get("text",old["text"]);clean(text,self.settings.production(p))
             if len(text)>500:raise HTTPException(422,"memory_limit")
             if set(data)-{"text"}:raise HTTPException(422,"invalid_request")
             if action!="supersede" and text!=old["text"]:raise HTTPException(409,"use_supersede")
@@ -118,7 +125,7 @@ class Control:
             self.bump(db,p);self.emit(db,p,"memory."+target,iid,{"version":vid,"previous":old["id"]})
         return {"id":iid,"revision":rev,"state":target,"executable_rule":False}
     def agent_save(self,p,data,iid,expected):
-        need(p,"hub.manage");spec=AgentSpec.model_validate(data).model_dump();clean(spec["instructions"]);clean(spec["name"])
+        need(p,"hub.manage");spec=AgentSpec.model_validate(data).model_dump();clean(spec["instructions"],self.settings.production(p));clean(spec["name"],self.settings.production(p))
         with self.store.engine.begin() as db:
             lock(db);self.ensure(db,p);drafts=table("agent_drafts")
             if iid:
@@ -180,9 +187,9 @@ class Control:
             if not row:raise HTTPException(404,"agent_not_found")
             name=row["spec"]["model"]
         try:
-            route=self.settings.for_model(name)
+            route=self.settings.for_model(name).for_principal(p)
             if route.external and db.scalar(select(jobs.c.id).where(jobs.c.error=="provider_cost_unverified").limit(1)):raise HTTPException(503,"external_cost_check_required")
             if route.external and (options or {}).get("expected_model") not in {None,route.model}:raise HTTPException(409,"model_selection_changed")
-            if route.external and ((options or {}).get("expected_model")!=route.model or (options or {}).get("external_confirmed") is not True):raise HTTPException(422,"external_confirmation_required")
+            if route.external and ((options or {}).get("expected_model")!=route.model or (not self.settings.production(p) and (options or {}).get("external_confirmed") is not True)):raise HTTPException(422,"external_confirmation_required")
             return route
         except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None

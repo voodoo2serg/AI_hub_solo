@@ -42,7 +42,7 @@ class KnowledgeGateway:
         return out
     async def search(self,p,query,limit=3):
         from hub.policy import clean
-        clean(query)
+        clean(query,self.control.settings.production(p))
         with self.store.engine.begin() as db:
             self.control.ensure(db,p);sources=self.active_sources(db,p)
         if len(sources)>100:raise HTTPException(413,"retrieval_scope_limit")
@@ -57,7 +57,7 @@ class KnowledgeGateway:
             if not source or row.get("source_id")!=source["id"] or row.get("source_hash")!=source["hash"] or row.get("revision")!=source["revision"]:continue
             text=row.get("text");sha=row.get("chunk_hash")
             if not isinstance(text,str) or len(text)>1000 or text not in source["text"] or hashlib.sha256(text.encode()).hexdigest()!=sha:raise HTTPException(503,"invalid_retrieval")
-            clean(text);out.append({**row,"text":text})
+            clean(text,self.control.settings.production(p));out.append({**row,"text":text})
         return out[:limit]
     async def sync(self,p,source):
         payload={"workspace":p.workspace,"actor":source["actor"],"source_id":source["id"],"source_version":source["version"],"revision":source["revision"],"source_hash":source["hash"],"visibility":source["visibility"],"active":source.get("active",True),"title":source["title"],"text":source["text"] if source.get("active",True) else ""}
