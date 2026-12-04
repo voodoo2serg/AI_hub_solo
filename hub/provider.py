@@ -6,6 +6,7 @@ def payload_bytes(settings,messages):
     if settings.model=='gemma4:e4b':
         data['think']=False
         data['keep_alive']=0
+    if settings.model=='llama3.2:3b':data['keep_alive']=0
     return json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()
 
 class Ollama:
