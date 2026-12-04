@@ -71,3 +71,24 @@ class ModelSwitchTests(unittest.TestCase):
         self.assertEqual(r.status_code,409)
         with self.app.state.store.engine.connect() as db:after=list(db.execute(select(table('agent_versions'))))
         self.assertEqual(len(before),len(after))
+
+    def test_workflow_pins_selected_model_and_blocks_after_switch(self):
+        self.switch('llama3.2:3b');cid=self.create()
+        r=self.op('jobs.create',{'conversation_id':cid,'operation_key':'switch-workflow-key','steps':[{'key':'reply','operation':'agent.invoke','input':{'text':'Привет'},'depends_on':[]}]})
+        self.assertEqual(r.status_code,200,r.text);jid=r.json()['id']
+        with self.app.state.store.engine.connect() as db:
+            row=db.execute(select(jobs).where(jobs.c.id==jid)).mappings().one()
+            self.assertEqual(row['model'],'llama3.2:3b')
+        for state in ['CREATED','PLANNING','VALIDATING','SIMULATING']:
+            self.assertEqual(self.op('jobs.advance',{'expected_state':state},id=jid).status_code,200)
+        self.switch('llama3.2:1b');asyncio.run(self.app.state.workspace.jobs.once())
+        self.assertEqual(self.op('jobs.list').json()['items'][0]['state'],'BLOCKED')
+        self.assertEqual(self.provider.calls,[])
+    def test_preflight_probes_selected_workspace_model(self):
+        self.switch('llama3.2:3b');seen=[]
+        async def probe(settings):
+            seen.append(settings.model);return True
+        self.app.state.workspace.pilot.model_probe=probe
+        r=self.op('pilot.run')
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(seen,['llama3.2:3b'])

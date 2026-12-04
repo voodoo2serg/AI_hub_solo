@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-04",
+  "candidate_tests": {
+    "platform": "Linux, isolated network=none, release dependencies",
+    "total": 82,
+    "passed": 81,
+    "skipped": 1,
+    "skipped_reason": "isolated PostgreSQL CI only"
+  },
+  "javascript_syntax": "PASS",
+  "browser": "PENDING_NATIVE_CI",
+  "production": {
+    "hub_commit": "9b592aed368e921bd63117803f08b775014142cf",
+    "model": "llama3.2:3b",
+    "model_switch_deployed": false,
+    "gemma_deleted": true,
+    "real_hub_job": "COMPLETED",
+    "seconds": 27.71,
+    "retained_messages": 2,
+    "scope": "staff/synthetic",
+    "native_browser_login_tested": false,
+    "backup_restored_to_disposable_db": true,
+    "offsite": false,
+    "rpo_rto_approved": false
+  },
+  "operator_issues": [
+    "https://github.com/voodoo2serg/voronka/issues/107",
+    "https://github.com/voodoo2serg/voronka/issues/108",
+    "https://github.com/voodoo2serg/signal/issues/82"
+  ]
+}
