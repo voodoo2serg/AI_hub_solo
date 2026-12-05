@@ -13,5 +13,7 @@ services:
   openrouter-egress:
     environment:
       HUB_WORKING_SCOPES_FILE: /run/hub/working-scopes.json
+      HUB_OPENROUTER_KEY_FILE: /run/secrets/openrouter_key
     volumes:
       - ./.private/working-scopes.json:/run/hub/working-scopes.json:ro
+      - ./.private/openrouter-key:/run/secrets/openrouter_key:ro
