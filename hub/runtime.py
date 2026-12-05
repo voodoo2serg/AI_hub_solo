@@ -46,7 +46,7 @@ class Runtime:
             work=[dict(x) for x in db.execute(select(jobs.c.id,jobs.c.state,jobs.c.error,jobs.c.created).where(jobs.c.conversation_id==cid,jobs.c.kind=='chat').order_by(jobs.c.created.desc()).limit(10)).mappings()]
             return {'id':cid,'version':c['version'],'messages':rows,'jobs':work,'next_after':rows[-1]['seq'] if rows else after,'has_more':len(rows)==200}
     def enqueue(self,cid,p,text,key,version,options=None):
-        clean(text);digest=hashlib.sha256(text.encode()).hexdigest()
+        clean(text,self.settings.production(p));digest=hashlib.sha256(text.encode()).hexdigest()
         with self.store.engine.begin() as db:
             db.execute(update(slot).where(slot.c.id==1).values(until=slot.c.until))
             c=db.execute(select(conversations).where(conversations.c.id==cid,conversations.c.workspace==p.workspace,conversations.c.actor==p.actor,conversations.c.scope.in_(p.grants or (p.scope,))).with_for_update()).mappings().first()
@@ -63,13 +63,14 @@ class Runtime:
             # Reject an oversized mandatory current turn before writing any message.
             route=self.control.route(db,p,options)
             if (options or {}).get('expected_model') not in {None,route.model}:raise HTTPException(409,'model_selection_changed')
-            if route.external and ((options or {}).get('expected_model')!=route.model or (options or {}).get('external_confirmed') is not True):raise HTTPException(422,'external_confirmation_required')
+            if route.external and ((options or {}).get('expected_model')!=route.model or (not self.settings.production(p) and (options or {}).get('external_confirmed') is not True)):raise HTTPException(422,'external_confirmation_required')
             context([{'role':'user','content':text}],route)
             changed=db.execute(update(conversations).where(conversations.c.id==cid,conversations.c.version==version).values(version=version+2))
             if changed.rowcount!=1:raise HTTPException(409,'version_conflict')
             jid=uid();now=time.time()
             db.execute(insert(messages).values(id=uid(),conversation_id=cid,seq=version+1,role='user',content=text,created=now))
-            db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=route.model,model_digest=route.model_digest,profile='g2-free-synthetic-1' if route.external else 'g2-local-synthetic-1',grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
+            profile=('g3-free-production-1' if route.external else 'g3-local-production-1') if self.settings.production(p) else ('g2-free-synthetic-1' if route.external else 'g2-local-synthetic-1')
+            db.execute(insert(jobs).values(id=jid,conversation_id=cid,request_key=key,request_hash=digest,state='CREATED',user_seq=version+1,model=route.model,model_digest=route.model_digest,profile=profile,grant_until=now+self.settings.lease_seconds,lease_until=0,reserved_minor=0,spent_minor=0,created=now))
             self.control.on_enqueue(db,p,jid,options)
             db.execute(insert(events).values(id=uid(),job_id=jid,state='CREATED',created=now));self.control.emit(db,p,'generation.queued',jid)
             return {'job_id':jid,'version':version+2,'duplicate':False}
@@ -99,9 +100,9 @@ class Runtime:
             if current['until']>now:return False
             job=db.execute(select(jobs).where(jobs.c.state=='CREATED',jobs.c.kind=='chat').order_by(jobs.c.created).with_for_update(skip_locked=True).limit(1)).mappings().first()
             if not job:return False
-            try:route=self.settings.for_model(job['model'])
+            try:route=self.settings.for_model(job['model']).for_principal(self.context_engine.principal(db,job))
             except (OSError,ValueError,TypeError):route=None
-            if route is None or job['model_digest']!=route.model_digest or job['profile'] not in {'g1-local-synthetic-1','g2-local-synthetic-1','g2-free-synthetic-1'}:
+            if route is None or job['model_digest']!=route.model_digest or job['profile'] not in {'g1-local-synthetic-1','g2-local-synthetic-1','g2-free-synthetic-1','g3-local-production-1','g3-free-production-1'}:
                 db.execute(update(jobs).where(jobs.c.id==job['id'],jobs.c.state=='CREATED').values(state='FAILED',error='profile_changed'))
                 db.execute(insert(events).values(id=uid(),job_id=job['id'],state='FAILED',created=now));return True
             if route.external and db.scalar(select(jobs.c.id).where(jobs.c.error=='provider_cost_unverified').limit(1)):
@@ -130,7 +131,7 @@ class Runtime:
                     state='CANCELLED';error='authorization_or_feature_disabled';task.cancel();break
                 if time.monotonic()-started>60:task.cancel();error='generation_timeout';break
             if task.done() and not task.cancelled():
-                answer,usage=await task;clean(answer);state='COMPLETED';error=None
+                answer,usage=await task;clean(answer,bool(route.production_scope));state='COMPLETED';error=None
                 usage={**usage,**manifest,'model_digest':job['model_digest'],'cost_minor':0}
         except asyncio.CancelledError:
             if task:task.cancel()

@@ -3,6 +3,13 @@ import os
 from pathlib import Path
 from playwright.sync_api import expect
 
+def saved_policy(page,base):
+    return page.evaluate("""async base=>{
+      const meta=await (await fetch(base+'/meta',{credentials:'same-origin'})).json();
+      const response=await fetch(base+'/request',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Hub-CSRF':meta.csrf},body:JSON.stringify({action:'workspace',scope_id:meta.scopes[0].id,payload:{op:'status',data:{}}})});
+      if(!response.ok)throw Error('Policy read failed');return await response.json();
+    }""",base)
+
 def exercise_control(page,base,width,artifacts):
     page.goto(base+"/admin")
     expect(page.get_by_role("heading",name="Помощник · Соло-PR",exact=True)).to_be_visible()
@@ -34,7 +41,11 @@ def exercise_control(page,base,width,artifacts):
     page.get_by_label("Режим",exact=True).select_option("local-only")
     page.get_by_role("button",name="Сохранить",exact=True).click()
     expect(page.get_by_role("status")).to_contain_text("Настройки сохранены")
-    expect(page.get_by_text("Платные вызовы отключены.",exact=True)).to_be_visible()
+    # Verify the actual saved policy rather than requiring an explanatory
+    # sentence to remain permanently visible in the operator interface.
+    policy=saved_policy(page,base)
+    assert policy['paid_enabled'] is False
+    assert policy['external_enabled'] is False
     if os.getenv("G1_FIXTURE_OPENROUTER")=="1":
         from urllib.parse import urlsplit
         model=page.get_by_label("Модель",exact=True)
@@ -42,7 +53,9 @@ def exercise_control(page,base,width,artifacts):
         model.select_option("google/gemma-4-31b-it:free")
         page.get_by_role("button",name="Сохранить",exact=True).click()
         expect(page.get_by_role("status")).to_contain_text("Настройки сохранены")
-        expect(page.get_by_text("Учебная переписка отправляется OpenRouter. Платные вызовы отключены.",exact=True)).to_be_visible()
+        policy=saved_policy(page,base)
+        assert policy['external_enabled'] is True and policy['paid_enabled'] is False
+        assert policy['model']=='google/gemma-4-31b-it:free'
         origin=urlsplit(base)
         home=origin.scheme+"://"+origin.netloc+("/crm/" if "/api/crm/" in base else "/")
         page.goto(home)
@@ -89,3 +102,4 @@ def exercise_control(page,base,width,artifacts):
     artifacts=Path(artifacts);artifacts.mkdir(parents=True,exist_ok=True)
     page.screenshot(path=str(artifacts/f"control-{width}.png"),full_page=True)
     assert page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
+

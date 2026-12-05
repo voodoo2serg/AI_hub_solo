@@ -22,21 +22,21 @@ class Files:
         from hub.vault import Vault
         return self.backend or PrivateS3(Vault(self.control).read(p.workspace,'storage'))
     @staticmethod
-    def extract(data,name):
+    def extract(data,name,production=False):
         ext=name.rsplit(".",1)[-1].lower()
         if ext not in {"txt","md","json","pdf","docx"}:raise HTTPException(422,"quarantined_file")
         env={"PYTHONDONTWRITEBYTECODE":"1","PYTHONIOENCODING":"utf-8","PYTHONPATH":str(Path(__file__).resolve().parents[1])}
         try:
             result=subprocess.run([sys.executable,"-m","hub.extractor",ext],input=data,capture_output=True,timeout=5,env=env)
             if result.returncode or len(result.stdout)>500000:raise ValueError()
-            text=json.loads(result.stdout)["text"];clean(text)
+            text=json.loads(result.stdout)["text"];clean(text,production)
             return text
         except (ValueError,OSError,KeyError,subprocess.TimeoutExpired):raise HTTPException(422,"quarantined_file") from None
     async def upload(self,p,data,name,confirmed):
         need(p,"knowledge.manage")
-        if confirmed is not True:raise HTTPException(422,"synthetic_confirmation_required")
+        if confirmed is not True and not self.control.settings.production(p):raise HTTPException(422,"synthetic_confirmation_required")
         if not 0<len(data)<=MAX_FILE or not isinstance(name,str) or not name or len(name)>150 or "/" in name or "\\" in name or "\x00" in name:raise HTTPException(413,"file_limit")
-        clean(name);crypto=self.crypto();backend=self.objects(p)
+        clean(name,self.control.settings.production(p));crypto=self.crypto();backend=self.objects(p)
         fid=uid();sha=hashlib.sha256(data).hexdigest();key="hub/"+hashlib.sha256(p.workspace.encode()).hexdigest()+"/"+fid
         key_id,cipher=crypto.seal(data,"hub-file:"+p.workspace+":"+fid+":"+sha)
         with self.store.engine.begin() as db:
@@ -46,7 +46,7 @@ class Files:
         try:
             await backend.put(key,cipher)
             await self.scanner.scan(data)
-            text=self.extract(data,name);state="READY"
+            text=self.extract(data,name,True) if self.control.settings.production(p) else self.extract(data,name);state="READY"
         except HTTPException as error:
             with self.store.engine.begin() as db:
                 db.execute(update(table("files")).where(table("files").c.id==fid,table("files").c.state=="STAGED").values(state="QUARANTINED" if error.status_code==422 else "STAGED",reason=str(error.detail)[:80]))
@@ -78,7 +78,7 @@ class Files:
         if len(data)!=row["size"] or hashlib.sha256(data).hexdigest()!=row["hash"]:raise HTTPException(503,"object_integrity_failed")
         try:
             await self.scanner.scan(data)
-            self.extract(data,row["name"]);state="READY"
+            self.extract(data,row["name"],True) if self.control.settings.production(p) else self.extract(data,row["name"]);state="READY"
         except HTTPException as error:
             if error.status_code!=422:raise
             state="QUARANTINED"

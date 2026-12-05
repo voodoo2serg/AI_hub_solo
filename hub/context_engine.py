@@ -8,7 +8,7 @@ from hub.auth import Principal
 from hub.control import Control, table, canonical, digest, lock
 from hub.accounting import Ledger
 from hub.db import conversations, jobs, uid
-from hub.policy import SYSTEM, clean
+from hub.policy import system, clean
 from hub.provider import payload_bytes
 
 class ContextEngine:
@@ -17,7 +17,8 @@ class ContextEngine:
     def principal(self,db,job):
         c=db.execute(select(conversations).where(conversations.c.id==job["conversation_id"])).mappings().one()
         host=c["scope"].split(":",1)[0]
-        return Principal(c["actor"],c["workspace"],c["scope"],host,("chat",),self.settings.scope_grants(c["scope"],c["workspace"]))
+        data_class='production' if job['profile'] in {'g3-local-production-1','g3-free-production-1'} else 'synthetic'
+        return Principal(c["actor"],c["workspace"],c["scope"],host,("chat",),self.settings.scope_grants(c["scope"],c["workspace"]),data_class)
     async def build(self,job,history):
         with self.store.engine.begin() as db:
             p=self.principal(db,job)
@@ -35,9 +36,10 @@ class ContextEngine:
                 agent=db.execute(select(table("agent_versions")).where(table("agent_versions").c.id==request["agent_id"])).mappings().one()
                 spec=agent["spec"];agent_hash=agent["hash"]
             memories=self.control.memory_list(db,p,True) if config["spec"]["memory"] and spec["memory"] else []
-        try:settings=self.settings.for_model(job["model"])
+        try:settings=self.settings.for_model(job["model"]).for_principal(p)
         except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None
         if settings.model_digest!=job["model_digest"]:raise HTTPException(409,"model_not_admitted")
+        production=self.settings.production(p);SYSTEM=system(production)
         if not request["draft_spec"] and config["spec"]["fixed_model"]!=job["model"]:raise HTTPException(409,"model_not_admitted")
         # Every route remains constrained to the server-owned pinned local catalog.
         mode=config["spec"]["mode"]
@@ -87,9 +89,9 @@ class ContextEngine:
             candidate=[rows[0],*pair,*rows[1:]]
             if size(candidate)<=settings.context_tokens:rows=candidate
             else:break
-        for row in rows:clean(row["content"])
+        for row in rows:clean(row["content"],production)
         raw=payload_bytes(settings,rows);sha=hashlib.sha256(raw).hexdigest();cid=uid()
-        manifest={"scopes":list(p.grants or (p.scope,)),"profile":"g2-local-synthetic-1","layers":layers,"route":{"mode":mode,"chosen":settings.model,"digest":settings.model_digest,"reason":"explicit_free_external_admission" if settings.external else "intersection_of_local_only_policy_and_admitted_catalog","digest_kind":"admission-policy-sha256" if settings.external else "model-weights-sha256","external":settings.external,"paid":False},"context":{"conservative_input":len(raw),"reserved_output":settings.output_tokens,"safety_margin":margin,"effective_window":settings.context_tokens,"omitted_optional_memory":omitted,"thresholds":config["spec"]["thresholds"]},"payload_hash":sha,"data_transfer":{"class":"synthetic","recipient":"openrouter.ai" if settings.external else "local-only","privacy_policy":"g2-privacy-1","redaction":"blocked_secrets_and_contact_patterns"}}
+        manifest={"scopes":list(p.grants or (p.scope,)),"profile":job['profile'],"layers":layers,"route":{"mode":mode,"chosen":settings.model,"digest":settings.model_digest,"reason":"explicit_free_external_admission" if settings.external else "intersection_of_local_only_policy_and_admitted_catalog","digest_kind":"admission-policy-sha256" if settings.external else "model-weights-sha256","external":settings.external,"paid":False},"context":{"conservative_input":len(raw),"reserved_output":settings.output_tokens,"safety_margin":margin,"effective_window":settings.context_tokens,"omitted_optional_memory":omitted,"thresholds":config["spec"]["thresholds"]},"payload_hash":sha,"data_transfer":{"class":p.data_class,"recipient":"openrouter.ai" if settings.external else "local-only","privacy_policy":"g3-production-1" if production else "g2-privacy-1","redaction":"blocked_credentials" if production else "blocked_secrets_and_contact_patterns"}}
         with self.store.engine.begin() as db:
             lock(db);head=self.control.ensure(db,p)
             if head["epoch"]!=epoch:raise HTTPException(409,"context_changed")
@@ -111,6 +113,7 @@ class ContextEngine:
             if request["parent_job"] and db.scalar(select(jobs.c.state).where(jobs.c.id==request["parent_job"]))!="RUNNING":return False
             try:
                 p=self.principal(db,job)
+                self.settings.for_model(job['model']).for_principal(p)
                 host,source=p.scope.split(":",1)
                 bound=self.settings.mapping().get(host,{}).get(source)==p.workspace
                 return bound and list(p.grants or (p.scope,))==row["manifest"]["scopes"] and head["epoch"]==row["epoch"] and head["config_id"]==row["config_id"]

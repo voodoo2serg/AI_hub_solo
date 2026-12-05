@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import httpx
 from fastapi import FastAPI,Request
 from fastapi.responses import JSONResponse
-from hub.openrouter import bounded,wire
+from hub.openrouter import bounded,wire,key
 from hub.policy import clean
 from urllib.parse import urlsplit
 
@@ -36,14 +36,19 @@ def create_app():
             raw=bytearray()
             async for part in request.stream():
                 raw.extend(part)
-                if len(raw)>8192:return JSONResponse({'error':'request_too_large'},status_code=413)
+                if len(raw)>32768:return JSONResponse({'error':'request_too_large'},status_code=413)
             try:
                 data=json.loads(raw);messages=data['messages']
+                production=data.get('max_tokens')==256
+                if production:
+                    from hub.working_mode import verify
+                    if not verify(key(),request.headers.get('x-hub-working-grant',''),bytes(raw)):return JSONResponse({'error':'project_not_admitted'},status_code=403)
+                elif len(raw)>8192:raise ValueError()
                 if not isinstance(messages,list) or not 1<=len(messages)<=40:raise ValueError()
                 for m in messages:
-                    if set(m)!={'role','content'} or m['role'] not in {'user','assistant','system'} or not isinstance(m['content'],str) or len(m['content'])>1000:raise ValueError()
-                    clean(m['content'])
-                expected=wire(SimpleNamespace(model=data.get('model'),output_tokens=48),messages)
+                    if set(m)!={'role','content'} or m['role'] not in {'user','assistant','system'} or not isinstance(m['content'],str) or len(m['content'])>(4000 if production else 1000):raise ValueError()
+                    clean(m['content'],production)
+                expected=wire(SimpleNamespace(model=data.get('model'),output_tokens=256 if production else 48),messages)
                 if json.dumps(data,sort_keys=True,separators=(',',':'))!=json.dumps(expected,sort_keys=True,separators=(',',':')):raise ValueError()
             except Exception:return JSONResponse({'error':'invalid_request'},status_code=422)
             headers={'Authorization':auth,'Content-Type':'application/json'};kwargs={'content':bytes(raw),'headers':headers}

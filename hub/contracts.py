@@ -1,6 +1,6 @@
 """Validated management inputs. No endpoint, role or paid-provider switches from a browser."""
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 class Strict(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -50,7 +50,7 @@ class MemoryProposal(Strict):
     kind: Literal["fact","preference","decision","rule","lesson"]="fact"
     visibility: Literal["personal","workspace"]="personal"
     source: Source=Field(default_factory=Source)
-    synthetic_confirmed: Literal[True]
+    synthetic_confirmed: StrictBool=False
 
 class Command(Strict):
     op: Literal["pilot.run","pilot.list","pilot.get","builder.list","builder.analyze","builder.create","builder.get","builder.edit","builder.simulate","builder.approve","builder.execute","builder.compensate","builder.cancel","status","settings.get","settings.save","models.list","agents.list","agents.save","agents.test","agents.publish","memory.list","memory.propose","memory.review","memory.approve","memory.reject","memory.supersede","memory.revoke","knowledge.list","knowledge.publish","knowledge.revoke","knowledge.search","files.list","files.revoke","files.reconcile","trace.get","history.export","history.search","summary.create","jobs.list","jobs.create","jobs.advance","jobs.cancel","connections.status","connections.save","connections.test"]

@@ -46,7 +46,8 @@ class Workspace:
             if op=="builder.cancel":return b.cancel(p,cmd.id)
         if op=="status":
             with self.store.engine.begin() as db:current,_=self.control.config(db,p)
-            return {"capabilities":list(p.caps),"profile":"synthetic-free-1" if current["spec"]["external_enabled"] else "local-synthetic-1","model":current["spec"]["fixed_model"],"external_enabled":current["spec"]["external_enabled"],"paid_enabled":False,"retention":"until_deletion_request"}
+            production=self.runtime.settings.production(p)
+            return {"capabilities":list(p.caps),"profile":"working-project-1" if production else "synthetic-free-1" if current["spec"]["external_enabled"] else "local-synthetic-1","data_class":"production" if production else "synthetic","model":current["spec"]["fixed_model"],"external_enabled":current["spec"]["external_enabled"],"paid_enabled":False,"retention":"until_deletion_request","capacity":{"context":4096 if production else 1024,"output":256 if production else 48}}
         if op=="settings.get":
             need(p,"hub.manage")
             with self.store.engine.begin() as db:row,epoch=self.control.config(db,p)
@@ -69,7 +70,7 @@ class Workspace:
             prompt=data.get("text","Напиши краткое приветствие")
             if not 1<=len(prompt)<=200:raise HTTPException(422,"invalid_test_prompt")
             from hub.policy import clean
-            clean(prompt)
+            clean(prompt,self.runtime.settings.production(p))
             cid=self.runtime.create(p)["id"]
             result=self.runtime.enqueue(cid,p,prompt,"agent-test-"+uid(),0,{"draft_id":cmd.id})
             return {**result,"conversation_id":cid}
