@@ -28,6 +28,8 @@ class Turn(BaseModel):
 def create_app(settings=None,provider=None):
     s=settings or Settings.environment();s.validate();store=Store(s.database_url)
     app=FastAPI(title='Соло-PR AI Hub',version='0.1.0',docs_url=None,redoc_url=None)
+    from hub.platform_access import router as platform_access_router
+    app.include_router(platform_access_router)
     app.state.settings=s;app.state.store=store;app.state.runtime=Runtime(store,s,provider or Ollama(s));app.state.workspace=Workspace(app.state.runtime)
     def failure(status,code,correlation):return JSONResponse(status_code=status,content={'code':code,'message':'Запрос не выполнен. Проверьте ввод или попробуйте позже.','correlation_id':correlation,'retryable':status in {429,503}})
     @app.middleware('http')
@@ -35,7 +37,7 @@ def create_app(settings=None,provider=None):
         request.state.correlation=str(uuid.uuid4());body=bytearray()
         async for part in request.stream():
             body.extend(part)
-            if len(body)>(2*1024*1024+16384 if request.url.path=='/v1/files' else 18000 if request.url.path=='/v1/workspace' else 8192):return failure(413,'request_too_large',request.state.correlation)
+            if len(body)>(32768 if request.url.path=='/internal/platform-access' else 2*1024*1024+16384 if request.url.path=='/v1/files' else 18000 if request.url.path=='/v1/workspace' else 8192):return failure(413,'request_too_large',request.state.correlation)
         request._body=bytes(body)
         if request.url.path.startswith('/v1') and not s.enabled():return failure(503,'hub_disabled',request.state.correlation)
         response=await call_next(request)
