@@ -13,6 +13,14 @@ x-hub: &hub
     - /tmp:rw,noexec,nosuid,size=32m
   networks: [hub]
   environment: &env
+    PLATFORM_ACCESS_MODE: "${PLATFORM_ACCESS_MODE:-off}"
+    PLATFORM_POLICY_URL: "${PLATFORM_POLICY_URL:-http://signal-api:8000/api/v1/internal/platform-policy}"
+    PLATFORM_POLICY_READ_SECRET: "${PLATFORM_POLICY_READ_SECRET:-}"
+    PLATFORM_POLICY_INTERNAL_RELAY: "${PLATFORM_POLICY_INTERNAL_RELAY:-signal}"
+    ACCESS_ADMIN_ISSUER: "${ACCESS_ADMIN_ISSUER:-https://auth.solo-pr.ru/realms/solo-pr}"
+    ACCESS_ADMIN_SECRET: "${ACCESS_ADMIN_SECRET:-}"
+    ACCESS_SUPERADMIN_SUB: "${ACCESS_SUPERADMIN_SUB:-}"
+    PLATFORM_HUB_SCOPE_PROJECT_MAP_JSON: "${PLATFORM_HUB_SCOPE_PROJECT_MAP_JSON:-}"
     HUB_DATABASE_URL_FILE: /run/secrets/runtime_url
     HUB_KEYS_FILE: /run/secrets/bridge_keys
     HUB_BINDINGS_FILE: /run/secrets/bindings

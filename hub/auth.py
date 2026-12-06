@@ -23,6 +23,8 @@ class Principal:
     caps:tuple[str,...]=('chat',)
     grants:tuple[str,...]=()
     data_class:str='synthetic'
+    oidc_issuer:str|None=None
+    oidc_subject:str|None=None
 
 async def authenticate(request:Request):
     settings=request.app.state.settings;store=request.app.state.store
@@ -35,14 +37,24 @@ async def authenticate(request:Request):
         if not hmac.compare_digest(expected,sig):raise ValueError()
         data=json.loads(base64.urlsafe_b64decode(value+'='*(-len(value)%4)))
         from hub.contracts import CAPS
-        if set(data) not in ({'actor','workspace','scope','audience','data_class'},{'actor','workspace','scope','audience','data_class','caps'}) or data['audience']!='solo-ai-hub' or data['data_class'] not in {'synthetic','production'}:raise ValueError()
+        keys=set(data)-{'identity'}
+        if keys not in ({'actor','workspace','scope','audience','data_class'},{'actor','workspace','scope','audience','data_class','caps'}) or data['audience']!='solo-ai-hub' or data['data_class'] not in {'synthetic','production'}:raise ValueError()
+        identity=data.get('identity',{})
+        if not isinstance(identity,dict) or (identity and (set(identity)!={'issuer','subject'} or any(not isinstance(identity[k],str) for k in identity))):raise ValueError()
+        from hub.platform_policy import read_policy
+        from starlette.concurrency import run_in_threadpool
+        policy=await run_in_threadpool(read_policy,identity.get('issuer',''),identity.get('subject',''),'ai_hub')
         caps=data.get('caps',['chat'])
         if not isinstance(caps,list) or not caps or any(not isinstance(x,str) or x not in CAPS for x in caps) or len(caps)!=len(set(caps)) or 'chat' not in caps:raise ValueError()
         if any(not isinstance(data[k],str) or not 1<=len(data[k])<=100 for k in ['actor','workspace','scope']):raise ValueError()
         if settings.mapping().get(host,{}).get(data['scope'])!=data['workspace']:raise ValueError()
         scope=host+':'+data['scope']
         if data['data_class']!=('production' if settings.production_allowed(scope,data['workspace']) else 'synthetic'):raise ValueError()
-        p=Principal(data['actor'],data['workspace'],scope,host,tuple(sorted(caps)),settings.scope_grants(scope,data['workspace']),data['data_class'])
+        if policy and policy['role'] not in {'admin','superadmin'}:
+            caps=[cap for cap in caps if cap not in {'hub.manage','memory.review','inspect'}]
+        from hub.platform_scope import project_grants
+        grants=project_grants(policy,scope,settings.scope_grants(scope,data['workspace']))
+        p=Principal(data['actor'],data['workspace'],scope,host,tuple(sorted(caps)),grants,data['data_class'],identity.get('issuer'),identity.get('subject'))
         with store.engine.begin() as db:
             refs=['sha256:'+hashlib.sha256(s.encode()).hexdigest() for s in (p.grants or (p.scope,))]
             seen=db.scalar(select(audit.c.id).where(audit.c.workspace==p.workspace,audit.c.kind=='data.production.admitted',audit.c.reference.in_(refs)).limit(1))
