@@ -10,6 +10,7 @@ from hub.accounting import Ledger
 from hub.db import conversations, jobs, uid
 from hub.policy import system, clean
 from hub.provider import payload_bytes
+from hub.workflow_guidance import guidance
 
 class ContextEngine:
     def __init__(self,control,gateway):
@@ -40,6 +41,7 @@ class ContextEngine:
         except (OSError,ValueError,TypeError):raise HTTPException(409,"model_not_admitted") from None
         if settings.model_digest!=job["model_digest"]:raise HTTPException(409,"model_not_admitted")
         production=self.settings.production(p);SYSTEM=system(production)
+        SYSTEM+=guidance(p.host,production)
         if not request["draft_spec"] and config["spec"]["fixed_model"]!=job["model"]:raise HTTPException(409,"model_not_admitted")
         # Every route remains constrained to the server-owned pinned local catalog.
         mode=config["spec"]["mode"]
